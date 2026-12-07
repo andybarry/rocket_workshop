@@ -10,6 +10,8 @@ const __dirname = dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+// Staged release checks bind to loopback; the normal deployment keeps its existing default.
+const BIND_HOST = process.env.FEEDBACK_BIND_HOST || undefined;
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const IS_PRODUCTION = NODE_ENV === 'production';
 
@@ -549,7 +551,7 @@ if (IS_PRODUCTION) {
 }
 
 // Start server with error handling
-const server = app.listen(PORT, () => {
+const server = app.listen(PORT, BIND_HOST, () => {
   console.log(`Feedback server running on http://localhost:${PORT}`);
   console.log(`Environment: ${NODE_ENV}`);
   console.log(`Database: SQLite (${feedbackDB.dbPath})`);
