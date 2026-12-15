@@ -52,8 +52,8 @@
       "ctaFind": "<i class=\"fa fa-search\" aria-hidden=\"true\"></i>寻找适合的工作坊",
       "ctaPlan": "<i class=\"fa fa-calendar\" aria-hidden=\"true\"></i>预约开课咨询",
       "benefitsLabel": "工作坊优势",
-      "benefitDurationTitle": "3小时工作坊",
-      "benefitDurationText": "可灵活安排在上午、下午或晚上",
+      "benefitDurationTitle": "3小时 | 全天",
+      "benefitDurationText": "单场工作坊可选上午、下午或晚上。<br>全天课程包含人工智能和机器人两场工作坊。",
       "benefitExperienceTitle": "无需经验",
       "benefitExperienceText": "适合广泛的年龄段和技能水平",
       "benefitGroupsTitle": "灵活的团体规模",
@@ -233,17 +233,28 @@
         "item1": "每位参加者化身神经网络中的一个节点，在互动式的“复杂传话”游戏中亲身体验。",
         "item2": "不用任何数学，就能直观理解神经网络及其学习过程！"
       },
-      "film": {
-        "heading": "<strong>AI 电影工作室：创作活动</strong>",
-        "item1": "亲手使用最前沿的 AI 工具，生成文本、图像、音乐和语音。",
-        "item2": "从剧本到宣传物料，参加者将完成一部短片所需的全部制作内容。",
-        "item3": "最后举办观影环节，一起见证 AI 的创作实力。"
+      "website": {
+        "heading": "<strong>AI 网站工作室</strong>",
+        "item1": "<strong>使用领先的 AI 工具，将自己的创意变成一个上线的网站</strong>。编写代码，创作原创视觉素材，并添加音频。",
+        "item2": "通过测试和改进网站，了解网页开发的流程。然后展示你的作品，并解释你做出这些设计选择的原因。"
       },
       "ethics": {
-        "heading": "<strong>AI 伦理：决策活动</strong>",
-        "item1": "深入探讨 AI 工程师在现实中面临的棘手伦理问题。",
-        "item2": "在热烈的讨论中，批判性地思考如何负责任地使用 AI。"
+        "heading": "<strong>AI 伦理</strong>",
+        "item1": "<strong>你拥有自己的网站吗？</strong> 功劳归谁？",
+        "item2": "恭喜，你的网站赚了 5 亿美元！<strong>谁该拿到钱？</strong> 你？我们？还是 AI？"
       }
+    },
+    "evolution": {
+      "heading": "发展历程",
+      "film": "AI 电影",
+      "space": "AI 太空任务",
+      "intro": "自 2024 年以来，我们一直走在 AI 实践教育的前沿。学生们运用领先的 AI 模型制作电影海报、规划太空任务，并搭建和发布自己的网站。",
+      "filmCollage": "学生制作的电影海报",
+      "spaceCollage": "学生制作的太空任务海报",
+      "website": "AI 网站",
+      "past": "已归档",
+      "live": "当前工作坊",
+      "invitation": "把你的创意做成网站，发布上线。"
     },
     "quotes": {
       "q1": "“真的非常棒。我一开始以为自己听不懂，但你们讲解得特别好。<strong>这次经历我永远不会忘记！！！</strong>太感谢了😍”<br><span class=\"quote-attribution\"><em>— 学员，Boston, MA 2025</em></span>",

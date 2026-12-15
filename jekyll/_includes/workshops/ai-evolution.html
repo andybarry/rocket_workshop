@@ -1,0 +1,48 @@
+<link rel="stylesheet" href="/css/ai-evolution.css?v=20261215b">
+<section class="less-padding" id="ai-workshop-evolution" aria-labelledby="ai-evolution-heading">
+  <div class="workshop-section-card">
+    <div class="workshop-section-card__header">
+      <h2 class="workshop-section-card__title" id="ai-evolution-heading" data-i18n="ai.evolution.heading">Evolution</h2>
+    </div>
+    <p class="ai-evolution__intro" data-i18n="ai.evolution.intro">Since 2024, we’ve been at the forefront of hands-on AI education. Students use leading AI models to create film posters, plan space missions, and build live websites.</p>
+    <div class="ai-evolution__cards">
+      {% for workshop in site.data.ai_evolution %}
+        <article class="ai-evolution__card ai-evolution__card--{{ workshop.key }} ai-evolution__card--{{ workshop.status }}"
+                 aria-labelledby="ai-evolution-{{ workshop.key }}">
+          <h3 id="ai-evolution-{{ workshop.key }}">
+            <i class="fa fa-{{ workshop.icon }}" aria-hidden="true"></i>
+            <span data-i18n="ai.evolution.{{ workshop.key }}">{{ workshop.label }}</span>
+          </h3>
+          <span class="ai-evolution__status" data-i18n="ai.evolution.{{ workshop.status }}">
+            {% if workshop.status == 'live' %}Current workshop{% else %}Archive{% endif %}
+          </span>
+          {% if workshop.status == 'live' %}
+            <p class="ai-evolution__invitation" data-i18n="ai.evolution.invitation">Turn your idea into a live website.</p>
+            <div class="ai-evolution__covers" id="ai-website-covers" role="group" tabindex="0"
+                 aria-labelledby="ai-evolution-website" aria-keyshortcuts="ArrowLeft ArrowRight">
+              {% assign playlist = workshop.featured %}
+              {% for image in workshop.images %}
+                {% unless workshop.featured contains forloop.index %}
+                  {% assign playlist = playlist | push: forloop.index %}
+                {% endunless %}
+              {% endfor %}
+              {% for number in playlist %}
+                {% assign index = number | minus: 1 %}
+                {% assign path = '/img/ai-evolution/' | append: workshop.key | append: '/' | append: number | append: '.webp' %}
+                <img {% if forloop.first %}data-slot="0" loading="lazy" src="{{ path }}"{% else %}aria-hidden="true" data-src="{{ path }}"{% endif %}
+                     decoding="async" draggable="false" width="{{ workshop.image_size }}" height="{{ workshop.image_size }}"
+                     alt="{{ workshop.images[index] | escape }}">
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="ai-evolution__collage" role="img" aria-label="{{ workshop.collage_alt }}"
+                 data-i18n-aria-label="ai.evolution.{{ workshop.key }}Collage">
+              <div class="ai-evolution__posters"></div>
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<script defer src="/js/ai-evolution.js?v=20261215b"></script>

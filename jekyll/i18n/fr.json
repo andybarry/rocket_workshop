@@ -52,8 +52,8 @@
       "ctaFind": "<i class=\"fa fa-search\" aria-hidden=\"true\"></i>Trouver votre atelier",
       "ctaPlan": "<i class=\"fa fa-calendar\" aria-hidden=\"true\"></i>Organisez votre atelier",
       "benefitsLabel": "Avantages des ateliers",
-      "benefitDurationTitle": "Ateliers de 3 heures",
-      "benefitDurationText": "Horaires flexibles le matin, l’après-midi ou le soir",
+      "benefitDurationTitle": "3 heures | Journée complète",
+      "benefitDurationText": "Ateliers le matin, l’après-midi ou le soir.<br>La journée complète associe IA et robotique.",
       "benefitExperienceTitle": "Aucune expérience requise",
       "benefitExperienceText": "Conçus pour un large éventail d’âges et de niveaux",
       "benefitGroupsTitle": "Tailles de groupe flexibles",
@@ -233,17 +233,28 @@
         "item1": "Participez à un jeu du téléphone arabe interactif où chaque participant devient un neurone du réseau.",
         "item2": "Comprenez intuitivement les réseaux de neurones et leur apprentissage, le tout sans mathématiques !"
       },
-      "film": {
-        "heading": "<strong>Studio de cinéma IA : activité créative</strong>",
-        "item1": "Explorez des outils d'IA de pointe pour générer du texte, des images, de la musique et des voix.",
-        "item2": "Les participants créent tous les éléments de production d'un court-métrage original, du scénario aux supports de promotion.",
-        "item3": "Nous terminons par une projection commentée qui met en valeur la créativité de l'IA."
+      "website": {
+        "heading": "<strong>Studio de création web avec l’IA</strong>",
+        "item1": "Transforme ton idée en un <strong>site web en ligne grâce aux meilleurs outils d’IA</strong> pour écrire du code, créer des visuels originaux et ajouter du son.",
+        "item2": "Découvre le développement web en testant et en améliorant ton site. Présente ensuite ta création et explique tes choix de conception."
       },
       "ethics": {
-        "heading": "<strong>Éthique de l'IA : activité de prise de décision</strong>",
-        "item1": "Plongez dans les questions éthiques urgentes auxquelles font face les ingénieurs en IA.",
-        "item2": "Participez à des échanges animés qui encouragent une réflexion critique sur un usage responsable de l'IA."
+        "heading": "<strong>Éthique de l’IA</strong>",
+        "item1": "<strong>Ton site web t’appartient-il ?</strong> À qui revient le mérite ?",
+        "item2": "Félicitations, ton site web a rapporté 500 millions de dollars ! <strong>Qui est payé ?</strong> Toi ? Nous ? L’IA ?"
       }
+    },
+    "evolution": {
+      "heading": "Évolution",
+      "film": "Cinéma et IA",
+      "space": "Mission spatiale et IA",
+      "intro": "Depuis 2024, nous sommes à la pointe de l’enseignement pratique de l’IA. Les élèves utilisent des modèles d’IA de pointe pour créer des affiches de films, préparer des missions spatiales et mettre en ligne leurs propres sites web.",
+      "filmCollage": "Affiches de films créées par les élèves",
+      "spaceCollage": "Affiches de missions spatiales créées par les élèves",
+      "website": "Site web et IA",
+      "past": "Archives",
+      "live": "Atelier actuel",
+      "invitation": "Transforme ton idée en un site web et publie-le."
     },
     "quotes": {
       "q1": "« C'était vraiment génial. Au début, je pensais ne rien comprendre, mais vous avez très bien expliqué. <strong>Je n'oublierai jamais cette expérience !!!</strong> Merci beaucoup😍 »<br><span class=\"quote-attribution\"><em>— Élève, Boston, MA 2025</em></span>",

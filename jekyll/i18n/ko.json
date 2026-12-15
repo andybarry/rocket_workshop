@@ -52,8 +52,8 @@
       "ctaFind": "<i class=\"fa fa-search\" aria-hidden=\"true\"></i>워크숍 찾기",
       "ctaPlan": "<i class=\"fa fa-calendar\" aria-hidden=\"true\"></i>워크숍 일정 잡기",
       "benefitsLabel": "워크숍 혜택",
-      "benefitDurationTitle": "3시간 워크숍",
-      "benefitDurationText": "오전, 오후 또는 저녁 중 유연한 일정 선택",
+      "benefitDurationTitle": "3시간 | 종일",
+      "benefitDurationText": "오전, 오후, 저녁 중 선택하세요.<br>종일 프로그램에서는 AI와 로보틱스를 모두 체험합니다.",
       "benefitExperienceTitle": "경험 불필요",
       "benefitExperienceText": "다양한 연령대와 기술 수준에 맞게 설계",
       "benefitGroupsTitle": "유연한 그룹 규모",
@@ -233,17 +233,28 @@
         "item1": "참가자 한 명 한 명이 신경망의 노드가 되어 복잡한 말 전달하기 게임에 참여합니다.",
         "item2": "수학 없이도 신경망과 그 학습 과정을 직관적으로 이해하게 됩니다!"
       },
-      "film": {
-        "heading": "<strong>AI 필름 스튜디오: 창작 활동</strong>",
-        "item1": "텍스트, 이미지, 음악, 음성을 만들어 내는 최신 AI 도구를 직접 사용해 봅니다.",
-        "item2": "대본부터 홍보물까지, 단편 영화 한 편에 필요한 모든 제작 요소를 참가자가 직접 만듭니다.",
-        "item3": "마지막에는 상영회를 열어 AI의 창작 능력을 함께 확인합니다."
+      "website": {
+        "heading": "<strong>AI 웹사이트 스튜디오</strong>",
+        "item1": "<strong>최첨단 AI 도구로 나만의 아이디어를 실제 웹사이트로 만들어 공개하세요.</strong> 코드를 작성하고 독창적인 이미지를 만들고 오디오를 추가하세요.",
+        "item2": "사이트를 테스트하고 개선하면서 웹 개발 과정을 배워 보세요. 완성한 사이트를 발표하고 디자인을 선택한 이유를 설명하세요."
       },
       "ethics": {
-        "heading": "<strong>AI 윤리: 의사결정 활동</strong>",
-        "item1": "AI 엔지니어들이 실제로 마주하는 시급한 윤리적 질문들을 깊이 다룹니다.",
-        "item2": "AI를 책임감 있게 사용하는 방법에 대해 비판적으로 생각해 보는 활발한 토론을 진행합니다."
+        "heading": "<strong>AI 윤리</strong>",
+        "item1": "<strong>내가 만든 웹사이트는 내 소유일까요?</strong> 누구의 공로일까요?",
+        "item2": "축하합니다! 여러분의 웹사이트가 5억 달러를 벌었어요! <strong>누가 돈을 받을까요?</strong> 여러분? 우리? AI?"
       }
+    },
+    "evolution": {
+      "heading": "발전 과정",
+      "film": "AI 영화",
+      "space": "AI 우주 탐사",
+      "intro": "2024년부터 저희는 실습 중심의 AI 교육을 선도해 왔습니다. 학생들은 최신 AI 모델을 활용해 영화 포스터를 만들고, 우주 탐사 임무를 계획하며, 직접 만든 웹사이트를 공개합니다.",
+      "filmCollage": "학생들이 만든 영화 포스터",
+      "spaceCollage": "학생들이 만든 우주 탐사 포스터",
+      "website": "AI 웹사이트",
+      "past": "아카이브",
+      "live": "현재 운영 중인 워크숍",
+      "invitation": "나만의 아이디어로 웹사이트를 만들어 공개해 보세요."
     },
     "quotes": {
       "q1": "“정말 좋았습니다. 처음에는 이해하지 못할 거라고 생각했는데 정말 잘 설명해 주셨어요. <strong>이 경험을 절대 잊지 못할 거예요!!!</strong> 정말 감사합니다😍”<br><span class=\"quote-attribution\"><em>— 학생, Boston, MA 2025</em></span>",

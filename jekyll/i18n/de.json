@@ -52,8 +52,8 @@
       "ctaFind": "<i class=\"fa fa-search\" aria-hidden=\"true\"></i>Workshop finden",
       "ctaPlan": "<i class=\"fa fa-calendar\" aria-hidden=\"true\"></i>Workshop planen",
       "benefitsLabel": "Workshop-Vorteile",
-      "benefitDurationTitle": "3-Stunden-Workshops",
-      "benefitDurationText": "Flexible Termine vormittags, nachmittags oder abends",
+      "benefitDurationTitle": "3 Stunden | Ganztägig",
+      "benefitDurationText": "Workshops am Vormittag, Nachmittag oder Abend.<br>Ganztägig kombinieren wir KI und Robotik.",
       "benefitExperienceTitle": "Keine Vorkenntnisse erforderlich",
       "benefitExperienceText": "Für eine breite Spanne an Altersgruppen und Erfahrungsstufen konzipiert",
       "benefitGroupsTitle": "Flexible Gruppengrößen",
@@ -233,17 +233,28 @@
         "item1": "Bei einem interaktiven Stille-Post-Spiel wird jede Person zu einem Knoten im neuronalen Netz.",
         "item2": "Verstehen Sie neuronale Netze und ihr Lernen ganz intuitiv – ganz ohne Mathematik!"
       },
-      "film": {
-        "heading": "<strong>KI-Filmstudio: Kreativ-Aktivität</strong>",
-        "item1": "Modernste KI-Werkzeuge für Text, Bild, Musik und Stimme ausprobieren.",
-        "item2": "Die Teilnehmenden erstellen alle Produktionselemente für einen eigenen Kurzfilm – vom Drehbuch bis zum Werbematerial.",
-        "item3": "Zum Abschluss zeigt eine gemeinsame Filmschau, wie kreativ KI sein kann."
+      "website": {
+        "heading": "<strong>KI-Webstudio</strong>",
+        "item1": "Verwandle deine eigene Idee in eine <strong>live geschaltete Website mit führenden KI-Tools</strong>. Schreibe damit Code, erstelle eigene Grafiken und füge Audio hinzu.",
+        "item2": "Lerne durch Testen und Verbessern deiner Website, wie Webentwicklung funktioniert. Stelle anschließend deine Website vor und erkläre deine Designentscheidungen."
       },
       "ethics": {
-        "heading": "<strong>KI-Ethik: Entscheidungs-Aktivität</strong>",
-        "item1": "Wir gehen den drängenden ethischen Fragen nach, mit denen KI-Fachleute ringen.",
-        "item2": "In lebhaften Gesprächen wird kritisch über den verantwortungsvollen Umgang mit KI nachgedacht."
+        "heading": "<strong>KI-Ethik</strong>",
+        "item1": "<strong>Gehört dir deine Website?</strong> Wem gebührt die Anerkennung?",
+        "item2": "Glückwunsch – deine Website hat 500 Millionen US-Dollar eingebracht! <strong>Wer bekommt das Geld?</strong> Du? Wir? Die KI?"
       }
+    },
+    "evolution": {
+      "heading": "Entwicklung",
+      "film": "KI-Film",
+      "space": "KI-Weltraummission",
+      "intro": "Seit 2024 leisten wir Pionierarbeit in der praxisnahen KI-Bildung. Schülerinnen und Schüler nutzen führende KI-Modelle, um Filmplakate zu gestalten, Weltraummissionen zu planen und eigene Websites zu veröffentlichen.",
+      "filmCollage": "Von Schülerinnen und Schülern gestaltete Filmplakate",
+      "spaceCollage": "Von Schülerinnen und Schülern gestaltete Plakate zu Weltraummissionen",
+      "website": "KI-Website",
+      "past": "Archiv",
+      "live": "Aktueller Workshop",
+      "invitation": "Mach aus deiner Idee eine eigene Website."
     },
     "quotes": {
       "q1": "„Es war wirklich großartig. Anfangs dachte ich, ich würde nichts verstehen, aber ihr habt es uns so gut erklärt. <strong>Diese Erfahrung werde ich nie vergessen!!!</strong> Vielen, vielen Dank😍“<br><span class=\"quote-attribution\"><em>— Schüler/in, Boston, MA 2025</em></span>",

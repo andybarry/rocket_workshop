@@ -52,8 +52,8 @@
       "ctaFind": "<i class=\"fa fa-search\" aria-hidden=\"true\"></i>ワークショップを探す",
       "ctaPlan": "<i class=\"fa fa-calendar\" aria-hidden=\"true\"></i>開催を相談する",
       "benefitsLabel": "ワークショップの特長",
-      "benefitDurationTitle": "3時間のワークショップ",
-      "benefitDurationText": "午前・午後・夜から柔軟に時間を設定",
+      "benefitDurationTitle": "3時間 | 終日",
+      "benefitDurationText": "午前・午後・夜から選べます。<br>終日コースではAIとロボティクスの両方を体験できます。",
       "benefitExperienceTitle": "経験は不要",
       "benefitExperienceText": "幅広い年齢層とスキルレベルに対応",
       "benefitGroupsTitle": "柔軟なグループ規模",
@@ -233,17 +233,28 @@
         "item1": "参加者一人ひとりがニューラルネットワークのノードとなり、複雑な伝言ゲームに挑戦します。",
         "item2": "数式を使わずに、ニューラルネットワークとその学習の仕組みを直感的に理解できます！"
       },
-      "film": {
-        "heading": "<strong>AIフィルムスタジオ：創作アクティビティ</strong>",
-        "item1": "テキスト・画像・音楽・音声を生成する最先端のAIツールを実際に使います。",
-        "item2": "脚本から宣伝素材まで、1本の短編映画に必要な制作要素を参加者がすべてつくります。",
-        "item3": "最後は試写会を開き、AIの創造力をみんなで確かめます。"
+      "website": {
+        "heading": "<strong>AIウェブサイトスタジオ</strong>",
+        "item1": "<strong>最先端のAIツールを使って、自分のアイデアをウェブサイトにして公開</strong>します。コードを書き、オリジナルのビジュアルを作り、音声を加えます。",
+        "item2": "サイトをテストして改善しながら、ウェブ開発のしくみを学びます。最後に、完成したサイトを発表し、デザインを選んだ理由を説明します。"
       },
       "ethics": {
-        "heading": "<strong>AI倫理：意思決定アクティビティ</strong>",
-        "item1": "AIエンジニアが実際に直面している切実な倫理的問いを掘り下げます。",
-        "item2": "AIを責任をもって使うとはどういうことか、活発な対話を通して批判的に考えます。"
+        "heading": "<strong>AI倫理</strong>",
+        "item1": "<strong>自分で作ったウェブサイトは自分のもの？</strong> 誰の功績になるのでしょうか？",
+        "item2": "おめでとう！あなたのウェブサイトは5億ドルを稼ぎました！<strong>報酬を受け取るのは誰？</strong> あなた？私たち？AI？"
       }
+    },
+    "evolution": {
+      "heading": "これまでの歩み",
+      "film": "AI映画",
+      "space": "AI宇宙ミッション",
+      "intro": "2024年から、私たちは実践的なAI教育を先導してきました。生徒たちは先進的なAIモデルを使い、映画のポスターを制作し、宇宙ミッションを計画し、自分のウェブサイトを作って公開します。",
+      "filmCollage": "生徒が制作した映画のポスター",
+      "spaceCollage": "生徒が制作した宇宙ミッションのポスター",
+      "website": "AIウェブサイト",
+      "past": "アーカイブ",
+      "live": "現在のワークショップ",
+      "invitation": "自分のアイデアをウェブサイトにして公開しよう。"
     },
     "quotes": {
       "q1": "「本当に素晴らしかったです。最初は理解できないと思っていましたが、とても丁寧に教えてくださいました。<strong>この経験は一生忘れません！！！</strong>本当にありがとうございました😍」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Boston, MA 2025</em></span>",

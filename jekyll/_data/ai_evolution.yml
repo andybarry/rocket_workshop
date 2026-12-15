@@ -1,0 +1,173 @@
+# The archive collages use the 50 numbered posters in each list, five across.
+- key: film
+  label: AI Film
+  status: past
+  icon: film
+  collage_alt: Film posters created by students
+  images:
+    - Toucan playing guitar
+    - Letters Through Time
+    - Golden retriever puppy
+    - Event Collapse
+    - Prompt by Prompt
+    - The Journey of a Bean
+    - Oceanic Exploration
+    - Krillo the Terrible
+    - Cyberphycosis
+    - Inheritance of Dust
+    - Of Other Worlds
+    - The Unconnected Light Switch
+    - Momento Mori
+    - Resonance
+    - The Minimalist and the Maximalist
+    - The Song That Was Never Sung
+    - Take a Seat
+    - Delivery to Heaven
+    - Copper Heart Seoul
+    - Pigeons
+    - The Data Inferno
+    - Heat Index
+    - Nora and Cinder
+    - The Orchard
+    - Mold Map
+    - Last Train to Ashmont
+    - The Fleet Beneath the Roots
+    - Mario’s Major Discovery
+    - Poor Rick
+    - Off the Clock
+    - Ouroboros of Milo
+    - Heartbeat Delay
+    - Below Aris
+    - Perry Wonder
+    - The Last Unread Message
+    - Guaranteed Safe Arrival
+    - Airplane wing under the northern lights
+    - The Sound Between Plays
+    - Earthrise
+    - Knights of the Final Gear
+    - Summer of Small Inventions
+    - Pirate comic
+    - Pinky
+    - The Quiet Between Stars
+    - Sunless
+    - The Last Laurel
+    - Saltbone Island
+    - Palm Beach Pete Never Leaves
+    - Break Point
+    - Automatic
+- key: space
+  label: AI Space Mission
+  status: past
+  icon: rocket
+  collage_alt: Space mission posters created by students
+  images:
+    - Galileo mission at Jupiter
+    - Curiosity rover
+    - Space telescope above Earth
+    - Staring Into Space
+    - Redemption lander
+    - Aqua satellite
+    - Explorer on an asteroid
+    - Hubble Space Telescope
+    - Probe approaching Venus
+    - Space Pirate telescope
+    - Pioneer 11
+    - Satellite over Earth
+    - Determination rover
+    - Mariner 2+
+    - MarsSat
+    - Drawing of a space telescope
+    - Cassini II
+    - Solar probe near the Sun
+    - Deep space antenna
+    - Promise rover
+    - Kepler V2
+    - Probe flying past Pluto
+    - Vanguard rover
+    - New Kepler
+    - Rover on the surface of Mars
+    - Red Rocket probe
+    - Juno
+    - Satellite orbiting Mars
+    - Pioneer 10
+    - Mars Pathfinder
+    - The Penelope lander
+    - Peanut Butter satellite
+    - MMS spacecraft
+    - Ulysses
+    - Alpha Galileo
+    - Dawn
+    - Explorer V2
+    - Mariner 2
+    - Rover on an icy moon
+    - Voyager 2.5
+    - Pluto
+    - Next Gen COBE
+    - Extended Stay Lunar Shelter
+    - Big Papa telescope
+    - Robotic space probe
+    - Deep space probe
+    - Expedition 5
+    - WMAP
+    - Bellasarius 1
+    - Columbus
+# Screenshots of published AI Website projects.
+- key: website
+  label: AI Website
+  status: live
+  icon: laptop
+  featured: [4, 2, 13, 1]
+  # Pairs of Evolution screenshots shown on the Overview laptop, left to right.
+  overview: [13, 1, 10, 2, 4, 5, 48, 9, 38, 15]
+  image_size: 800
+  images:
+    - "Digital Cat Cafe homepage"
+    - "Apex racing homepage"
+    - "Treadwall Fitness homepage"
+    - "Scales reptile guide homepage"
+    - "Pixel Playground homepage"
+    - "Ares One Mars colony homepage"
+    - "El Sol Taco Shop homepage"
+    - "Boardroom Chess homepage"
+    - "Panthera Onca homepage"
+    - "Dad Joke Die homepage"
+    - "GoalWatch homepage"
+    - "Sweet Crumb homepage"
+    - "Pirate Crossing homepage"
+    - "Aurelian Paris homepage"
+    - "Jumpy Fan homepage"
+    - "Elemental Echo homepage"
+    - "Ink pens homepage"
+    - "Pitch Report homepage"
+    - "Rosewood Coffee House homepage"
+    - "Lumen observatory homepage"
+    - "Clear View homepage"
+    - "Yankees History homepage"
+    - "Inventions and inspiration homepage"
+    - "Forma homepage"
+    - "Arctic Fox homepage"
+    - "The Purple Box Mover homepage"
+    - "TV+ homepage"
+    - "Paper Trail homepage"
+    - "Chillmath homepage"
+    - "The Pet Shop homepage"
+    - "Flash and Paint homepage"
+    - "The Story of Dogs homepage"
+    - "Apex car configurator homepage"
+    - "How to Play Minesweeper homepage"
+    - "Pixel Palace homepage"
+    - "The Photo Archive homepage"
+    - "Skyward homepage"
+    - "Food Chess homepage"
+    - "NovaNest homepage"
+    - "Earworm Catcher homepage"
+    - "Electricity overview homepage"
+    - "Albert Camus homepage"
+    - "Timekeepers homepage"
+    - "The Notebook homepage"
+    - "TechAssist homepage"
+    - "Full Court basketball history homepage"
+    - "Flour and Honey homepage"
+    - "Headphone showcase homepage"
+    - "Nexus homepage"
+    - "Pawfect Dog Match homepage"

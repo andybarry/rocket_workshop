@@ -52,8 +52,8 @@
       "ctaFind": "<i class=\"fa fa-search\" aria-hidden=\"true\"></i>FIND YOUR WORKSHOP",
       "ctaPlan": "<i class=\"fa fa-calendar\" aria-hidden=\"true\"></i>Plan A Workshop",
       "benefitsLabel": "Workshop benefits",
-      "benefitDurationTitle": "3-Hour Workshops",
-      "benefitDurationText": "Flexible morning, afternoon, or evening scheduling",
+      "benefitDurationTitle": "3 Hours | Full Day",
+      "benefitDurationText": "Morning, afternoon, or evening workshops.<br>Full days pair AI and Robotics.",
       "benefitExperienceTitle": "No Experience Required",
       "benefitExperienceText": "Designed for a wide range of ages and skill levels",
       "benefitGroupsTitle": "Flexible Group Sizes",
@@ -233,17 +233,28 @@
         "item1": "Join an interactive game of complex telephone where each participant becomes a node in a neural network.",
         "item2": "Gain an intuitive grasp of neural networks and their learning processes—all without the math!"
       },
-      "film": {
-        "heading": "<strong>AI Film Studio: Creative Activity</strong>",
-        "item1": "Explore cutting-edge AI tools for text, image, music, and voice generation.",
-        "item2": "Participants will craft all production elements for a unique short film, from scripts to marketing materials.",
-        "item3": "Conclude with a film review session, showcasing AI's creative prowess."
+      "website": {
+        "heading": "<strong>AI Website Studio</strong>",
+        "item1": "Turn an idea of your own into a <strong>live website using leading AI tools</strong> to write code, create original visuals, and add audio.",
+        "item2": "Learn how web development works by testing and refining your site, then present what you built and explain your design choices."
       },
       "ethics": {
-        "heading": "<strong>AI Ethics: Decision-Making Activity</strong>",
-        "item1": "Delve into the pressing ethical questions AI engineers grapple with.",
-        "item2": "Engage in lively dialogues that promote critical thinking about AI's responsible usage."
+        "heading": "<strong>AI Ethics</strong>",
+        "item1": "<strong>Do you own your website?</strong> Who gets credit?",
+        "item2": "Congratulations – your website made $500,000,000! <strong>Who gets paid?</strong> You? Us? AI?"
       }
+    },
+    "evolution": {
+      "heading": "Evolution",
+      "film": "AI Film",
+      "space": "AI Space Mission",
+      "intro": "Since 2024, we’ve been at the forefront of hands-on AI education. Students use leading AI models to create film posters, plan space missions, and build live websites.",
+      "filmCollage": "Film posters created by students",
+      "spaceCollage": "Space mission posters created by students",
+      "website": "AI Website",
+      "past": "Archive",
+      "live": "Current workshop",
+      "invitation": "Turn your idea into a live website."
     },
     "quotes": {
       "q1": "“It was really great. I first thought that I would not understand it but you did such a good thing instruction for us. <strong>I would never forget this experience!!!</strong> Thank you so much😍”<br><span class=\"quote-attribution\"><em>— Student, Boston, MA 2025</em></span>",

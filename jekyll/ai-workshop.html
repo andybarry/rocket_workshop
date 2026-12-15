@@ -52,10 +52,79 @@ i18n_key: ai
         max-width: 100%;
         margin: 0;
       }
+      #ai-workshop-overview .overview-text-box > .row {
+        display: flex;
+        align-items: center;
+      }
+      .ai-overview-photo {
+        position: relative;
+        container-type: inline-size;
+        max-width: 480px;
+        margin: 0 auto;
+      }
+      .ai-overview-photo img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .ai-overview-photo > img {
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, .1);
+      }
+      .ai-overview-screen {
+        display: none;
+      }
+      @supports (width: 1cqw) {
+        .ai-overview-screen {
+          display: block;
+          position: absolute;
+          left: 3.75%;
+          top: 8.203125%;
+          width: 100%;
+          aspect-ratio: 2 / 1;
+          overflow: hidden;
+          pointer-events: none;
+          background: #17171c;
+          /* Map a 1280 x 640 feed to the display below the orange header.
+             Photo corners clockwise from top left: (48,105), (1167,115),
+             (1189,666), (78,717). Perspective scales with the photo width. */
+          transform-origin: 0 0;
+          transform: perspective(100cqw) matrix3d(
+            .971406, .008681, -.111171, 0,
+            .047109, .961031, -.009999, 0,
+            0, 0, 1, 0,
+            0, 0, 0, 1
+          );
+        }
+      }
+      .ai-overview-screen::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, rgba(188, 209, 255, .055), transparent 55%, rgba(255, 223, 185, .045));
+        box-shadow: inset 0 0 1.5cqw rgba(0, 0, 0, .32);
+      }
+      .ai-overview-sites {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ai-overview-sites img {
+        box-sizing: border-box;
+        aspect-ratio: 1;
+        border: .35cqw solid #17171c;
+        border-radius: .7cqw;
+      }
+      @keyframes ai-overview-scroll {
+        to { transform: translateY(-50%); }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .ai-overview-sites {
+          animation: ai-overview-scroll 50s linear infinite;
+        }
+      }
       /* Mobile: push images below text, prevent overlap */
       @media (max-width: 767px) {
         .overview-text-box .row {
-          display: flex;
           flex-direction: column;
         }
         .overview-text-box .row > .col-sm-6:first-child {
@@ -67,9 +136,6 @@ i18n_key: ai
           order: 2;
           width: 100%;
           margin-top: 30px;
-        }
-        .overview-nn-img {
-          width: 180px !important;
         }
       }
 
@@ -114,23 +180,18 @@ i18n_key: ai
                        </li>
                        <li class="add-space">
                          <!-- Main item heading -->
-                         <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.film.heading">
-                           <strong>AI Film Studio: Creative Activity</strong>
+                         <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.website.heading">
+                           <strong>AI Website Studio</strong>
                          </h3>
                          <ul style="list-style-type: circle; padding-left: 20px;">
                            <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n="ai.overview.film.item1">
-                               Explore cutting-edge AI tools for text, image, music, and voice generation.
+                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.website.item1">
+                               Turn an idea of your own into a <strong>live website using leading AI tools</strong> to write code, create original visuals, and add audio.
                              </h3>
                            </li>
                            <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n="ai.overview.film.item2">
-                               Participants will craft all production elements for a unique short film, from scripts to marketing materials.
-                             </h3>
-                           </li>
-                           <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n="ai.overview.film.item3">
-                               Conclude with a film review session, showcasing AI's creative prowess.
+                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n="ai.overview.website.item2">
+                               Learn how web development works by testing and refining your site, then present what you built and explain your design choices.
                              </h3>
                            </li>
                          </ul>
@@ -138,17 +199,17 @@ i18n_key: ai
                        <li class="add-space">
                          <!-- Main item heading -->
                          <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.ethics.heading">
-                           <strong>AI Ethics: Decision-Making Activity</strong>
+                           <strong>AI Ethics</strong>
                          </h3>
                          <ul style="list-style-type: circle; padding-left: 20px;">
                            <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n="ai.overview.ethics.item1">
-                               Delve into the pressing ethical questions AI engineers grapple with.
+                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.ethics.item1">
+                               <strong>Do you own your website?</strong> Who gets credit?
                              </h3>
                            </li>
                            <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n="ai.overview.ethics.item2">
-                               Engage in lively dialogues that promote critical thinking about AI's responsible usage.
+                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.ethics.item2">
+                               Congratulations – your website made $500,000,000! <strong>Who gets paid?</strong> You? Us? AI?
                              </h3>
                            </li>
                          </ul>
@@ -159,147 +220,32 @@ i18n_key: ai
                     </div>
                 </div>
     
-                <!-- Image Section -->
-                <div class="col-lg-6 col-md-6 col-sm-6" style="flex: 1; display: flex; justify-content: center; flex-direction: column;">
-                    <div class="poster-container" style="
-                        position: relative; 
-                        width: 80%; 
-                        padding-top: 80%; 
-                   
-                        margin: 0 auto; /* Centers the container horizontally */
-                        border: 0px solid #f05f40; /* Optional: Adds a border for better visibility */
-                        border-radius: 10px; /* Optional: Rounds the corners */
-                        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Optional: Adds a subtle shadow */
-                    ">
-                        <img id="cyclingPosterCurrent" src="img/poster1.jpg" alt="Participant-created movie posters" style="
-                            position: absolute; 
-                            top: 50%; 
-                            left: 50%; 
-                            width: 100%; 
-                            height: 100%; 
-                            border-radius: 10px;
-                            transform: translate(-50%, -50%); /* Centers the image within the container */
-                            transition: opacity 1s, transform 1s; /* Adds transition for smooth scaling if needed */
-                            object-fit: cover; /* Ensures the image covers the container without distortion */
-                        ">
-                        <img id="cyclingPosterNext" src="img/poster2.jpg" alt="Participant-created movie posters" style="
-                            position: absolute; 
-                            top: 50%; 
-                            left: 50%; 
-                            width: 100%; 
-                            height: 100%; 
-                            border-radius: 10px;
-                            transform: translate(-50%, -50%); /* Centers the image within the container */
-                            opacity: 0; 
-                            transition: opacity 1s, transform 1s; /* Adds transition for smooth scaling if needed */
-                            object-fit: cover; /* Ensures the image covers the container without distortion */
-                        ">
-
-<!-- Container to hold both the cloud and the image -->
-<div
-  style="
-    position: absolute;
-    top: 16%;
-    left: 20%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-  "
->
-  <!-- 'Cloud' element: a white circle at 50% opacity, with some blur to soften edges -->
-  <div
-    style="
-      position: absolute;
-      width: 320px;        /* slightly bigger than the image */
-      height: 120px;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background-color: rgba(255, 255, 255, 0.9);
-      border-radius: 50%;
-      filter: blur(10px);  /* adjust blur as desired */
-      z-index: 1;          /* ensure the cloud is behind the image */
-    "
-  ></div>
-
-  <img
-    class="overview-nn-img"
-    src="img/nn-nobg.png"
-    alt="Rocket Image"
-    style="
-      position: relative;
-      width: 400px;
-      height: auto;
-      object-fit: contain;
-      z-index: 2;  /* place the rocket above the white cloud */
-    "
-  />
-</div>
-
-
+                <div class="col-lg-6 col-md-6 col-sm-6">
+                    <div class="ai-overview-photo">
+                        <img src="img/ai-website-studio-overview.webp" width="1280" height="1280"
+                             alt="Laptop showcasing student-built websites above Human Neural Network worksheets"
+                             loading="lazy" decoding="async">
+                        <div class="ai-overview-screen" aria-hidden="true">
+                            <div class="ai-overview-sites">
+                                {% assign studio = site.data.ai_evolution | where: "key", "website" | first %}
+                                {% comment %}Repeat the same rows for a continuous upward scroll.{% endcomment %}
+                                {% for pass in (1..2) %}
+                                  {% for number in studio.overview %}
+                                    <img src="/img/ai-evolution/website/{{ number }}.webp" alt=""
+                                         width="{{ studio.image_size }}" height="{{ studio.image_size }}"
+                                         loading="lazy" decoding="async">
+                                  {% endfor %}
+                                {% endfor %}
+                            </div>
+                        </div>
                     </div>
-                    <!-- Text under the image -->
-                    <p style="color: #5b5b5b; font-size: 85%; text-align: center; padding-top: 5px; margin: 0 auto; font-family: 'Roboto', sans-serif;" data-i18n="ai.posterCaption">participant-created movie posters</p>
                 </div>
             </div>
             </div>
         </div>
     </section>
     
-    <!-- Include jQuery if not already included -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    
-    <script>
-        let posters = [
-            'img/poster1.jpg',
-            'img/poster2.jpg',
-            'img/poster3.jpg',
-            'img/poster4.jpg',
-            'img/poster5.jpg',
-            'img/poster6.jpg',
-            'img/poster7.jpg'
-        ];
-    
-        // Preload the images
-        posters.forEach(function(src) {
-            let img = new Image();
-            img.src = src;
-        });
-    
-        $(document).ready(function() {
-            let currentIndex = 0;
-            let nextIndex = 1;
-            let $currentImage = $('#cyclingPosterCurrent');
-            let $nextImage = $('#cyclingPosterNext');
-    
-            setInterval(function() {
-                // Set the next image's src
-                $nextImage.attr('src', posters[nextIndex]);
-    
-                // Start the crossfade
-                $currentImage.css('opacity', '0');
-                $nextImage.css('opacity', '1');
-    
-                // After the transition, prepare for the next cycle
-                setTimeout(function() {
-                    // Swap the image elements
-                    let temp = $currentImage;
-                    $currentImage = $nextImage;
-                    $nextImage = temp;
-    
-                    // Update indices
-                    currentIndex = nextIndex;
-                    nextIndex = (nextIndex + 1) % posters.length;
-    
-                    // Reset the opacity of the next image
-                    $nextImage.css('opacity', '0');
-                }, 1000); // Match the transition duration
-            }, 6000); // Change image every 6 seconds
-        });
-    </script>
-    
-    
-    
-
+    {% include workshops/ai-evolution.html %}
 
 <section class="less-padding" style="padding-top: 5px;">
     <div class="container">
