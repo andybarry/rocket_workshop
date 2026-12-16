@@ -210,67 +210,16 @@
 }
 
 .ai-evolution__laptop {
-  position: relative;
-  container-type: inline-size;
   aspect-ratio: 1.47;
-  overflow: hidden;
   border-radius: 10px;
   background: #17171c;
   touch-action: pan-y pinch-zoom;
-  user-select: none;
 }
 
 .ai-evolution__laptop:focus-visible,
 .ai-evolution__missions:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-.ai-evolution__laptop > img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.ai-evolution__screen { display: none; }
-
-@supports (width: 1cqw) {
-  /* Fit the viewport to the four corners below the orange bar in the 1280px photo.
-     Measure both offsets from the width so the keyboard can crop independently. */
-  .ai-evolution__screen {
-    display: block;
-    position: absolute;
-    left: 3.75%;
-    top: 8.203125cqw;
-    width: 100%;
-    aspect-ratio: 2 / 1;
-    overflow: hidden;
-    pointer-events: none;
-    background: #17171c;
-    transform-origin: 0 0;
-    transform: perspective(100cqw) matrix3d(
-      .971406, .008681, -.111171, 0,
-      .047109, .961031, -.009999, 0,
-      0, 0, 1, 0,
-      0, 0, 0, 1
-    );
-  }
-}
-
-.ai-evolution__screen img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ai-evolution__screen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, #bcd1ff0e, transparent 55%, #ffdcb90b);
-  box-shadow: inset 0 0 1.5cqw rgba(0, 0, 0, .32);
 }
 
 @media (max-width: 960px) {

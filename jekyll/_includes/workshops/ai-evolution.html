@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/css/ai-evolution.css?v=8285a1ce">
+<link rel="stylesheet" href="/css/ai-evolution.css?v=8285a1cf">
 <section class="less-padding" id="ai-workshop-evolution" aria-labelledby="ai-evolution-heading">
   <div class="workshop-section-card">
     <div class="workshop-section-card__header">
@@ -39,20 +39,7 @@
             <p class="ai-evolution__summary" data-i18n="ai.evolution.{{ workshop.key }}Summary">{{ workshop.summary | escape }}</p>
           </div>
           {% if workshop.key == 'website' %}
-            <div class="ai-evolution__laptop" role="group" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight"
-                 aria-label="Websites created by participants" data-i18n-aria-label="ai.overview.websiteCaption">
-              <img src="/img/ai-website-studio-overview.webp" width="1280" height="1280"
-                   alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="ai-evolution__screen">
-                {% for preview in workshop.laptop %}
-                  {% assign project = workshop.projects | where: 'id', preview.id | first %}
-                  {% assign path = '/img/ai-evolution/website/' | append: preview.id | append: '.webp' %}
-                  <img {% if forloop.first %}loading="lazy" src="{{ path }}"{% else %}hidden data-src="{{ path }}"{% endif %}
-                       alt="{{ project.name | escape }} homepage" style="object-position: center {{ preview.focus }}%"
-                       width="{{ workshop.image_size }}" height="{{ workshop.image_size }}" decoding="async" draggable="false">
-                {% endfor %}
-              </div>
-            </div>
+            {% include workshops/ai-laptop.html studio=workshop %}
           {% elsif workshop.key == 'film' %}
             <div class="ai-evolution__film-art" role="group" tabindex="0" aria-labelledby="ai-film-credit">
               <div class="ai-evolution__film-angle"><div class="ai-evolution__film-sheet"></div></div>
@@ -82,4 +69,4 @@
     </div>
   </div>
 </section>
-<script defer src="/js/ai-evolution.js?v=9b1c2343"></script>
+<script defer src="/js/ai-evolution.js?v=9b1c2344"></script>

@@ -1,6 +1,7 @@
 {% case include.workshop %}
 {% when "ai" %}
-  {% include workshops/ai-hero.html session=true %}
+  {% assign studio = site.data.ai_evolution | where: "key", "website" | first %}
+  {% include workshops/ai-hero.html session=true websites=studio.hero %}
 {% when "robotics" %}
   {% include workshops/robotics-hero.html session=true %}
 {% when "mechanical" %}

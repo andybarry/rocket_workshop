@@ -1,10 +1,10 @@
 <link rel="stylesheet" href="/css/ai-studio-demo.css?v=932e778c">
-<div class="ai-overview-studio" id="ai-studio-demo">
+<div class="ai-overview-studio" id="ai-studio-demo"{% if include.intro %} data-studio-intro{% endif %}>
   <div class="ai-studio-display">
-    <img src="/img/ai-studio-workspace.png" width="3455" height="1820" loading="lazy" decoding="async"
+    <img src="/img/ai-studio-workspace.png" width="3455" height="1820" {% if include.intro %}fetchpriority="low"{% else %}loading="lazy"{% endif %} decoding="async"
          alt="AI Website Studio demo on a laptop with Human Neural Network worksheets, pens and dice on the desk. The Studio writes CSS to turn the homepage accents purple, highlights the code behind each element, then restores the original orange in response to a second prompt.">
     <div class="ai-studio-homepage" aria-hidden="true">
-      <img src="/img/ai-studio-homepage.jpg" width="1265" height="931" alt="" loading="lazy" decoding="async">
+      <img src="/img/ai-studio-homepage.jpg" width="1265" height="931" alt="" {% if include.intro %}fetchpriority="low"{% else %}loading="lazy"{% endif %} decoding="async">
       <!-- Match the color change to the original homepage pixels, excluding
            the artwork, photos, and Studio interface. -->
       <svg class="studio-theme" viewBox="0 0 1265 931" preserveAspectRatio="none" hidden>
@@ -139,4 +139,4 @@
     </div>
   </div>
 </div>
-<script defer src="/js/ai-studio-demo.js?v=9202013f"></script>
+<script defer src="/js/ai-studio-demo.js?v=92020140"></script>

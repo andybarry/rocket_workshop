@@ -1,0 +1,53 @@
+.ai-laptop {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  user-select: none;
+}
+
+.ai-laptop > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ai-laptop__screen { display: none; }
+
+@supports (width: 1cqw) {
+  /* Fit the viewport to the four corners below the orange bar in the 1280px photo.
+     Measure both offsets from the width so the keyboard can crop independently. */
+  .ai-laptop__screen {
+    display: block;
+    position: absolute;
+    left: 3.75%;
+    top: 8.203125cqw;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    pointer-events: none;
+    background: #17171c;
+    transform-origin: 0 0;
+    transform: perspective(100cqw) matrix3d(
+      .971406, .008681, -.111171, 0,
+      .047109, .961031, -.009999, 0,
+      0, 0, 1, 0,
+      0, 0, 0, 1
+    );
+  }
+}
+
+.ai-laptop__screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ai-laptop__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #bcd1ff0e, transparent 55%, #ffdcb90b);
+  box-shadow: inset 0 0 1.5cqw rgba(0, 0, 0, .32);
+}

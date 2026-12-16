@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="/css/ai-laptop.css">
+<div class="ai-laptop{% unless include.background %} ai-evolution__laptop{% endunless %}"
+     {% if include.background %}aria-hidden="true"{% else %}role="group" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight"
+     aria-label="Websites created by participants" data-i18n-aria-label="ai.overview.websiteCaption"{% endif %}>
+  <img src="/img/ai-website-studio-overview.webp" width="1280" height="1280"
+       alt="" loading="lazy" decoding="async" draggable="false">
+  <div class="ai-laptop__screen">
+    {% for preview in include.studio.laptop %}
+      {% assign project = include.studio.projects | where: 'id', preview.id | first %}
+      {% assign path = '/img/ai-evolution/website/' | append: preview.id | append: '.webp' %}
+      <img {% if forloop.first %}loading="lazy" src="{{ path }}"{% else %}hidden data-src="{{ path }}"{% endif %}
+           alt="{{ project.name | escape }} homepage" style="object-position: center {{ preview.focus }}%"
+           width="{{ include.studio.image_size }}" height="{{ include.studio.image_size }}" decoding="async" draggable="false">
+    {% endfor %}
+  </div>
+</div>
+<script defer src="/js/ai-laptop.js"></script>

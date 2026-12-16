@@ -234,6 +234,13 @@ i18n_key: home
     -webkit-mask-image: linear-gradient(to top, transparent 0, rgba(0, 0, 0, 0.35) 19px, #000 44px);
     mask-image: linear-gradient(to top, transparent 0, rgba(0, 0, 0, 0.35) 19px, #000 44px);
   }
+  .home-room-hero__image,
+  .home-room-hero__image-overlay {
+    /* Six 10-second slots. Negative delays put every slide on the
+       opening video's clock, including the last-to-first crossfade. */
+    --hero-fade: homeHeroFade 60s var(--hero-delay, 0s) ease-in-out infinite;
+    animation: var(--hero-fade);
+  }
   .home-room-hero__image {
     position: absolute;
     top: 0;
@@ -253,75 +260,38 @@ i18n_key: home
   }
   .home-room-hero__image--video {
     object-position: center;
-    animation: homeHeroFadeVideo 60s ease-in-out infinite;
-  }
-  .home-room-hero__image--drone-video {
-    animation-name: homeHeroFadeDroneVideo;
-  }
-  .home-room-hero__image--drone {
-    animation:
-      homeHeroZoom 48s ease-in-out infinite alternate,
-      homeHeroFadeDrone 60s ease-in-out infinite;
-  }
-  .home-room-hero__image--mechanical {
-    object-position: 50% 82%;
-    animation:
-      homeHeroZoom 48s ease-in-out infinite alternate,
-      homeHeroFadeMech 60s ease-in-out infinite;
   }
   .home-room-hero__image--posters {
-    background-color: #f5f5f5;
-    background-image: url("img/film-poster.webp");
-    background-size: 100% auto;
-    background-position: center top;
-    background-repeat: no-repeat;
-    animation:
-      homeHeroPosterScroll 90s linear infinite,
-      homeHeroFadePosters 60s ease-in-out infinite;
-  }
-  .home-room-hero__image--hnn {
-    object-position: 50% 40%;
-    animation:
-      homeHeroZoom 48s ease-in-out infinite alternate,
-      homeHeroFadeHnn 60s ease-in-out infinite;
-  }
-  @keyframes homeHeroZoom {
-    from { transform: scale(0.94) translate(0, 0); }
-    to { transform: scale(1.08) translate(0, 2%); }
+    --hero-delay: -50s;
+    background: #f5f5f5 url("img/film-poster.webp") center top / 100% auto no-repeat;
+    animation: homeHeroPosterScroll 90s linear infinite, var(--hero-fade);
   }
   @keyframes homeHeroPosterScroll {
     from { background-position: center top; }
     to { background-position: center bottom; }
   }
-  @keyframes homeHeroFadeDroneVideo {
-    0%, 26.666667% { opacity: 0; }
-    33.333333%, 43.333333% { opacity: 1; }
-    50%, 100% { opacity: 0; }
+  .home-room-hero__image--drone-video {
+    --hero-delay: -40s;
   }
-  @keyframes homeHeroFadeVideo {
+  .home-room-hero__image--drone {
+    --hero-delay: -10s;
+  }
+  .home-room-hero__image--mechanical,
+  .home-room-hero__image-overlay {
+    --hero-delay: -30s;
+  }
+  .home-room-hero__image--mechanical {
+    object-position: 50% 82%;
+  }
+  .home-room-hero__image--hnn {
+    --hero-delay: -20s;
+    object-position: 50% 40%;
+  }
+  /* Hold for six seconds, then crossfade for four. */
+  @keyframes homeHeroFade {
     0%, 10% { opacity: 1; }
     16.666667%, 93.333333% { opacity: 0; }
     100% { opacity: 1; }
-  }
-  @keyframes homeHeroFadeDrone {
-    0%, 76.666667% { opacity: 0; }
-    83.333333%, 93.333333% { opacity: 1; }
-    100% { opacity: 0; }
-  }
-  @keyframes homeHeroFadeMech {
-    0%, 43.333333% { opacity: 0; }
-    50%, 60% { opacity: 1; }
-    66.666667%, 100% { opacity: 0; }
-  }
-  @keyframes homeHeroFadePosters {
-    0%, 10% { opacity: 0; }
-    16.666667%, 26.666667% { opacity: 1; }
-    33.333333%, 100% { opacity: 0; }
-  }
-  @keyframes homeHeroFadeHnn {
-    0%, 60% { opacity: 0; }
-    66.666667%, 76.666667% { opacity: 1; }
-    83.333333%, 100% { opacity: 0; }
   }
   .home-room-hero__image-overlay {
     position: absolute;
@@ -334,18 +304,10 @@ i18n_key: home
     pointer-events: none;
     background: rgba(255, 255, 255, 0.16);
     opacity: 0;
-    animation: homeHeroHideOverlayOnDrone 60s ease-in-out infinite;
     -webkit-mask-image:
       linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 14%, #000 32%);
     mask-image:
       linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 14%, #000 32%);
-  }
-  @keyframes homeHeroHideOverlayOnDrone {
-    0%, 10% { opacity: 0; }
-    16.666667%, 26.666667% { opacity: 1; }
-    33.333333%, 43.333333% { opacity: 0; }
-    50%, 60% { opacity: 1; }
-    66.666667%, 100% { opacity: 0; }
   }
   /* Let the copy and button set the minimum space needed at any text scale. */
   .home-room-hero__content {
@@ -727,17 +689,10 @@ i18n_key: home
     .home-room-hero__image--drone-video {
       height: 100%;
     }
-    .home-room-hero__image--drone {
-      animation-name: homeHeroZoomDesktop, homeHeroFadeDrone;
-    }
-    .home-room-hero__image--mechanical {
-      animation-name: homeHeroZoomDesktop, homeHeroFadeMech;
-    }
-    .home-room-hero__image--posters {
-      animation-name: homeHeroPosterScroll, homeHeroFadePosters;
-    }
+    .home-room-hero__image--drone,
+    .home-room-hero__image--mechanical,
     .home-room-hero__image--hnn {
-      animation-name: homeHeroZoomDesktop, homeHeroFadeHnn;
+      animation: homeHeroZoomDesktop 48s ease-in-out infinite alternate, var(--hero-fade);
     }
     @keyframes homeHeroZoomDesktop {
       from { transform: translateY(-50%) scale(0.94) translate(0, 0); }
@@ -745,12 +700,12 @@ i18n_key: home
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .home-room-hero__image--video {
+    .home-room-hero__image--video,
+    .home-room-hero__image--posters {
       display: none;
     }
     .home-room-hero__image--drone,
     .home-room-hero__image--mechanical,
-    .home-room-hero__image--posters,
     .home-room-hero__image--hnn,
     .home-room-hero__image-overlay {
       animation: none;
@@ -759,7 +714,6 @@ i18n_key: home
       opacity: 1;
     }
     .home-room-hero__image--mechanical,
-    .home-room-hero__image--posters,
     .home-room-hero__image--hnn,
     .home-room-hero__image-overlay {
       opacity: 0;
@@ -845,16 +799,13 @@ i18n_key: home
     .home-room-hero__image--drone-video {
       object-position: 50% 36%;
     }
+    .home-room-hero__image--posters {
+      background-color: #ececec;
+      background-size: auto max(150%, 160vw);
+    }
     .home-room-hero__image--mechanical {
       object-fit: cover;
       object-position: 50% 42%;
-    }
-    .home-room-hero__image--posters {
-      background-color: #ececec;
-      /* Oversize both dimensions so scrolling never exposes the frame below. */
-      background-size: auto max(150%, 160vw);
-      background-position: center top;
-      background-repeat: no-repeat;
     }
     .home-room-hero__content {
       width: 100%;
@@ -1028,18 +979,6 @@ i18n_key: home
       top: -12px;
       left: -8px;
       font-size: 64px;
-    }
-  }
-  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-    /* Keep the crossfades without the desktop zoom or its edge gaps. */
-    .home-room-hero__image--drone { animation-name: homeHeroFadeDrone; }
-    .home-room-hero__image--mechanical { animation-name: homeHeroFadeMech; }
-    .home-room-hero__image--hnn { animation-name: homeHeroFadeHnn; }
-    .home-room-hero__image--drone,
-    .home-room-hero__image--mechanical,
-    .home-room-hero__image--hnn {
-      animation-duration: 60s;
-      animation-direction: normal;
     }
   }
   @media (max-width: 350px) {
@@ -1570,9 +1509,9 @@ i18n_key: home
       <source src="cad-tutorial/videos/mechanical-hero.webm" type="video/webm">
       <source src="cad-tutorial/videos/mechanical-hero.mp4" type="video/mp4">
     </video>
+    <div class="home-room-hero__image home-room-hero__image--posters" aria-hidden="true"></div>
     <img class="home-room-hero__image home-room-hero__image--drone" src="img/Drone_Hero_BG.jpg" alt="Robotics drone workshop" data-i18n-alt="home.hero.imageAlt">
     <img class="home-room-hero__image home-room-hero__image--mechanical" src="img/Mechanical-BG.png" alt="" aria-hidden="true">
-    <div class="home-room-hero__image home-room-hero__image--posters" aria-hidden="true"></div>
     <img class="home-room-hero__image home-room-hero__image--hnn" src="img/HNN_Hero_BG.jpg" alt="" aria-hidden="true">
     <div class="home-room-hero__image-overlay" aria-hidden="true"></div>
     </div>
@@ -1645,7 +1584,7 @@ i18n_key: home
             return;
         }
         var fade = mechanicalVideo.getAnimations && mechanicalVideo.getAnimations().find(function (animation) {
-            return animation.animationName === 'homeHeroFadeVideo';
+            return animation.animationName === 'homeHeroFade';
         });
         if (!fade || fade.currentTime === null) {
             // Keep native looping in browsers without an animation clock.
@@ -1653,12 +1592,12 @@ i18n_key: home
             return;
         }
         var duration = Number(fade.effect.getTiming().duration);
-        var phase = (fade.currentTime % duration) / duration;
+        var seconds = (fade.currentTime % duration) / 1000;
         // Start one second before each fade-in on the shared 60s CSS clock.
         // Stop decoding as soon as the corresponding fade-out finishes.
         var nextVideo = null;
-        if (phase >= 15 / 60 && phase < 30 / 60) nextVideo = droneVideo;
-        if (phase >= 55 / 60 || phase < 10 / 60) nextVideo = mechanicalVideo;
+        if (seconds >= 15 && seconds < 30) nextVideo = droneVideo;
+        if (seconds >= 55 || seconds < 10) nextVideo = mechanicalVideo;
         heroVideos.forEach(function (video) {
             if (video !== nextVideo && !video.paused) video.pause();
         });

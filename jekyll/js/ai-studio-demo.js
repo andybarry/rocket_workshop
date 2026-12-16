@@ -4,6 +4,7 @@
 
   const find = selector => demo.querySelector(selector);
   const preview = find('.ai-studio-homepage');
+  const intro = demo.hasAttribute('data-studio-intro');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const animations = [];
   const inspect = 12.5;
@@ -20,11 +21,19 @@
 
   // One clock keeps the prompt, generated CSS, preview, and cursor in sync.
   function track(element, frames) {
+    if (intro) {
+      // Hold the purple result through the homepage crossfade.
+      frames = frames.filter(([time]) => time <= inspect);
+      if (!frames.length) return;
+      frames.push([duration, frames[frames.length - 1][1]]);
+    }
     const keys = frames.map(([time, values, easing = ease]) => ({
       ...values, offset: time / duration, easing
     }));
     const animation = element.animate(keys, { duration: duration * 1000, iterations: Infinity });
     animation.pause();
+    // The hero is fully visible from 5 to 11 seconds into this excerpt.
+    if (intro) animation.playbackRate = 1.25;
     animations.push(animation);
   }
 
@@ -186,7 +195,13 @@
 
   function update() {
     const running = visible && !reduced.matches && !document.hidden;
-    animations.forEach(animation => running ? animation.play() : animation.pause());
+    animations.forEach(animation => {
+      if (running) animation.play();
+      else {
+        animation.pause();
+        if (intro && !visible) animation.currentTime = 0;
+      }
+    });
   }
 
   function motionPreference() {
