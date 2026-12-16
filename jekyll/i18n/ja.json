@@ -228,6 +228,7 @@
     "heroNeuralNetwork": "人間でつくるニューラルネットワーク",
     "posterCaption": "参加者が制作した映画ポスター",
     "overview": {
+      "websiteCaption": "参加者が制作したウェブサイト",
       "nn": {
         "heading": "<strong>人間でつくるニューラルネットワーク：体験アクティビティ</strong>",
         "item1": "参加者一人ひとりがニューラルネットワークのノードとなり、複雑な伝言ゲームに挑戦します。",
@@ -246,23 +247,26 @@
     },
     "evolution": {
       "heading": "これまでの歩み",
+      "credit": "参加者が制作したコンテンツ",
       "film": "AI映画",
       "space": "AI宇宙ミッション",
       "intro": "2024年から、私たちは実践的なAI教育を先導してきました。生徒たちは先進的なAIモデルを使い、映画のポスターを制作し、宇宙ミッションを計画し、自分のウェブサイトを作って公開します。",
-      "filmCollage": "生徒が制作した映画のポスター",
+      "filmCollage": "参加者が最先端のAIモデルで制作した映画ポスター。",
       "spaceCollage": "生徒が制作した宇宙ミッションのポスター",
       "website": "AIウェブサイト",
       "past": "アーカイブ",
       "live": "現在のワークショップ",
-      "invitation": "自分のアイデアをウェブサイトにして公開しよう。"
+      "websiteSummary": "生徒たちはAIを使って自分のウェブサイトをデザインし、コードを書き、独自の画像や音声を加えて公開します。",
+      "filmSummary": "生徒たちはAIを使い、脚本からサウンドトラックまで、すべての制作要素を自分たちで手がけてオリジナル映画を作りました。",
+      "spaceSummary": "生徒たちは次世代の宇宙ミッションを設計し、AIを使って紹介動画の台本、画像、ナレーションを制作しました。"
     },
     "quotes": {
-      "q1": "「本当に素晴らしかったです。最初は理解できないと思っていましたが、とても丁寧に教えてくださいました。<strong>この経験は一生忘れません！！！</strong>本当にありがとうございました😍」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Boston, MA 2025</em></span>",
-      "q2": "「すべてを分かりやすく説明し、<strong>全員が参加できる</strong>ように導いてくださったおかげで、<strong>楽しく学ぶ</strong>ことができました。」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Berkeley, CA 2023</em></span>",
+      "q1": "「もしお二人が大学で一つの講義を最初から最後まで担当するなら、<strong>毎回喜んで通います。</strong>」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Atlanta, GA 2026</em></span>",
+      "q2": "「<strong>ウェブサイト制作と倫理についての話し合い</strong>です。自分で何かを作れたし、一人ひとりがどんな考えを持っているのかも知ることができたからです」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Boston, MA 2026</em></span>",
       "q3": "「質問に答えてくださってありがとうございました！<strong>ニューラルネットワークを完全に理解できたのはここが初めてです :)</strong>」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Berkeley, CA 2025</em></span>",
       "q4": "「これまで参加した中で<strong>最高のAIワークショップ</strong>のひとつでした。AIツールがこんなに簡単だったことに驚きました。」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Houston, TX 2024</em></span>",
       "q5": "「このワークショップに本当に心を動かされました。<strong>修学旅行で一番思い出に残る活動</strong>になると思います。母国と比べて教育の質の違いを実感しました。機会があればぜひまた参加したいです。」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Boston, MA 2025</em></span>",
-      "q6": "「<strong>みんなで取り組む活動</strong>が良かったですし、講師の方の説明が<strong>シンプルなのに</strong><br><strong>とても分かりやすかった</strong>です」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Washington, D.C. 2024</em></span>"
+      "q6": "「<strong>プロンプトエンジニアリングやニューラルネットワーク</strong>について学んだり、<strong>AIをめぐって意見が分かれる話題</strong>について話し合ったりするのがとても楽しかったです。」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Houston, TX 2026</em></span>"
     }
   },
   "robotics": {

@@ -228,6 +228,7 @@
     "heroNeuralNetwork": "Rete neurale umana",
     "posterCaption": "locandine create dai partecipanti",
     "overview": {
+      "websiteCaption": "Siti web creati dai partecipanti",
       "nn": {
         "heading": "<strong>Rete neurale umana: attività pratica</strong>",
         "item1": "Partecipa a un gioco interattivo del telefono senza fili in cui ogni persona diventa un nodo di una rete neurale.",
@@ -246,23 +247,26 @@
     },
     "evolution": {
       "heading": "Evoluzione",
+      "credit": "Contenuti creati dai partecipanti",
       "film": "Cinema con l’IA",
       "space": "Missione spaziale con l’IA",
       "intro": "Dal 2024 siamo in prima linea nell’insegnamento pratico dell’IA. Gli studenti usano i principali modelli di IA per creare locandine, pianificare missioni spaziali e pubblicare i propri siti web.",
-      "filmCollage": "Locandine create dagli studenti",
+      "filmCollage": "Locandine create dai partecipanti con modelli di IA all’avanguardia.",
       "spaceCollage": "Poster di missioni spaziali creati dagli studenti",
       "website": "Sito web con l’IA",
       "past": "Archivio",
       "live": "Workshop attuale",
-      "invitation": "Trasforma la tua idea in un sito web e pubblicalo."
+      "websiteSummary": "Gli studenti usano l’IA per progettare, programmare e pubblicare i propri siti web con immagini e audio originali.",
+      "filmSummary": "Dalla sceneggiatura alla colonna sonora, gli studenti hanno usato l’IA per creare film originali e tutti gli elementi della produzione.",
+      "spaceSummary": "Gli studenti hanno progettato una missione spaziale di nuova generazione e usato l’IA per creare il testo, le immagini e la voce narrante del video di presentazione."
     },
     "quotes": {
-      "q1": "«È stato davvero fantastico. All'inizio pensavo che non avrei capito, ma avete spiegato benissimo. <strong>Non dimenticherò mai questa esperienza!!!</strong> Grazie mille😍»<br><span class=\"quote-attribution\"><em>— Studente, Boston, MA 2025</em></span>",
-      "q2": "«Avete spiegato tutto molto bene e avete fatto <strong>partecipare tutti</strong> alla lezione, rendendo <strong>divertente imparare</strong>.»<br><span class=\"quote-attribution\"><em>— Studente, Berkeley, CA 2023</em></span>",
+      "q1": "«Se teneste insieme un intero corso universitario, <strong>farei volentieri il viaggio per seguire ogni lezione.</strong>»<br><span class=\"quote-attribution\"><em>— Studente, Atlanta, GA 2026</em></span>",
+      "q2": "«<strong>La creazione di siti web e la discussione sull’etica</strong>, per la possibilità di creare e di conoscere le convinzioni di ciascuno»<br><span class=\"quote-attribution\"><em>— Studente, Boston, MA 2026</em></span>",
       "q3": "«Grazie per aver risposto alle nostre domande! Questo è il primo posto in cui <strong>sono riuscito a capire davvero le reti neurali :)</strong>»<br><span class=\"quote-attribution\"><em>— Studente, Berkeley, CA 2025</em></span>",
       "q4": "«Uno dei <strong>migliori workshop sull'IA</strong> che abbia mai fatto. Ho adorato quanto fossero semplici gli strumenti di IA.»<br><span class=\"quote-attribution\"><em>— Studente, Houston, TX 2024</em></span>",
       "q5": "«Questo workshop mi ha davvero emozionato e credo che resterà <strong>l'attività più memorabile del mio viaggio di studio</strong>. Ho sentito davvero la differenza nella qualità dell'insegnamento rispetto al mio Paese. Se ne avrò l'occasione, mi piacerebbe moltissimo partecipare di nuovo.»<br><span class=\"quote-attribution\"><em>— Studente, Boston, MA 2025</em></span>",
-      "q6": "«Mi è piaciuta l'<strong>attività di gruppo</strong> e la <strong>semplicità</strong><br><strong>ma efficacia</strong> dei docenti nello spiegare»<br><span class=\"quote-attribution\"><em>— Studente, Washington, D.C. 2024</em></span>"
+      "q6": "«Mi è piaciuto molto imparare come funzionano <strong>il prompt engineering e le reti neurali</strong> e discutere di <strong>argomenti controversi sull’IA</strong>.»<br><span class=\"quote-attribution\"><em>— Studente, Houston, TX 2026</em></span>"
     }
   },
   "robotics": {

@@ -1,0 +1,425 @@
+.ai-overview-studio {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: min(620px, max(300px, 100svh - 110px));
+  scroll-margin-top: 85px;
+  margin: 22px auto 0;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .1);
+}
+
+.ai-studio-display {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3455 / 1820;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ai-studio-display img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Live Preview runs from (1205,157) to (3434,1796) in the Studio capture. */
+.ai-studio-homepage {
+  position: absolute;
+  left: 34.877%;
+  top: 8.6264%;
+  width: 64.5152%;
+  height: 90.055%;
+  overflow: hidden;
+  border-radius: 0 0 .55cqw .55cqw;
+}
+
+@supports (width: 1cqw) {
+  .ai-overview-studio {
+    aspect-ratio: 1;
+    background: url("/img/ai-website-studio-overview.webp") center / contain no-repeat;
+  }
+  /* Cover the full display while keeping the original worksheets and dice in view.
+     Screen corners in the 1280px photo: (45,61), (1167,75), (1190,666), (76,718). */
+  .ai-studio-display {
+    position: absolute;
+    left: 3.515625%;
+    top: 4.765625cqw;
+    border-radius: .22cqw;
+    transform-origin: 0 0;
+    transform: perspective(100cqw) matrix3d(
+      .97482808, .01216363, -.11210334, 0,
+      .04619946, .97913047, -.00923891, 0,
+      0, 0, 1, 0,
+      0, 0, 0, 1
+    );
+  }
+}
+
+.studio-demo-layer,
+.studio-cursor-x,
+.studio-cursor-y,
+.studio-theme {
+  position: absolute;
+  inset: 0;
+}
+
+.studio-theme {
+  width: 100%;
+  height: 100%;
+}
+
+/* Match the Website input in the Studio capture at every laptop size. */
+.studio-prompt,
+.studio-chat {
+  position: absolute;
+  text-align: left;
+  color: #22334d;
+  font: 400 1.74cqw/1.3 'Roboto', sans-serif;
+}
+
+.studio-prompt {
+  left: 5.9%;
+  bottom: 7.49%;
+  width: 20.36%;
+  height: 11.9cqw;
+  padding: .82cqw;
+  border: .16cqw solid #228bf0;
+  border-bottom: 0;
+  border-radius: 1.55cqw 1.55cqw 0 0;
+  background: white;
+  box-shadow: 0 -.4cqw 1.2cqw #2077c525;
+}
+
+.studio-typing {
+  font: 500 1.58cqw/1.48 Consolas, 'Liberation Mono', monospace;
+}
+
+.studio-typing span {
+  display: block;
+  white-space: pre;
+  overflow: hidden;
+  box-sizing: content-box;
+  border-right: .15cqw solid transparent;
+}
+
+.studio-prompt strong {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: .62cqw;
+  bottom: .1cqw;
+  width: 3.36cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #158bdd;
+  font-size: 1.36cqw;
+  color: #fff;
+}
+
+.studio-chat {
+  left: 5.2%;
+  width: 21.75%;
+  top: 8.8%;
+  height: 72%;
+  padding: .85cqw .54cqw;
+  background: #f1f9ff;
+}
+
+.studio-request,
+.studio-reply {
+  padding: .9cqw;
+  background: white;
+  box-shadow: 0 .15cqw .45cqw #23407814, 0 0 0 .1cqw #ccd9eb;
+  border-radius: .92cqw;
+}
+
+.studio-request {
+  margin-left: 1cqw;
+  border-bottom-right-radius: .12cqw;
+}
+
+.studio-request b {
+  display: block;
+  font-size: 1.05cqw;
+  text-transform: uppercase;
+  color: #596e8b;
+  margin-bottom: .25cqw;
+}
+
+.studio-reply {
+  margin-top: .85cqw;
+  border-bottom-left-radius: .12cqw;
+}
+
+.studio-progress {
+  display: grid;
+  color: #1169bd;
+  font-weight: 600;
+  font-size: 1.58cqw;
+}
+
+.studio-progress span { grid-area: 1 / 1; }
+.studio-done { color: #117047; }
+
+.studio-writing i {
+  display: inline-block;
+  width: 1.25cqw;
+  height: 1.25cqw;
+  margin-right: .5cqw;
+  border: .2cqw solid #bfdcff;
+  border-top-color: currentColor;
+  border-radius: 50%;
+}
+
+.studio-css-file {
+  margin: .75cqw 0 .45cqw;
+  padding: .3cqw .5cqw;
+  background: #edf2f9;
+  border-radius: .3cqw;
+  color: #445778;
+  font-size: 1.23cqw;
+  font-weight: 600;
+}
+
+.studio-css-output {
+  font: 500 1.24cqw/1.72cqw Consolas, 'Liberation Mono', monospace;
+  color: #17438d;
+}
+
+.studio-css-output div {
+  white-space: pre;
+  width: max-content;
+}
+
+.studio-css-output b { color: #006d76; }
+.studio-css-output i { color: var(--generated-color); font-style: normal; font-weight: bold; }
+
+.studio-code-tab {
+  position: absolute;
+  left: 27.67%;
+  top: 5.11%;
+  width: 6.51%;
+  height: 3.57%;
+  border-radius: .7cqw .7cqw 0 0;
+  background: #338dff30;
+  box-shadow: inset 0 0 0 .16cqw #1479ff;
+}
+
+.studio-editor {
+  position: absolute;
+  inset: 4.01% auto 0 0;
+  width: 34.45%;
+  display: grid;
+  grid-template-columns: 2.4cqw 2.4cqw minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: .3cqw;
+  padding: .55cqw .28cqw .55cqw .55cqw;
+  background: #f9f9fa;
+  color: #242e3e;
+  text-align: left;
+  font: 500 1.05cqw/1.1 'Roboto', sans-serif;
+}
+
+.studio-collapsed-tab {
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .7cqw;
+  padding-top: .9cqw;
+  background: linear-gradient(#d7dae0, #bec4ce 2.55cqw, #f1f5fa 2.55cqw);
+  border-radius: .7cqw;
+  box-shadow: inset 0 0 0 .12cqw #aeb5c0;
+  font-size: 1.44cqw;
+}
+
+.studio-collapsed-tab::before {
+  content: "";
+  width: .7cqw;
+  height: .7cqw;
+  margin: 0 .28cqw .96cqw 0;
+  border: solid #3e536b;
+  border-width: .18cqw .18cqw 0 0;
+  transform: rotate(45deg);
+}
+
+.studio-collapsed-tab svg {
+  width: 1.65cqw;
+  height: 1.65cqw;
+  fill: none;
+  stroke: #365e86;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.studio-collapsed-tab strong { writing-mode: vertical-rl; }
+
+.studio-editor-bar,
+.studio-files {
+  display: flex;
+  align-items: center;
+}
+
+.studio-editor-bar {
+  height: 2.55cqw;
+  gap: .75cqw;
+  padding-inline: .7cqw;
+  border-radius: .7cqw .7cqw 0 0;
+  background: linear-gradient(#d7dae0, #bec4ce);
+  box-shadow: inset 0 0 0 .12cqw #aeb5c0;
+}
+
+.studio-editor-bar strong {
+  font-size: 1.3cqw;
+}
+
+.studio-editor-bar span:first-of-type {
+  color: #1656aa;
+  background: #edf5ff;
+  border: .09cqw solid #90b8ec;
+  padding: .22cqw .54cqw;
+  border-radius: .4cqw;
+}
+
+.studio-editor-bar span:last-child {
+  margin-left: auto;
+}
+
+.studio-files {
+  height: 2.6cqw;
+  background: #eef1f6;
+  border-inline: .12cqw solid #b9bfca;
+  color: #58667b;
+}
+
+.studio-files span {
+  padding: 0 1.05cqw;
+  line-height: 2.6cqw;
+}
+
+.studio-files span:first-child {
+  background: white;
+  box-shadow: inset 0 .18cqw #247efa;
+  color: #263750;
+}
+
+.studio-files b {
+  color: #1571d2;
+  margin-right: .28cqw;
+}
+
+/* Keep all 20 lines in the editor as the laptop scales. */
+.studio-source {
+  position: relative;
+  --gutter: 2.7cqw;
+  padding-block: 1cqw;
+  background: #fff;
+  border: .12cqw solid #b9bfca;
+  border-top: none;
+  border-radius: 0 0 .7cqw .7cqw;
+  counter-reset: studio-line;
+  font: 500 1.2cqw/2.06cqw Consolas, 'Liberation Mono', monospace;
+}
+
+.studio-source div:not([data-element]) {
+  padding-left: var(--gutter);
+  white-space: pre;
+  counter-increment: studio-line;
+}
+
+.studio-source div:not([data-element])::before {
+  content: counter(studio-line);
+  position: absolute;
+  left: 0;
+  width: var(--gutter);
+  padding-right: .55cqw;
+  font-size: 1.09cqw;
+  text-align: right;
+  color: #7a8699;
+}
+
+.studio-source i { color: #7935be; font-style: normal; }
+.studio-source b { color: #006d76; font-weight: 600; }
+.studio-source em { color: #194eb4; font-style: normal; }
+.studio-source span:not(.studio-lines) { color: #aa390f; white-space: nowrap; }
+.studio-source [data-element] { position: relative; }
+
+.studio-lines {
+  position: absolute;
+  inset: 0;
+  background: #1682ff23;
+  border-left: .34cqw solid #1677f9;
+  box-shadow: inset 0 0 0 .08cqw #187fff77;
+}
+
+.studio-inspect {
+  position: absolute;
+  background: #2085ff1c;
+  box-shadow: inset 0 0 0 max(1px, .22cqw) #0571fc;
+  border-radius: .3cqw;
+}
+
+.studio-inspect span {
+  position: absolute;
+  bottom: calc(100% - .1cqw);
+  right: 0;
+  padding: .22cqw .58cqw;
+  border-radius: .32cqw .32cqw 0 0;
+  background: #0867e6;
+  color: #fff;
+  font: 600 1.12cqw/1.22 Consolas, 'Liberation Mono', monospace;
+}
+
+.studio-inspect[data-tag="h1"] span,
+.studio-inspect[data-tag="a"] span {
+  top: 0;
+  left: calc(100% - .1cqw);
+  bottom: auto;
+  right: auto;
+  border-radius: 0 .32cqw .32cqw 0;
+}
+
+.studio-inspect[data-tag="AIWorkshop"] span {
+  left: 63%;
+  right: auto;
+}
+
+/* The origin of the glow and click ring is the tip of the arrow. */
+.studio-pointer {
+  position: absolute;
+  width: max(11px, 2.35cqw);
+  aspect-ratio: 1;
+}
+
+.studio-pointer::before,
+.studio-click {
+  position: absolute;
+  width: 280%;
+  height: 280%;
+  left: -140%;
+  top: -140%;
+  border-radius: 50%;
+}
+
+.studio-pointer::before {
+  content: "";
+  background: radial-gradient(#26aaffb8, #0084ff61 36%, #167bff00 72%);
+}
+
+.studio-click {
+  border: max(1px, .21cqw) solid #0572ff;
+  background: #359bff25;
+}
+
+.studio-pointer svg {
+  position: absolute;
+  top: -8%;
+  left: -8%;
+  width: 100%;
+  overflow: visible;
+  transform-origin: 8% 6%;
+  filter: drop-shadow(0 .12cqw .16cqw #043265a8);
+}
+

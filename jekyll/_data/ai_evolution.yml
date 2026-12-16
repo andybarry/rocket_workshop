@@ -1,9 +1,10 @@
-# The archive collages use the 50 numbered posters in each list, five across.
+# Poster descriptions follow the numbered WebP files in each workshop folder.
 - key: film
   label: AI Film
   status: past
   icon: film
-  collage_alt: Film posters created by students
+  summary: From script to soundtrack, students used AI to create original films and all production elements.
+  collage_alt: Film posters created by participants using leading AI models.
   images:
     - Toucan playing guitar
     - Letters Through Time
@@ -59,7 +60,9 @@
   label: AI Space Mission
   status: past
   icon: rocket
+  summary: Using AI, students designed a next-generation space mission and told its story in a narrated video.
   collage_alt: Space mission posters created by students
+  featured: [5, 14, 4, 18, 2]
   images:
     - Galileo mission at Jupiter
     - Curiosity rover
@@ -111,63 +114,93 @@
     - WMAP
     - Bellasarius 1
     - Columbus
-# Screenshots of published AI Website projects.
+# Use student projects without company or brand logos, including in photos.
+# The laptop selection below is a subset of the reviewed Evolution projects.
 - key: website
   label: AI Website
   status: live
   icon: laptop
-  featured: [4, 2, 13, 1]
-  # Pairs of Evolution screenshots shown on the Overview laptop, left to right.
-  overview: [13, 1, 10, 2, 4, 5, 48, 9, 38, 15]
+  summary: Students use AI to design, code, and publish their own websites with original images and audio.
   image_size: 800
-  images:
-    - "Digital Cat Cafe homepage"
-    - "Apex racing homepage"
-    - "Treadwall Fitness homepage"
-    - "Scales reptile guide homepage"
-    - "Pixel Playground homepage"
-    - "Ares One Mars colony homepage"
-    - "El Sol Taco Shop homepage"
-    - "Boardroom Chess homepage"
-    - "Panthera Onca homepage"
-    - "Dad Joke Die homepage"
-    - "GoalWatch homepage"
-    - "Sweet Crumb homepage"
-    - "Pirate Crossing homepage"
-    - "Aurelian Paris homepage"
-    - "Jumpy Fan homepage"
-    - "Elemental Echo homepage"
-    - "Ink pens homepage"
-    - "Pitch Report homepage"
-    - "Rosewood Coffee House homepage"
-    - "Lumen observatory homepage"
-    - "Clear View homepage"
-    - "Yankees History homepage"
-    - "Inventions and inspiration homepage"
-    - "Forma homepage"
-    - "Arctic Fox homepage"
-    - "The Purple Box Mover homepage"
-    - "TV+ homepage"
-    - "Paper Trail homepage"
-    - "Chillmath homepage"
-    - "The Pet Shop homepage"
-    - "Flash and Paint homepage"
-    - "The Story of Dogs homepage"
-    - "Apex car configurator homepage"
-    - "How to Play Minesweeper homepage"
-    - "Pixel Palace homepage"
-    - "The Photo Archive homepage"
-    - "Skyward homepage"
-    - "Food Chess homepage"
-    - "NovaNest homepage"
-    - "Earworm Catcher homepage"
-    - "Electricity overview homepage"
-    - "Albert Camus homepage"
-    - "Timekeepers homepage"
-    - "The Notebook homepage"
-    - "TechAssist homepage"
-    - "Full Court basketball history homepage"
-    - "Flour and Honey homepage"
-    - "Headphone showcase homepage"
-    - "Nexus homepage"
-    - "Pawfect Dog Match homepage"
+  # Upright homepage thumbnails in the AI Workshop header, in desktop row order.
+  hero:
+    - 13
+    - 1
+    - neon-rush
+    - 4
+    - movie-finder
+    - 15
+    - 10
+    - carpathian-quest
+    - 37
+    - trivia-bowl
+    - 6
+    - 9
+    - 23
+    - 31
+    - robohop
+    - 32
+    - 8
+    - 35
+    - 25
+    - 36
+    - 28
+    - monkey-maze
+    - 29
+    - 21
+  # Laptop playback order and vertical framing within each square thumbnail.
+  laptop:
+    - { id: movie-finder, focus: 34 }  # MovieFinder
+    - { id: 4, focus: 31 }  # Scales reptile guide
+    - { id: carpathian-quest, focus: 49 }  # Carpathian Quest
+    - { id: 1, focus: 44 }  # Digital Cat Cafe
+    - { id: 13, focus: 32 }  # Pirate Crossing
+    - { id: 10, focus: 40 }  # Dad Joke Die
+    - { id: 9, focus: 60 }  # Panthera Onca
+    - { id: 23, focus: 38 }  # Inventions and inspiration
+    - { id: 37, focus: 27 }  # Skyward
+    - { id: 32, focus: 48 }  # The Story of Dogs
+    - { id: neon-rush, focus: 43 }  # Neon Rush
+    - { id: 31, focus: 27 }  # Flash and Paint
+    - { id: trivia-bowl, focus: 22 }  # Trivia Bowl
+    - { id: 15, focus: 39 }  # Jumpy Fan
+    - { id: robohop, focus: 84 }  # RoboHop
+  # Reviewed website catalog. Each ID is the thumbnail filename without .webp.
+  projects:
+    - { id: 13, name: "Pirate Crossing" }
+    - { id: 1, name: "Digital Cat Cafe" }
+    - { id: carpathian-quest, name: "Carpathian Quest" }
+    - { id: movie-finder, name: "MovieFinder" }
+    - { id: 4, name: "Scales reptile guide" }
+    - { id: trivia-bowl, name: "Trivia Bowl" }
+    - { id: 10, name: "Dad Joke Die" }
+    - { id: 9, name: "Panthera Onca" }
+    - { id: 15, name: "Jumpy Fan" }
+    - { id: neon-rush, name: "Neon Rush" }
+    - { id: monkey-maze, name: "Monkey Maze" }
+    - { id: 25, name: "Arctic Fox" }
+    - { id: snack-catch, name: "Snack Catch" }
+    - { id: 6, name: "Ares One Mars colony" }
+    - { id: robohop, name: "RoboHop" }
+    - { id: ai-tutor, name: "AI Learning Tutor" }
+    - { id: 8, name: "Boardroom Chess" }
+    - { id: evergrove, name: "Echoes of Evergrove" }
+    - { id: 46, name: "Full Court basketball history" }
+    - { id: 37, name: "Skyward" }
+    - { id: 23, name: "Inventions and inspiration" }
+    - { id: basket-clash, name: "Basket Clash" }
+    - { id: 36, name: "The Photo Archive" }
+    - { id: 35, name: "Pixel Palace" }
+    - { id: filter-acting, name: "Filter Acting Challenge" }
+    - { id: 28, name: "Paper Trail" }
+    - { id: game-grid, name: "GameGrid" }
+    - { id: 34, name: "How to Play Minesweeper" }
+    - { id: fault-form, name: "Fault / Form" }
+    - { id: 29, name: "Chillmath" }
+    - { id: 44, name: "The Notebook" }
+    - { id: 32, name: "The Story of Dogs" }
+    - { id: 31, name: "Flash and Paint" }
+    - { id: 21, name: "Clear View" }
+    - { id: 42, name: "Albert Camus" }
+    - { id: 26, name: "The Purple Box Mover" }
+    - { id: 40, name: "Earworm Catcher" }

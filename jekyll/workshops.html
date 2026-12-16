@@ -189,10 +189,6 @@ description: "Explore Stage One Education's hands-on artificial intelligence, ro
         padding: 0;
     }
 
-    .workshops-page .workshop-card-poster-stage {
-        height: 154px !important;
-    }
-
     .workshops-page .workshop-card-link-label {
         align-self: stretch;
         flex: 0 0 auto;
@@ -275,22 +271,6 @@ description: "Explore Stage One Education's hands-on artificial intelligence, ro
     .workshops-page .workshop-main-button:active .workshop-card-link-label {
         transform: none;
         box-shadow: none;
-    }
-
-    @keyframes aiPosterScrollDown {
-        0% { background-position: center top; }
-        100% { background-position: center bottom; }
-    }
-
-    .ai-poster-scroll-box {
-        border-radius: 10px;
-        overflow: hidden;
-        background-color: #fff;
-        background-image: url('img/film-poster.webp');
-        background-size: 100% auto;
-        background-position: center top;
-        background-repeat: no-repeat;
-        animation: aiPosterScrollDown 60s linear infinite;
     }
 
     @keyframes droneCodeScrollDown {
@@ -411,12 +391,8 @@ description: "Explore Stage One Education's hands-on artificial intelligence, ro
                 <a href="/ai-workshop-session.html" class="workshop-main-button workshop-main-button--ai">
                     <h2 class="main-button-title-text">Artificial Intelligence</h2>
                     <br/>
-                    <div class="workshop-card-visual workshop-card-visual--ai" style="flex-grow: 1; position: relative; display: flex; justify-content: center; align-items: center; overflow: hidden;">
-                        <div class="workshop-card-poster-stage ai-poster-scroll-box" style="width: 100%; height: 200px;" role="img" aria-label="Participant-created AI movie posters"></div>
-                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;">
-                            <div style="position: absolute; width: 260px; height: 104px; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: rgba(255, 255, 255, 0.9); border-radius: 50%; filter: blur(10px); z-index: 1;"></div>
-                            <img src="img/nn-nobg.png" alt="" style="position: relative; width: 260px; height: auto; object-fit: contain; z-index: 2;">
-                        </div>
+                    <div class="workshop-card-visual workshop-card-visual--ai">
+                        {% include workshops/ai-card-sites.html network=true %}
                     </div>
                     <span class="workshop-card-link-label">Start Workshop <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
                 </a>

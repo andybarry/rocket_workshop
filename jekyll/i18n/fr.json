@@ -228,6 +228,7 @@
     "heroNeuralNetwork": "Réseau de neurones humain",
     "posterCaption": "affiches de films créées par les participants",
     "overview": {
+      "websiteCaption": "Sites web créés par les participants",
       "nn": {
         "heading": "<strong>Réseau de neurones humain : activité pratique</strong>",
         "item1": "Participez à un jeu du téléphone arabe interactif où chaque participant devient un neurone du réseau.",
@@ -246,23 +247,26 @@
     },
     "evolution": {
       "heading": "Évolution",
+      "credit": "Contenu créé par les participants",
       "film": "Cinéma et IA",
       "space": "Mission spatiale et IA",
       "intro": "Depuis 2024, nous sommes à la pointe de l’enseignement pratique de l’IA. Les élèves utilisent des modèles d’IA de pointe pour créer des affiches de films, préparer des missions spatiales et mettre en ligne leurs propres sites web.",
-      "filmCollage": "Affiches de films créées par les élèves",
+      "filmCollage": "Affiches de films créées par les participants avec des modèles d’IA de pointe.",
       "spaceCollage": "Affiches de missions spatiales créées par les élèves",
       "website": "Site web et IA",
       "past": "Archives",
       "live": "Atelier actuel",
-      "invitation": "Transforme ton idée en un site web et publie-le."
+      "websiteSummary": "Les élèves utilisent l’IA pour concevoir, coder et publier leur propre site web avec des images et des sons originaux.",
+      "filmSummary": "Du scénario à la bande originale, les élèves ont utilisé l’IA pour créer leurs propres films et tous les éléments de la production.",
+      "spaceSummary": "Les élèves ont conçu une mission spatiale de nouvelle génération et utilisé l’IA pour écrire, illustrer et commenter une vidéo de présentation."
     },
     "quotes": {
-      "q1": "« C'était vraiment génial. Au début, je pensais ne rien comprendre, mais vous avez très bien expliqué. <strong>Je n'oublierai jamais cette expérience !!!</strong> Merci beaucoup😍 »<br><span class=\"quote-attribution\"><em>— Élève, Boston, MA 2025</em></span>",
-      "q2": "« Vous avez très bien tout expliqué et vous avez fait <strong>participer tout le monde</strong> ; vous avez rendu <strong>l'apprentissage amusant</strong>. »<br><span class=\"quote-attribution\"><em>— Élève, Berkeley, CA 2023</em></span>",
+      "q1": "« Si vous donniez tous les deux un cours complet à l’université, <strong>je ferais volontiers le trajet pour assister à chaque séance.</strong> »<br><span class=\"quote-attribution\"><em>— Élève, Atlanta, GA 2026</em></span>",
+      "q2": "« <strong>La création de sites web et la discussion sur l’éthique</strong>, pour la possibilité de créer et de découvrir les convictions de chacun »<br><span class=\"quote-attribution\"><em>— Élève, Boston, MA 2026</em></span>",
       "q3": "« Merci d'avoir répondu à nos questions ! C'est le premier endroit où <strong>j'ai vraiment réussi à comprendre les réseaux de neurones :)</strong> »<br><span class=\"quote-attribution\"><em>— Élève, Berkeley, CA 2025</em></span>",
       "q4": "« L'un des <strong>meilleurs ateliers sur l'IA</strong> que j'aie faits. J'ai adoré la simplicité des outils d'IA. »<br><span class=\"quote-attribution\"><em>— Élève, Houston, TX 2024</em></span>",
       "q5": "« Cet atelier m'a vraiment touché et je pense qu'il restera <strong>l'activité la plus marquante de mon voyage scolaire</strong>. J'ai vraiment senti la différence de qualité de l'enseignement par rapport à mon pays. Si j'en ai l'occasion, j'adorerais y participer à nouveau. »<br><span class=\"quote-attribution\"><em>— Élève, Boston, MA 2025</em></span>",
-      "q6": "« J'ai aimé <strong>l'activité de groupe</strong> et la <strong>simplicité</strong><br><strong>très efficace</strong> des intervenants dans leurs explications »<br><span class=\"quote-attribution\"><em>— Élève, Washington, D.C. 2024</em></span>"
+      "q6": "« J’ai beaucoup aimé découvrir <strong>l’ingénierie des prompts et les réseaux de neurones</strong> et discuter de <strong>sujets controversés liés à l’IA</strong>. »<br><span class=\"quote-attribution\"><em>— Élève, Houston, TX 2026</em></span>"
     }
   },
   "robotics": {

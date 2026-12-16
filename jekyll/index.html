@@ -178,10 +178,6 @@ i18n_key: home
       flex-basis: 220px !important;
       min-height: 220px;
     }
-    body.cursor-glow-page .workshop-card-poster-stage {
-      width: min(220px, 100%) !important;
-      height: 204px !important;
-    }
     body.cursor-glow-page .workshop-main-button > .main-button-title-text {
       font-size: clamp(16px, calc((100cqi - 36px) / 10.9), 32px);
       letter-spacing: -0.03em;
@@ -213,14 +209,14 @@ i18n_key: home
   /* Full-bleed like the footer */
   .home-room-hero {
     position: relative;
+    display: flex;
     width: 100vw;
     max-width: 100vw;
     margin-left: calc(50% - 50vw);
     margin-right: calc(50% - 50vw);
-    height: 360px;
     min-height: 360px;
-    overflow: hidden;
-    contain: paint;
+    padding: 0;
+    isolation: isolate;
     overflow-anchor: none;
     background: transparent;
   }
@@ -231,6 +227,8 @@ i18n_key: home
   .home-room-hero__media {
     position: absolute;
     inset: 0;
+    overflow: hidden;
+    contain: paint;
     z-index: 0;
     pointer-events: none;
     -webkit-mask-image: linear-gradient(to top, transparent 0, rgba(0, 0, 0, 0.35) 19px, #000 44px);
@@ -349,18 +347,16 @@ i18n_key: home
     50%, 60% { opacity: 1; }
     66.666667%, 100% { opacity: 0; }
   }
+  /* Let the copy and button set the minimum space needed at any text scale. */
   .home-room-hero__content {
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
+    position: relative;
     width: 38%;
-    z-index: 2;
+    z-index: 3;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    padding: 26px 28px 6px clamp(36px, 5.5vw, 88px);
+    padding: 20px 28px 20px clamp(36px, 5.5vw, 88px);
     box-sizing: border-box;
     /* Fluid type/icons track the copy column, not the full viewport */
     container-type: inline-size;
@@ -443,6 +439,8 @@ i18n_key: home
     max-width: 100%;
   }
   .home-room-hero__cta {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -746,15 +744,6 @@ i18n_key: home
       to { transform: translateY(-50%) scale(1.08) translate(0, 2%); }
     }
   }
-  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-    /* Keep the floating quotes clear of the drone's flight path. */
-    .home-room-hero__quotes {
-      transition: opacity 1.5s ease-in-out;
-    }
-    .home-room-hero.is-showing-drone .home-room-hero__quotes {
-      opacity: 0;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     .home-room-hero__image--video {
       display: none;
@@ -777,10 +766,6 @@ i18n_key: home
     }
   }
   @media (min-width: 768px) and (max-width: 991px) {
-    .home-room-hero {
-      height: 360px;
-      min-height: 360px;
-    }
     .home-room-hero__content {
       width: 42%;
     }
@@ -829,35 +814,21 @@ i18n_key: home
       display: none !important;
     }
   }
-  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-    /* Put the flight between the copy and the quotes. A tall background
-       crop would hide the drone as it crosses the widescreen footage. */
-    .home-room-hero__media {
-      display: contents;
-    }
-    .home-room-hero__content {
-      order: -1;
-    }
-    .home-room-hero .home-room-hero__image--drone-video {
-      position: relative;
-      flex: none;
-      height: max(128px, 38vw) !important;
-      margin: -8px 0 -16px;
-      -webkit-mask-image: linear-gradient(transparent, #000 23%, #000 77%, transparent) !important;
-      mask-image: linear-gradient(transparent, #000 23%, #000 77%, transparent) !important;
-    }
-  }
   @media (max-width: 767px) {
     .home-room-hero {
-      display: flex;
       flex-direction: column;
-      height: auto;
       min-height: 620px;
+      overflow: hidden;
+      contain: paint;
       width: calc(100% + 30px) !important;
       max-width: none !important;
       margin-left: -15px !important;
       margin-right: -15px !important;
-      padding: 0;
+    }
+    /* Fade the entire stack, including both videos, into the page below. */
+    .home-room-hero__media {
+      -webkit-mask-image: linear-gradient(to top, transparent, rgba(0, 0, 0, .35) 32px, #000 80px);
+      mask-image: linear-gradient(to top, transparent, rgba(0, 0, 0, .35) 32px, #000 80px);
     }
     .home-room-hero__image,
     .home-room-hero__image-overlay {
@@ -871,14 +842,12 @@ i18n_key: home
       -webkit-mask-image: none !important;
       mask-image: none !important;
     }
-    .home-room-hero__image--drone {
-      animation: homeHeroFadeDrone 60s ease-in-out infinite;
-      object-fit: cover;
+    .home-room-hero__image--drone-video {
+      object-position: 50% 36%;
     }
     .home-room-hero__image--mechanical {
       object-fit: cover;
       object-position: 50% 42%;
-      animation: homeHeroFadeMech 60s ease-in-out infinite;
     }
     .home-room-hero__image--posters {
       background-color: #ececec;
@@ -886,20 +855,13 @@ i18n_key: home
       background-size: auto max(150%, 160vw);
       background-position: center top;
       background-repeat: no-repeat;
-      animation:
-        homeHeroPosterScroll 90s linear infinite,
-        homeHeroFadePosters 60s ease-in-out infinite;
-    }
-    .home-room-hero__image--hnn {
-      animation: homeHeroFadeHnn 60s ease-in-out infinite;
-      object-fit: cover;
     }
     .home-room-hero__content {
-      position: relative;
       width: 100%;
+      z-index: 2;
       margin: 0;
       justify-content: flex-start;
-      padding: 88px 14px 8px;
+      padding: 88px 14px 0;
       flex: 0 0 auto;
       background: none;
       border-radius: 0;
@@ -965,6 +927,10 @@ i18n_key: home
         radial-gradient(ellipse 120% 95% at 42% 42%, rgba(255, 255, 255, 0.97) 0%, rgba(250, 250, 250, 0.86) 34%, rgba(250, 250, 250, 0.5) 62%, rgba(250, 250, 250, 0) 84%),
         linear-gradient(180deg, rgba(250, 250, 250, 0.55) 0%, rgba(250, 250, 250, 0.28) 70%, rgba(250, 250, 250, 0) 100%);
       filter: blur(22px);
+      transition: opacity 2s ease-in-out;
+    }
+    .home-room-hero.is-showing-drone .home-room-hero__content::before {
+      opacity: .68;
     }
     .home-room-hero__image--drone {
       object-position: 72% 52%;
@@ -1018,8 +984,8 @@ i18n_key: home
       position: relative;
       z-index: 3;
       width: 100%;
-      margin-top: auto;
-      padding: 4px 0 18px;
+      margin-top: 0;
+      padding: 0 0 18px;
       pointer-events: auto;
     }
     .home-room-hero__quote-slot {
@@ -1062,6 +1028,18 @@ i18n_key: home
       top: -12px;
       left: -8px;
       font-size: 64px;
+    }
+  }
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    /* Keep the crossfades without the desktop zoom or its edge gaps. */
+    .home-room-hero__image--drone { animation-name: homeHeroFadeDrone; }
+    .home-room-hero__image--mechanical { animation-name: homeHeroFadeMech; }
+    .home-room-hero__image--hnn { animation-name: homeHeroFadeHnn; }
+    .home-room-hero__image--drone,
+    .home-room-hero__image--mechanical,
+    .home-room-hero__image--hnn {
+      animation-duration: 60s;
+      animation-direction: normal;
     }
   }
   @media (max-width: 350px) {
@@ -1266,7 +1244,7 @@ i18n_key: home
 
         var $quotesLayer = $(".home-room-hero__quotes");
         var $quoteScroller = $(".home-room-hero__quote-scroller");
-        var stackedHero = window.matchMedia && window.matchMedia("(max-width: 767px)").matches;
+        var stackedHero = window.matchMedia("(max-width: 767px)");
 
         function translatedHeroQuote(index) {
             var quote = heroQuotes[index];
@@ -1309,13 +1287,25 @@ i18n_key: home
             }
         }
 
-        if ($quotesLayer.length && stackedHero) {
+        function initMobileQuotes() {
             if (window.SOI18n) {
                 window.SOI18n.ready(buildHomeQuoteScroller);
             } else {
                 buildHomeQuoteScroller();
             }
-        } else if ($quotesLayer.length) {
+        }
+
+        if (!$quotesLayer.length) return;
+        // Initialize each quote layout once, even if the phone is rotated.
+        if (stackedHero.matches) {
+            initMobileQuotes();
+            stackedHero.addEventListener("change", initDesktopQuotes, { once: true });
+        } else {
+            initDesktopQuotes();
+            stackedHero.addEventListener("change", initMobileQuotes, { once: true });
+        }
+
+        function initDesktopQuotes() {
             var quoteIndex = 0;
             var mobileHero = window.matchMedia && window.matchMedia("(max-width: 991px)").matches;
             if (mobileHero) {
@@ -1571,12 +1561,14 @@ i18n_key: home
 <section class="home-room-hero" aria-label="Hands-on engineering workshops delivered across the USA" data-i18n-aria-label="home.hero.sectionLabel">
     <div class="home-room-hero__media">
     <video class="home-room-hero__image home-room-hero__image--video home-room-hero__image--drone-video" autoplay loop muted playsinline preload="auto" aria-hidden="true">
+      <source src="cad-tutorial/videos/drone-hero-flight-mobile.webm" media="(max-width: 767px)" type="video/webm">
+      <source src="cad-tutorial/videos/drone-hero-flight-mobile.mp4" media="(max-width: 767px)" type="video/mp4">
       <source src="cad-tutorial/videos/drone-hero-flight.webm" type="video/webm">
       <source src="cad-tutorial/videos/drone-hero-flight.mp4" type="video/mp4">
     </video>
     <video class="home-room-hero__image home-room-hero__image--video home-room-hero__image--mechanical-video" autoplay loop muted playsinline preload="auto" aria-hidden="true">
-      <source src="cad-tutorial/videos/intro-video3.mp4" type="video/mp4">
-      <source src="cad-tutorial/videos/intro-video3.webm" type="video/webm">
+      <source src="cad-tutorial/videos/mechanical-hero.webm" type="video/webm">
+      <source src="cad-tutorial/videos/mechanical-hero.mp4" type="video/mp4">
     </video>
     <img class="home-room-hero__image home-room-hero__image--drone" src="img/Drone_Hero_BG.jpg" alt="Robotics drone workshop" data-i18n-alt="home.hero.imageAlt">
     <img class="home-room-hero__image home-room-hero__image--mechanical" src="img/Mechanical-BG.png" alt="" aria-hidden="true">
@@ -1635,6 +1627,7 @@ i18n_key: home
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     var mechanicalVideo = hero.querySelector('.home-room-hero__image--mechanical-video');
     var droneVideo = hero.querySelector('.home-room-hero__image--drone-video');
+    var mobileFlight = window.matchMedia(droneVideo.querySelector('source[media]').media);
     var activeVideo = null;
 
     function resumeVideo(video) {
@@ -1672,11 +1665,20 @@ i18n_key: home
         if (nextVideo !== activeVideo) {
             activeVideo = nextVideo;
             hero.classList.toggle('is-showing-drone', activeVideo === droneVideo);
-            if (activeVideo && activeVideo.readyState >= 1) activeVideo.currentTime = 0;
+            // The flight loops seamlessly. Resume its buffered frames without
+            // forcing a seek on phones that have only loaded the metadata.
+            if (activeVideo === mechanicalVideo && mechanicalVideo.readyState >= 2) {
+                mechanicalVideo.currentTime = 0;
+            }
         }
         if (activeVideo) resumeVideo(activeVideo);
     }
     window.setInterval(syncHeroVideos, 250);
+    // Video sources are selected at load time. Recheck the portrait cut on rotation.
+    mobileFlight.addEventListener('change', function () {
+        droneVideo.load();
+        syncHeroVideos();
+    });
     document.addEventListener('visibilitychange', syncHeroVideos);
     window.addEventListener('pageshow', syncHeroVideos);
     document.addEventListener('pointerdown', syncHeroVideos);
@@ -1704,30 +1706,8 @@ i18n_key: home
             <br/>
 
             <!-- Image Section -->
-            <div class="workshop-card-visual workshop-card-visual--ai" style="flex-grow: 1; position: relative; display: flex; justify-content: center; align-items: center; overflow: hidden;">
-                <div class="workshop-card-poster-stage ai-poster-scroll-box" style="width: 100%; height: 200px;" role="img" aria-label="Participant-created AI movie posters" data-i18n-aria-label="home.cardAi.posterAlt"></div>
-
-                <!-- Container to hold both the cloud and the image -->
-                <div
-                  style="
-                    position: absolute;
-                    top: 50%;
-                    left: 50%;
-                    transform: translate(-50%, -50%);
-                    pointer-events: none;
-                  "
-                >
-                  <!-- 'Cloud' element: a white circle at 50% opacity, with some blur to soften edges -->
-                  <div
-                    style="position: absolute; width: 260px; height: 104px; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: rgba(255, 255, 255, 0.9); border-radius: 50%; filter: blur(10px); z-index: 1;"></div>
-
-                  <!-- Rocket image on top of the cloud -->
-                  <img
-                    src="img/nn-nobg.png"
-                    alt="Rocket Image"
-                    style="position: relative; width: 260px; height: auto; object-fit: contain; z-index: 2;"
-                  />
-                </div>
+            <div class="workshop-card-visual workshop-card-visual--ai">
+                {% include workshops/ai-card-sites.html network=true %}
             </div>
 
             <!-- Text Section with h3 Title added -->
@@ -1748,22 +1728,6 @@ i18n_key: home
 
 <!-- Second Workshop Box -->
 <style>
-    @keyframes aiPosterScrollDown {
-        0% { background-position: center top; }
-        100% { background-position: center bottom; }
-    }
-    .ai-poster-scroll-box {
-        border-radius: 10px;
-        overflow: hidden;
-        background-color: #fff;
-        background-image: url('img/film-poster.webp');
-        /* Slightly over 100% so the poster sheet fills the window edge to
-           edge, matching the media in the other workshop cards. */
-        background-size: 115% auto;
-        background-position: center top;
-        background-repeat: no-repeat;
-        animation: aiPosterScrollDown 60s linear infinite;
-    }
     @keyframes droneCodeScrollDown {
         0% { background-position: center top; }
         100% { background-position: center bottom; }

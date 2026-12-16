@@ -1,0 +1,142 @@
+<link rel="stylesheet" href="/css/ai-studio-demo.css?v=932e778c">
+<div class="ai-overview-studio" id="ai-studio-demo">
+  <div class="ai-studio-display">
+    <img src="/img/ai-studio-workspace.png" width="3455" height="1820" loading="lazy" decoding="async"
+         alt="AI Website Studio demo on a laptop with Human Neural Network worksheets, pens and dice on the desk. The Studio writes CSS to turn the homepage accents purple, highlights the code behind each element, then restores the original orange in response to a second prompt.">
+    <div class="ai-studio-homepage" aria-hidden="true">
+      <img src="/img/ai-studio-homepage.jpg" width="1265" height="931" alt="" loading="lazy" decoding="async">
+      <!-- Match the color change to the original homepage pixels, excluding
+           the artwork, photos, and Studio interface. -->
+      <svg class="studio-theme" viewBox="0 0 1265 931" preserveAspectRatio="none" hidden>
+        <defs>
+          <filter id="studio-violet" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+            <!-- Map #f05f40 to #7c3aed while retaining neutral shades and antialiasing. -->
+            <feColorMatrix in="SourceGraphic" result="tint" values="
+              .2 .8 0 0 0
+              -.255 1.255 0 0 0
+              1.193 -1.193 1 0 0
+              0 0 0 1 0"/>
+            <feColorMatrix in="SourceGraphic" result="warm" values="
+              0 0 0 0 0
+              0 0 0 0 0
+              0 0 0 0 0
+              8 -8 0 0 0"/>
+            <feComposite in="tint" in2="warm" operator="in"/>
+          </filter>
+          <image id="studio-themed-page" width="1265" height="931" filter="url(#studio-violet)"/>
+          <clipPath id="studio-nav">
+            <rect width="1265" height="57"/>
+          </clipPath>
+          <clipPath id="studio-accents">
+            <rect x="67" y="161" width="515" height="55"/>
+            <rect x="689" y="86" width="38" height="29"/>
+            <rect x="978" y="242" width="36" height="31"/>
+            <rect x="775" y="195" width="132" height="20"/>
+            <rect x="1048" y="347" width="137" height="20"/>
+            <rect x="80" y="370" width="25" height="23"/>
+            <rect x="102" y="456" width="60" height="160"/>
+            <rect x="467" y="456" width="62" height="160"/>
+            <rect x="830" y="456" width="61" height="160"/>
+          </clipPath>
+          <clipPath id="studio-borders">
+            <rect x="67" y="258" width="8" height="92"/>
+            <rect x="108" y="712" width="1049" height="8"/>
+          </clipPath>
+        </defs>
+        <use href="#studio-themed-page" clip-path="url(#studio-nav)"/>
+        <use href="#studio-themed-page" clip-path="url(#studio-accents)"/>
+        <use href="#studio-themed-page" clip-path="url(#studio-borders)"/>
+      </svg>
+    </div>
+    <div class="studio-demo-layer" aria-hidden="true" hidden>
+      <template class="studio-request-template">
+        <div class="studio-prompt">
+          <div class="studio-typing"></div>
+          <strong>Go</strong>
+        </div>
+        <div class="studio-chat">
+          <div class="studio-request"><b>You</b><span></span></div>
+          <div class="studio-reply">
+            <div class="studio-progress">
+              <span class="studio-writing"><i></i>Writing code…</span>
+              <span class="studio-done">✓ Changes applied</span>
+            </div>
+            <div class="studio-css-file">App.css</div>
+            <div class="studio-css-output">
+              <div><b>nav</b> {</div>
+              <div>  background: <i></i>;</div>
+              <div>}</div>
+              <div><b>h1 span, .icon,</b></div>
+              <div><b>.quote, .location</b> {</div>
+              <div>  color: <i></i>;</div>
+              <div>}</div>
+              <div><b>h2, .intro</b> {</div>
+              <div>  border-color: <i></i>;</div>
+              <div>}</div>
+            </div>
+          </div>
+        </div>
+      </template>
+      <div class="studio-code-tab"></div>
+      <div class="studio-editor">
+        <div class="studio-collapsed-tab">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/>
+          </svg>
+          <strong>Learn</strong>
+        </div>
+        <div class="studio-collapsed-tab">
+          <svg viewBox="0 0 24 24">
+            <path d="m3 21 5-1L21 7l-4-4L4 16zM14 6l4 4"/>
+          </svg>
+          <strong>Create</strong>
+        </div>
+        <div class="studio-editor-bar">
+          <strong>Code</strong>
+          <span>Development mode on</span>
+          <span>Collapse ‹</span>
+        </div>
+        <div class="studio-files">
+          <span><b>&lt;/&gt;</b> Home.jsx</span>
+          <span><b>#</b> App.css</span>
+        </div>
+        <div class="studio-source">
+          <div><i>export default function</i> <b>Home</b>() {</div>
+          <div> <i>return</i> (</div>
+          <div>  <b>&lt;main&gt;</b></div>
+          <div data-element="h1">
+            <div>   <b>&lt;h1&gt;</b></div>
+            <div>    We Bring <b>&lt;span&gt;</b></div>
+            <div>    Hands-On Engineering</div>
+            <div>    <b>&lt;/span&gt;</b> to You</div>
+            <div>   <b>&lt;/h1&gt;</b></div>
+          </div>
+          <div>   <b>&lt;Intro /&gt;</b></div>
+          <div data-element="a">
+            <div>   <b>&lt;a</b> <em>href</em>=<span>"#find-your-workshop"</span><b>&gt;</b></div>
+            <div>    Find Your Workshop</div>
+            <div>   <b>&lt;/a&gt;</b></div>
+          </div>
+          <div data-element="Benefits"><div>   <b>&lt;Benefits /&gt;</b></div></div>
+          <div>   <b>&lt;h2&gt;</b>Our Workshops<b>&lt;/h2&gt;</b></div>
+          <div data-element="AIWorkshop"><div>   <b>&lt;AIWorkshop /&gt;</b></div></div>
+          <div>   <b>&lt;RoboticsWorkshop /&gt;</b></div>
+          <div>   <b>&lt;MechanicalWorkshop /&gt;</b></div>
+          <div>  <b>&lt;/main&gt;</b></div>
+          <div> );</div>
+          <div>}</div>
+        </div>
+      </div>
+      <div class="studio-cursor-x">
+        <div class="studio-cursor-y">
+          <div class="studio-pointer">
+            <svg viewBox="0 0 26 32" fill="#0c172b" stroke="white" stroke-width="2" stroke-linejoin="round">
+              <path d="M2 2 23 18.5 13.7 19 19 29 13.5 31 8.8 21 2 27Z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script defer src="/js/ai-studio-demo.js?v=9202013f"></script>

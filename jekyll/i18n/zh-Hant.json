@@ -228,6 +228,7 @@
     "heroNeuralNetwork": "人體神經網路",
     "posterCaption": "參加者創作的電影海報",
     "overview": {
+      "websiteCaption": "參與者製作的網站",
       "nn": {
         "heading": "<strong>人體神經網路：動手活動</strong>",
         "item1": "每位參加者化身神經網路中的一個節點，在互動式的「複雜傳話」遊戲中親身體驗。",
@@ -246,23 +247,26 @@
     },
     "evolution": {
       "heading": "發展歷程",
+      "credit": "參與者創作的內容",
       "film": "AI 電影",
       "space": "AI 太空任務",
       "intro": "自 2024 年以來，我們一直走在 AI 實作教育的前端。學生運用領先的 AI 模型製作電影海報、規劃太空任務，並架設及發佈自己的網站。",
-      "filmCollage": "學生製作的電影海報",
+      "filmCollage": "參與者運用頂尖 AI 模型製作的電影海報。",
       "spaceCollage": "學生製作的太空任務海報",
       "website": "AI 網站",
       "past": "已封存",
       "live": "目前開設的工作坊",
-      "invitation": "把你的創意做成網站，發佈上線。"
+      "websiteSummary": "學生運用 AI 設計自己的網站、撰寫程式碼、加入原創圖像和音訊，並讓網站上線。",
+      "filmSummary": "學生們運用 AI 創作了原創電影，從劇本到配樂，所有製作素材都由他們親手打造。",
+      "spaceSummary": "學生設計了新一代太空任務，並運用 AI 為任務介紹影片撰寫腳本、創作圖像和製作旁白。"
     },
     "quotes": {
-      "q1": "「真的非常棒。我一開始以為自己聽不懂，但你們講解得特別好。<strong>這次經驗我永遠不會忘記！！！</strong>非常感謝😍」<br><span class=\"quote-attribution\"><em>— 學員，Boston, MA 2025</em></span>",
-      "q2": "「你們把每個部分都講得很清楚，還讓<strong>所有人都參與其中</strong>，讓學習變得<strong>很有樂趣</strong>。」<br><span class=\"quote-attribution\"><em>— 學員，Berkeley, CA 2023</em></span>",
+      "q1": "「如果大學裡有一門課從頭到尾都由你們兩位來教，<strong>我每次都會很樂意跑一趟去上課。</strong>」<br><span class=\"quote-attribution\"><em>— 學員，Atlanta, GA 2026</em></span>",
+      "q2": "「<strong>製作網站和討論倫理議題</strong>，因為我既有機會親手創作，又能了解每個人的想法」<br><span class=\"quote-attribution\"><em>— 學員，Boston, MA 2026</em></span>",
       "q3": "「謝謝你們回答我們的問題！<strong>這是我第一次真正把神經網路弄懂 :)</strong>」<br><span class=\"quote-attribution\"><em>— 學員，Berkeley, CA 2025</em></span>",
       "q4": "「這是我參加過<strong>最好的 AI 工作坊</strong>之一。沒想到這些 AI 工具用起來這麼簡單。」<br><span class=\"quote-attribution\"><em>— 學員，Houston, TX 2024</em></span>",
       "q5": "「這個工作坊讓我很感動，我想它會成為<strong>這趟遊學中最難忘的活動</strong>。我真切感受到和我的國家在教育品質上的差別。如果有機會，我一定還想再參加一次。」<br><span class=\"quote-attribution\"><em>— 學員，Boston, MA 2025</em></span>",
-      "q6": "「喜歡這種<strong>大家一起參與</strong>的活動，講師講解得<strong>簡單</strong><br><strong>卻很到位</strong>」<br><span class=\"quote-attribution\"><em>— 學員，Washington, D.C. 2024</em></span>"
+      "q6": "「我特別喜歡學習<strong>提示工程和神經網路</strong>，也很喜歡討論<strong>與人工智慧有關的爭議話題</strong>。」<br><span class=\"quote-attribution\"><em>— 學員，Houston, TX 2026</em></span>"
     }
   },
   "robotics": {

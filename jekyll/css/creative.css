@@ -639,13 +639,6 @@ body {
     
 }
 
-#cyclingPoster {
-    width: 100%;
-    margin-left: auto;
-    opacity: 1; /* make sure it's visible on initial load */
-    transition: opacity 1s; /* This will create the fading effect */
-}
-
 /* Aspect Ratio CSS */
 .aspect-ratio-16-9 {
     position: relative;
@@ -2776,6 +2769,7 @@ html.has-workshop-plan-modal #tab-section {
     text-decoration: none;
 }
 .buyer-workshop-card__media {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -6120,13 +6114,65 @@ html.has-feedback-viewer {
     box-shadow: none;
 }
 
-.workshop-card-visual--ai {
-    box-shadow: none;
+.ai-card-sites {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: #fff;
+    pointer-events: none;
 }
 
-.workshop-card-poster-stage {
-    width: 100% !important;
-    height: 174px !important;
+.ai-card-sites__track {
+    display: block;
+}
+
+.ai-card-sites__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    padding-bottom: 2px;
+}
+
+.ai-card-sites__grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 2px;
+}
+
+.ai-card-sites__network {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+.ai-card-sites__network::before {
+    content: "";
+    position: absolute;
+    width: min(95%, 260px);
+    height: 55%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .93);
+    filter: blur(10px);
+}
+
+.ai-card-sites__network img {
+    position: relative;
+    width: min(90%, 260px);
+    height: auto;
+}
+
+@keyframes aiCardSitesUp {
+    to { transform: translateY(calc(-100% / 3)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ai-card-sites__track {
+        animation: aiCardSitesUp 18s linear infinite;
+    }
 }
 
 .workshop-card-visual--robotics {

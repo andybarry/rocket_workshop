@@ -1178,10 +1178,6 @@ body.discovery-page--location .our-workshops-shell .workshop-card-link-label {
     flex: 0 0 auto;
 }
 
-body.discovery-page--location .our-workshops-shell .ai-poster-scroll-box {
-    background-size: 115% auto;
-}
-
 .discovery-header--location .discovery-header__quotes {
     display: flex;
     flex-direction: column;
@@ -1423,18 +1419,6 @@ body.discovery-page--location .our-workshops-shell .ai-poster-scroll-box {
 @keyframes discoveryAiPosterScroll {
     0% { background-position: center top; }
     100% { background-position: center bottom; }
-}
-
-.discovery-workshop-card__media-scroll {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background-color: #fff;
-    background-image: url("/img/film-poster.webp");
-    background-size: 130% auto;
-    background-position: center top;
-    background-repeat: no-repeat;
-    animation: discoveryAiPosterScroll 60s linear infinite;
 }
 
 .discovery-workshop-card__media-overlay {
@@ -2599,11 +2583,6 @@ body.discovery-page--participants .our-workshops-shell .js-workshop-cycling-post
     body.discovery-page--participants .our-workshops-shell .workshop-card-media {
         flex-basis: 220px !important;
         min-height: 220px;
-    }
-
-    body.discovery-page--participants .our-workshops-shell .workshop-card-poster-stage {
-        width: 100% !important;
-        height: 204px !important;
     }
 
     .discovery-header--participants .discovery-workshop-cards {

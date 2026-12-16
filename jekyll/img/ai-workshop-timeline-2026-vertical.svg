@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="388" height="744" viewBox="-2 -2 388 744"
+     role="img" aria-labelledby="title" font-family="Roboto, Arial, sans-serif" font-weight="700">
+  <title id="title">Artificial Intelligence Workshop Timeline</title>
+  <rect width="384" height="740" rx="92" fill="white" stroke="#595959" stroke-width="1.3"/>
+  <g stroke="#f05f40">
+    <path d="M87 48V672" stroke-width="2.5"/>
+    <path d="M87 98h24 M87 152h24 M87 206h24 M87 301h24 M87 342h24 M87 383h24
+             M87 424h24 M87 465h24 M87 510h24 M87 620h24 M87 672h24"
+          stroke-width="1.7" stroke-dasharray="1.7 5.1"/>
+    <g fill="#f05f40">
+      <circle cx="87" cy="48" r="6.5"/>
+      <circle cx="87" cy="256" r="6.5"/>
+      <circle cx="87" cy="568" r="6.5"/>
+      <circle cx="87" cy="672" r="6.5"/>
+    </g>
+    <g fill="white" stroke-width="2.3">
+      <circle cx="87" cy="152" r="4.5"/>
+      <circle cx="87" cy="360" r="4.5"/>
+      <circle cx="87" cy="464" r="4.5"/>
+    </g>
+  </g>
+  <g fill="#f05f40" font-size="16" font-weight="900" text-anchor="end">
+    <text x="70" y="54">Start</text>
+    <text x="70" y="158">0.5 hr</text>
+    <text x="70" y="262">1 hr</text>
+    <text x="70" y="366">1.5 hr</text>
+    <text x="70" y="470">2 hr</text>
+    <text x="70" y="574">2.5 hr</text>
+    <text x="70" y="668">Finish<tspan x="70" dy="19">~ 3 hr</tspan></text>
+  </g>
+  <g fill="#434343" font-size="21">
+    <text x="108" y="55">Human Neural Network</text>
+    <text x="108" y="263">AI Website Studio</text>
+    <text x="108" y="575">AI Ethics</text>
+  </g>
+  <g fill="#666" font-size="17">
+    <text x="120" y="104">Intro Presentation</text>
+    <text x="120" y="158">Neural Network Training</text>
+    <text x="120" y="212">Neural Network Discussion</text>
+    <text x="120" y="307">AI Presentation</text>
+    <text x="120" y="348">Design</text>
+    <text x="120" y="389">Create</text>
+    <text x="120" y="430">Code</text>
+    <text x="120" y="471">Refine</text>
+    <text x="120" y="516">Showcase</text>
+    <text x="120" y="626">AI Ethics Discussion</text>
+    <text x="120" y="678">Feedback Survey</text>
+  </g>
+  <text x="192" y="717" fill="#434343" font-size="13" font-weight="400" font-style="italic"
+        text-anchor="middle">Artificial Intelligence Workshop Timeline</text>
+</svg>

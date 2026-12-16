@@ -228,6 +228,7 @@
     "heroNeuralNetwork": "Menschliches neuronales Netz",
     "posterCaption": "von Teilnehmenden erstellte Filmplakate",
     "overview": {
+      "websiteCaption": "Von Teilnehmenden erstellte Websites",
       "nn": {
         "heading": "<strong>Menschliches neuronales Netz: Mitmach-Aktivität</strong>",
         "item1": "Bei einem interaktiven Stille-Post-Spiel wird jede Person zu einem Knoten im neuronalen Netz.",
@@ -246,23 +247,26 @@
     },
     "evolution": {
       "heading": "Entwicklung",
+      "credit": "Inhalte von Teilnehmenden",
       "film": "KI-Film",
       "space": "KI-Weltraummission",
       "intro": "Seit 2024 leisten wir Pionierarbeit in der praxisnahen KI-Bildung. Schülerinnen und Schüler nutzen führende KI-Modelle, um Filmplakate zu gestalten, Weltraummissionen zu planen und eigene Websites zu veröffentlichen.",
-      "filmCollage": "Von Schülerinnen und Schülern gestaltete Filmplakate",
+      "filmCollage": "Filmplakate der Teilnehmenden, erstellt mit führenden KI-Modellen.",
       "spaceCollage": "Von Schülerinnen und Schülern gestaltete Plakate zu Weltraummissionen",
       "website": "KI-Website",
       "past": "Archiv",
       "live": "Aktueller Workshop",
-      "invitation": "Mach aus deiner Idee eine eigene Website."
+      "websiteSummary": "Mit KI gestalten, programmieren und veröffentlichen die Teilnehmenden eigene Websites mit selbst erstellten Bildern und Ton.",
+      "filmSummary": "Vom Drehbuch bis zur Filmmusik erstellten die Teilnehmenden mit KI eigene Filme und alle Bestandteile der Produktion.",
+      "spaceSummary": "Die Teilnehmenden entwarfen eine Weltraummission der nächsten Generation. Mit KI erstellten sie Text, Bilder und Sprecherstimme für ihr Missionsvideo."
     },
     "quotes": {
-      "q1": "„Es war wirklich großartig. Anfangs dachte ich, ich würde nichts verstehen, aber ihr habt es uns so gut erklärt. <strong>Diese Erfahrung werde ich nie vergessen!!!</strong> Vielen, vielen Dank😍“<br><span class=\"quote-attribution\"><em>— Schüler/in, Boston, MA 2025</em></span>",
-      "q2": "„Ihr habt alles gut erklärt und <strong>alle einbezogen</strong>, und ihr habt es geschafft, dass das <strong>Lernen Spaß macht</strong>.“<br><span class=\"quote-attribution\"><em>— Schüler/in, Berkeley, CA 2023</em></span>",
+      "q1": "„Wenn ihr beide einen ganzen Uni-Kurs geben würdet, <strong>würde ich für jede einzelne Stunde gerne den Weg auf mich nehmen.</strong>“<br><span class=\"quote-attribution\"><em>— Schüler/in, Atlanta, GA 2026</em></span>",
+      "q2": "„<strong>Das Erstellen von Websites und die Diskussion über Ethik</strong>, weil ich selbst etwas gestalten und die Überzeugungen der anderen kennenlernen konnte“<br><span class=\"quote-attribution\"><em>— Schüler/in, Boston, MA 2026</em></span>",
       "q3": "„Danke, dass ihr unsere Fragen beantwortet habt! Hier habe ich <strong>zum ersten Mal neuronale Netze wirklich verstanden :)</strong>“<br><span class=\"quote-attribution\"><em>— Schüler/in, Berkeley, CA 2025</em></span>",
       "q4": "„Einer der <strong>besten KI-Workshops</strong>, die ich je gemacht habe. Toll, wie einfach die KI-Werkzeuge waren.“<br><span class=\"quote-attribution\"><em>— Schüler/in, Houston, TX 2024</em></span>",
       "q5": "„Dieser Workshop hat mich wirklich bewegt, und ich glaube, er wird <strong>die eindrücklichste Aktivität meiner Klassenfahrt</strong> bleiben. Ich habe den Unterschied in der Unterrichtsqualität zu meinem Heimatland deutlich gespürt. Wenn sich die Gelegenheit ergibt, wäre ich sehr gern noch einmal dabei.“<br><span class=\"quote-attribution\"><em>— Schüler/in, Boston, MA 2025</em></span>",
-      "q6": "„Mir hat die <strong>gemeinsame Aktivität</strong> gefallen und wie <strong>einfach</strong><br><strong>und wirkungsvoll</strong> die Dozenten erklärt haben“<br><span class=\"quote-attribution\"><em>— Schüler/in, Washington, D.C. 2024</em></span>"
+      "q6": "„Mir hat es sehr gefallen, etwas über <strong>Prompt Engineering und neuronale Netze</strong> zu lernen und über <strong>kontroverse Fragen rund um KI</strong> zu sprechen.“<br><span class=\"quote-attribution\"><em>— Schüler/in, Houston, TX 2026</em></span>"
     }
   },
   "robotics": {

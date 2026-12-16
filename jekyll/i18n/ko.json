@@ -228,6 +228,7 @@
     "heroNeuralNetwork": "사람으로 만드는 신경망",
     "posterCaption": "참가자들이 만든 영화 포스터",
     "overview": {
+      "websiteCaption": "참가자들이 만든 웹사이트",
       "nn": {
         "heading": "<strong>사람으로 만드는 신경망: 체험 활동</strong>",
         "item1": "참가자 한 명 한 명이 신경망의 노드가 되어 복잡한 말 전달하기 게임에 참여합니다.",
@@ -246,23 +247,26 @@
     },
     "evolution": {
       "heading": "발전 과정",
+      "credit": "참가자가 만든 콘텐츠",
       "film": "AI 영화",
       "space": "AI 우주 탐사",
       "intro": "2024년부터 저희는 실습 중심의 AI 교육을 선도해 왔습니다. 학생들은 최신 AI 모델을 활용해 영화 포스터를 만들고, 우주 탐사 임무를 계획하며, 직접 만든 웹사이트를 공개합니다.",
-      "filmCollage": "학생들이 만든 영화 포스터",
+      "filmCollage": "참가자들이 최신 AI 모델로 만든 영화 포스터입니다.",
       "spaceCollage": "학생들이 만든 우주 탐사 포스터",
       "website": "AI 웹사이트",
       "past": "아카이브",
       "live": "현재 운영 중인 워크숍",
-      "invitation": "나만의 아이디어로 웹사이트를 만들어 공개해 보세요."
+      "websiteSummary": "학생들은 AI로 자신만의 웹사이트를 디자인하고 코드를 작성한 뒤 직접 만든 이미지와 오디오를 더해 공개합니다.",
+      "filmSummary": "학생들은 AI를 활용해 시나리오부터 사운드트랙까지 모든 제작 요소를 직접 만들고 자신만의 영화를 완성했습니다.",
+      "spaceSummary": "학생들은 차세대 우주 임무를 설계하고 AI를 활용해 임무 소개 영상의 대본, 이미지, 내레이션을 제작했습니다."
     },
     "quotes": {
-      "q1": "“정말 좋았습니다. 처음에는 이해하지 못할 거라고 생각했는데 정말 잘 설명해 주셨어요. <strong>이 경험을 절대 잊지 못할 거예요!!!</strong> 정말 감사합니다😍”<br><span class=\"quote-attribution\"><em>— 학생, Boston, MA 2025</em></span>",
-      "q2": "“모든 것을 잘 설명해 주시고 <strong>모두가 참여하도록</strong> 이끌어 주셔서, 덕분에 <strong>즐겁게 배울 수</strong> 있었습니다.”<br><span class=\"quote-attribution\"><em>— 학생, Berkeley, CA 2023</em></span>",
+      "q1": "“두 분이 대학에서 한 과목을 처음부터 끝까지 가르치신다면 <strong>매 수업마다 기꺼이 통학할 거예요.</strong>”<br><span class=\"quote-attribution\"><em>— 학생, Atlanta, GA 2026</em></span>",
+      "q2": "“<strong>웹사이트 만들기와 윤리 토론</strong>이요. 직접 무언가를 만들고 각자 어떤 생각을 가지고 있는지도 알 수 있어서요”<br><span class=\"quote-attribution\"><em>— 학생, Boston, MA 2026</em></span>",
       "q3": "“질문에 답해 주셔서 감사합니다! <strong>신경망을 온전히 이해할 수 있었던 건 여기가 처음이에요 :)</strong>”<br><span class=\"quote-attribution\"><em>— 학생, Berkeley, CA 2025</em></span>",
       "q4": "“지금까지 참여해 본 <strong>AI 워크숍 중 최고</strong>였습니다. AI 도구들이 이렇게 쉬웠다는 점이 정말 좋았어요.”<br><span class=\"quote-attribution\"><em>— 학생, Houston, TX 2024</em></span>",
       "q5": "“이 워크숍에 정말 큰 감동을 받았고, <strong>이번 수학여행에서 가장 기억에 남는 활동</strong>이 될 것 같습니다. 제 나라와 비교해 교육의 질이 다르다는 것을 실감했어요. 기회가 된다면 꼭 다시 참여하고 싶습니다.”<br><span class=\"quote-attribution\"><em>— 학생, Boston, MA 2025</em></span>",
-      "q6": "“<strong>함께하는 활동</strong>이 좋았고, 강사님들이 설명을 <strong>간단하면서도</strong><br><strong>효과적으로</strong> 해 주셨어요”<br><span class=\"quote-attribution\"><em>— 학생, Washington, D.C. 2024</em></span>"
+      "q6": "“<strong>프롬프트 엔지니어링과 신경망</strong>에 대해 배우고 <strong>AI를 둘러싼 논쟁적인 주제</strong>에 대해 이야기하는 게 정말 좋았어요.”<br><span class=\"quote-attribution\"><em>— 학생, Houston, TX 2026</em></span>"
     }
   },
   "robotics": {

@@ -228,6 +228,7 @@
     "heroNeuralNetwork": "Red Neuronal Humana",
     "posterCaption": "carteles de cine creados por los participantes",
     "overview": {
+      "websiteCaption": "Sitios web creados por los participantes",
       "nn": {
         "heading": "<strong>Red Neuronal Humana: actividad práctica</strong>",
         "item1": "Participa en un juego interactivo de teléfono descompuesto en el que cada persona se convierte en un nodo de una red neuronal.",
@@ -246,23 +247,26 @@
     },
     "evolution": {
       "heading": "Evolución",
+      "credit": "Contenido creado por participantes",
       "film": "Cine con IA",
       "space": "Misión espacial con IA",
       "intro": "Desde 2024 estamos a la vanguardia de la enseñanza práctica de la IA. Los estudiantes usan modelos de IA líderes para crear carteles de cine, planificar misiones espaciales y publicar sus propios sitios web.",
-      "filmCollage": "Carteles de cine creados por estudiantes",
+      "filmCollage": "Carteles de cine creados por los participantes con modelos de IA líderes.",
       "spaceCollage": "Carteles de misiones espaciales creados por estudiantes",
       "website": "Sitio web con IA",
       "past": "Archivo",
       "live": "Taller actual",
-      "invitation": "Convierte tu idea en un sitio web y publícalo."
+      "websiteSummary": "Los estudiantes usan IA para diseñar, programar y publicar sus propios sitios web con imágenes y audio originales.",
+      "filmSummary": "Desde el guion hasta la banda sonora, los estudiantes usaron IA para crear películas originales y todos los elementos de producción.",
+      "spaceSummary": "Los estudiantes diseñaron una misión espacial de nueva generación y usaron IA para escribir, ilustrar y narrar un video sobre ella."
     },
     "quotes": {
-      "q1": "“Estuvo increíble. Al principio pensé que no iba a entender, pero explicaron todo muy bien. <strong>¡¡¡Nunca voy a olvidar esta experiencia!!!</strong> Muchísimas gracias😍”<br><span class=\"quote-attribution\"><em>— Estudiante, Boston, MA 2025</em></span>",
-      "q2": "“Explicaron todo muy bien y lograron que <strong>todos participáramos</strong> en la clase; hicieron que <strong>aprender fuera divertido</strong>.”<br><span class=\"quote-attribution\"><em>— Estudiante, Berkeley, CA 2023</em></span>",
+      "q1": "“Si ustedes dos dieran un curso universitario entero, <strong>iría con gusto a cada clase, sin importar el trayecto.</strong>”<br><span class=\"quote-attribution\"><em>— Estudiante, Atlanta, GA 2026</em></span>",
+      "q2": "“<strong>Crear sitios web y debatir sobre ética</strong>, por la oportunidad de crear y de conocer las ideas de cada persona”<br><span class=\"quote-attribution\"><em>— Estudiante, Boston, MA 2026</em></span>",
       "q3": "“¡Gracias por responder nuestras preguntas! Este ha sido el primer lugar donde <strong>logré entender del todo las redes neuronales :)</strong>”<br><span class=\"quote-attribution\"><em>— Estudiante, Berkeley, CA 2025</em></span>",
       "q4": "“Uno de los <strong>mejores talleres de IA</strong> que he hecho. Me encantó lo simples que eran las herramientas de IA.”<br><span class=\"quote-attribution\"><em>— Estudiante, Houston, TX 2024</em></span>",
       "q5": "“Este taller me conmovió de verdad y creo que será <strong>la actividad más memorable de mi viaje de estudios</strong>. Pude sentir la diferencia en la calidad de la educación respecto a mi país. Si tengo la oportunidad, me encantaría participar otra vez.”<br><span class=\"quote-attribution\"><em>— Estudiante, Boston, MA 2025</em></span>",
-      "q6": "“Me gustó la <strong>actividad en grupo</strong> y la <strong>sencillez</strong><br><strong>y eficacia</strong> de los instructores al explicar”<br><span class=\"quote-attribution\"><em>— Estudiante, Washington, D.C. 2024</em></span>"
+      "q6": "“Me gustó mucho aprender sobre <strong>ingeniería de prompts y redes neuronales</strong> y hablar de <strong>temas polémicos sobre la IA</strong>.”<br><span class=\"quote-attribution\"><em>— Estudiante, Houston, TX 2026</em></span>"
     }
   },
   "robotics": {

@@ -228,6 +228,7 @@
     "heroNeuralNetwork": "Rede Neural Humana",
     "posterCaption": "pôsteres de filme criados pelos participantes",
     "overview": {
+      "websiteCaption": "Sites criados pelos participantes",
       "nn": {
         "heading": "<strong>Rede Neural Humana: atividade prática</strong>",
         "item1": "Participe de um jogo interativo de telefone sem fio em que cada pessoa vira um nó de uma rede neural.",
@@ -246,23 +247,26 @@
     },
     "evolution": {
       "heading": "Evolução",
+      "credit": "Conteúdo criado pelos participantes",
       "film": "Cinema com IA",
       "space": "Missão espacial com IA",
       "intro": "Desde 2024, estamos na vanguarda do ensino prático de IA. Os estudantes usam os principais modelos de IA para criar pôsteres de filmes, planejar missões espaciais e publicar seus próprios sites.",
-      "filmCollage": "Pôsteres de filmes criados pelos estudantes",
+      "filmCollage": "Pôsteres de filmes criados pelos participantes com modelos de IA de ponta.",
       "spaceCollage": "Pôsteres de missões espaciais criados pelos estudantes",
       "website": "Site com IA",
       "past": "Arquivo",
       "live": "Oficina atual",
-      "invitation": "Transforme sua ideia em um site e publique-o."
+      "websiteSummary": "Os estudantes usam IA para criar, programar e publicar seus próprios sites com imagens e áudios originais.",
+      "filmSummary": "Do roteiro à trilha sonora, os estudantes usaram IA para criar filmes originais e todos os elementos da produção.",
+      "spaceSummary": "Os estudantes planejaram uma missão espacial de nova geração e usaram IA para escrever, ilustrar e narrar um vídeo sobre ela."
     },
     "quotes": {
-      "q1": "“Foi realmente incrível. No começo achei que não fosse entender, mas vocês explicaram muito bem. <strong>Nunca vou esquecer essa experiência!!!</strong> Muito obrigado😍”<br><span class=\"quote-attribution\"><em>— Estudante, Boston, MA 2025</em></span>",
-      "q2": "“Vocês explicaram tudo muito bem e fizeram <strong>todo mundo participar</strong> da aula, e ajudaram a tornar o <strong>aprendizado divertido</strong>.”<br><span class=\"quote-attribution\"><em>— Estudante, Berkeley, CA 2023</em></span>",
+      "q1": "“Se vocês dois dessem uma disciplina inteira na faculdade, <strong>eu faria o trajeto com prazer para assistir a cada aula.</strong>”<br><span class=\"quote-attribution\"><em>— Estudante, Atlanta, GA 2026</em></span>",
+      "q2": "“<strong>A criação de sites e a discussão sobre ética</strong>, pela oportunidade de criar e de conhecer as convicções de cada pessoa”<br><span class=\"quote-attribution\"><em>— Estudante, Boston, MA 2026</em></span>",
       "q3": "“Obrigado por responder às nossas perguntas! Esse foi o primeiro lugar em que <strong>consegui entender completamente as redes neurais :)</strong>”<br><span class=\"quote-attribution\"><em>— Estudante, Berkeley, CA 2025</em></span>",
       "q4": "“Um dos <strong>melhores workshops de IA</strong> que já fiz. Adorei como as ferramentas de IA eram simples.”<br><span class=\"quote-attribution\"><em>— Estudante, Houston, TX 2024</em></span>",
       "q5": "“Fiquei realmente emocionado com esse workshop, e acho que ele vai ser <strong>a atividade mais marcante da minha viagem de estudos</strong>. Deu para sentir mesmo a diferença na qualidade do ensino em relação ao meu país. Se eu tiver a chance, adoraria participar de novo.”<br><span class=\"quote-attribution\"><em>— Estudante, Boston, MA 2025</em></span>",
-      "q6": "“Gostei da <strong>atividade em grupo</strong> e da <strong>simplicidade</strong><br><strong>e eficiência</strong> dos instrutores ao explicar”<br><span class=\"quote-attribution\"><em>— Estudante, Washington, D.C. 2024</em></span>"
+      "q6": "“Gostei muito de aprender sobre <strong>engenharia de prompts e redes neurais</strong> e de conversar sobre <strong>temas polêmicos relacionados à IA</strong>.”<br><span class=\"quote-attribution\"><em>— Estudante, Houston, TX 2026</em></span>"
     }
   },
   "robotics": {

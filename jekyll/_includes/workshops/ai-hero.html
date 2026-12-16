@@ -69,11 +69,6 @@
     {% include navigation.html %}
 
 <style>
-    @keyframes moveBackground {
-      0% { background-position: center top; }
-      100% { background-position: center bottom; }
-    }
-
     @keyframes pulseGlow {
       0% { box-shadow: 0 0 5px #f05f40; }
       50% { box-shadow: 0 0 30px #f05f40; }
@@ -96,6 +91,69 @@
       box-sizing: border-box;
       overflow: hidden;
       background-color: #fafafa;
+    }
+
+    {% if include.websites %}
+    /* Each grid fills the hero. Move exactly one copy for a seamless loop. */
+    .ai-workshop-hero__sites {
+      --columns: 6;
+      --gutter: clamp(5px, .55vw, 11px);
+      position: absolute;
+      inset: 50px 0 auto;
+      pointer-events: none;
+      animation: ai-homepages 100s linear infinite;
+    }
+
+    .ai-workshop-hero__grid {
+      display: grid;
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+      gap: var(--gutter);
+      padding: 0 var(--gutter) var(--gutter);
+    }
+
+    .ai-workshop-hero__grid img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      border-radius: 5px;
+    }
+
+    .ai-workshop-hero .workshop-session-title {
+      text-shadow: 0 2px 10px rgb(0 0 0 / 55%);
+    }
+
+    .ai-workshop-hero__caption span {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 5px;
+      background: rgb(15 18 24 / 78%);
+      color: #fff;
+    }
+
+    @keyframes ai-homepages {
+      from { transform: translateY(0); }
+      to { transform: translateY(-50%); }
+    }
+
+    @media (max-width: 1099px), (max-aspect-ratio: 7/5) {
+      .ai-workshop-hero__sites { --columns: 4; }
+    }
+
+    @media (max-width: 767px), (max-aspect-ratio: 2/3) {
+      .ai-workshop-hero__sites { --columns: 3; }
+    }
+
+    @media (max-width: 480px), (max-aspect-ratio: 1/2) {
+      .ai-workshop-hero__sites { --columns: 2; }
+    }
+    {% else %}
+    @keyframes moveBackground {
+      0% { background-position: center top; }
+      100% { background-position: center bottom; }
+    }
+
+    .ai-workshop-hero {
       perspective: 1100px;
       perspective-origin: 50% 88%;
     }
@@ -116,6 +174,7 @@
       animation: moveBackground 100s linear infinite;
       z-index: 0;
     }
+    {% endif %}
 
     .ai-workshop-hero__transition {
       position: absolute;
@@ -457,7 +516,7 @@
         width: max-content !important;
         max-width: none !important;
         white-space: nowrap !important;
-        font-size: 56px !important;
+        font-size: {% if include.websites %}min(56px, 6.2vw){% else %}56px{% endif %} !important;
       }
 
       .ai-workshop-hero .workshop-session-title span {
@@ -473,6 +532,7 @@
       }
     }
 
+    {% unless include.websites %}
     /* Ultra-wide: keep the same 3D coverage vs the viewport edges as a
        1920px desktop. Perspective is a fixed 1100px, so without this the
        poster plane recedes and looks zoomed out. Image size stays 84% / 1.26. */
@@ -481,6 +541,7 @@
         perspective: 57.2917vw;
       }
     }
+    {% endunless %}
 
     @media (max-width: 767px) {
       .ai-workshop-hero {
@@ -606,6 +667,13 @@
         height: 72px;
       }
 
+      {% if include.websites %}
+      .ai-workshop-hero {
+        width: calc(100% + 30px);
+        margin-inline: -15px;
+      }
+      .ai-workshop-hero__sites { animation-direction: reverse; }
+      {% else %}
       .ai-workshop-hero::before {
         top: -24%;
         right: -55%;
@@ -615,6 +683,7 @@
         transform: rotateX(26deg) scale(1.72);
         animation-direction: reverse;
       }
+      {% endif %}
 
       .ai-workshop-hero__transition-glow--left,
       .ai-workshop-hero__transition-glow--right {
@@ -668,6 +737,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .ai-workshop-hero__sites,
       .ai-workshop-hero::before {
         animation: none;
       }
@@ -675,6 +745,18 @@
 </style>
 
     <section class="ai-workshop-hero" aria-labelledby="ai-workshop-hero-title">
+      {% if include.websites %}
+      <div class="ai-workshop-hero__sites" aria-hidden="true">
+        {% for copy in (1..2) %}
+          <div class="ai-workshop-hero__grid">
+            {% for website in include.websites %}
+              <img src="/img/ai-evolution/website/{{ website }}.webp" alt="" width="800" height="800"
+                   decoding="async"{% if copy == 2 or forloop.index > 6 %} loading="lazy"{% endif %}>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
       <div class="ai-workshop-hero__transition" aria-hidden="true">
         <div class="ai-workshop-hero__transition-veil"></div>
         <div class="ai-workshop-hero__transition-fill"></div>
@@ -707,7 +789,11 @@
           <a href="https://ai.stageoneeducation.com/portal" target="_blank" rel="noopener noreferrer" class="glow-text">ai.stageoneeducation.com</a>
           <a href="https://input.stageoneeducation.com/artificial-intelligence-feedback-survey.html" target="_blank" rel="noopener noreferrer" class="glow-text workshop-feedback-link" data-i18n="common.feedbackSurvey">Feedback Survey</a>
         </div>
+        {% if include.websites %}
+        <p class="ai-workshop-hero__caption"><span data-i18n="ai.overview.websiteCaption">Websites created by participants</span></p>
+        {% else %}
         <p class="ai-workshop-hero__caption" data-i18n="ai.posterCaption">participant-created movie posters</p>
+        {% endif %}
       </section>
       </div>
       </div>

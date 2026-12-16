@@ -5,7 +5,8 @@ description: Explore hands-on learning in artificial intelligence with Stage One
 i18n: true
 i18n_key: ai
 ---
-{% include workshops/ai-hero.html %}
+{% assign studio = site.data.ai_evolution | where: "key", "website" | first %}
+{% include workshops/ai-hero.html websites=studio.hero %}
 
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <style>
@@ -45,348 +46,202 @@ i18n_key: ai
         text-transform: none;
         cursor: default;
       }
-      .overview-text-box {
-        background: transparent;
-        border: none;
-        padding: 0;
-        max-width: 100%;
+      #ai-workshop-overview, #ai-workshop-feedback { scroll-margin-top: 75px; }
+      #ai-workshop-overview .workshop-section-card { margin-top: 8px; }
+      #ai-workshop-overview .overview-text-box {
+        font: 400 clamp(16px, 1.55vw, 17px)/1.5 'Roboto', sans-serif;
+        color: #434343;
+        text-align: left;
+        text-wrap: pretty;
+      }
+      #ai-workshop-overview .workshop-subdata {
         margin: 0;
+        padding: 0;
+        font-size: clamp(18px, 2vw, 22px);
+        font-weight: 700;
+        line-height: 1.25;
+        color: #f05f40;
+        text-wrap: balance;
       }
-      #ai-workshop-overview .overview-text-box > .row {
-        display: flex;
-        align-items: center;
+      #ai-workshop-overview .overview-text-box h3 {
+        margin: 1.1em 0 .35em;
+        font: 700 1.18em/1.25 'Roboto', sans-serif;
+        color: #333;
+        text-wrap: balance;
       }
-      .ai-overview-photo {
-        position: relative;
-        container-type: inline-size;
-        max-width: 480px;
-        margin: 0 auto;
+      #ai-workshop-overview .overview-text-box ul {
+        margin: 0;
+        padding-inline-start: 1.1em;
       }
-      .ai-overview-photo img {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
-      .ai-overview-photo > img {
-        border-radius: 10px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, .1);
-      }
-      .ai-overview-screen {
-        display: none;
-      }
-      @supports (width: 1cqw) {
-        .ai-overview-screen {
-          display: block;
-          position: absolute;
-          left: 3.75%;
-          top: 8.203125%;
-          width: 100%;
-          aspect-ratio: 2 / 1;
-          overflow: hidden;
-          pointer-events: none;
-          background: #17171c;
-          /* Map a 1280 x 640 feed to the display below the orange header.
-             Photo corners clockwise from top left: (48,105), (1167,115),
-             (1189,666), (78,717). Perspective scales with the photo width. */
-          transform-origin: 0 0;
-          transform: perspective(100cqw) matrix3d(
-            .971406, .008681, -.111171, 0,
-            .047109, .961031, -.009999, 0,
-            0, 0, 1, 0,
-            0, 0, 0, 1
-          );
+      #ai-workshop-overview .overview-text-box li::marker { color: #f05f40; }
+      #ai-workshop-overview .overview-text-box li + li { margin-top: .35em; }
+      #ai-workshop-overview .overview-text-box ul:last-child strong { display: inline-block; }
+      @media (min-width: 900px) {
+        #ai-workshop-overview .workshop-section-card {
+          display: grid;
+          grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+          column-gap: 24px;
+          align-items: start;
         }
+        #ai-workshop-overview .workshop-section-card__header { grid-column: 1 / -1; }
+        #ai-workshop-overview .ai-overview-studio { margin-top: 0; }
       }
-      .ai-overview-screen::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(115deg, rgba(188, 209, 255, .055), transparent 55%, rgba(255, 223, 185, .045));
-        box-shadow: inset 0 0 1.5cqw rgba(0, 0, 0, .32);
-      }
-      .ai-overview-sites {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .ai-overview-sites img {
-        box-sizing: border-box;
-        aspect-ratio: 1;
-        border: .35cqw solid #17171c;
-        border-radius: .7cqw;
-      }
-      @keyframes ai-overview-scroll {
-        to { transform: translateY(-50%); }
-      }
-      @media (prefers-reduced-motion: no-preference) {
-        .ai-overview-sites {
-          animation: ai-overview-scroll 50s linear infinite;
-        }
-      }
-      /* Mobile: push images below text, prevent overlap */
       @media (max-width: 767px) {
-        .overview-text-box .row {
-          flex-direction: column;
-        }
-        .overview-text-box .row > .col-sm-6:first-child {
-          order: 1;
-          width: 100%;
-          padding-right: 0;
-        }
-        .overview-text-box .row > .col-sm-6:last-child {
-          order: 2;
-          width: 100%;
-          margin-top: 30px;
-        }
+        #ai-workshop-overview .workshop-section-card { padding: 14px 12px 17px; }
       }
+      @media (max-width: 480px) {
+        #ai-workshop-overview .workshop-subdata .details-divider { display: none; }
+        #ai-workshop-overview .workshop-subdata .experience { display: block; }
+      }
+    </style>
 
-            #ai-workshop-overview > .workshop-section-card {
-                margin-top: 8px;
-            }
-        </style>
     <section class="less-padding" id="ai-workshop-overview">
-        <div class="workshop-section-card">
-            <div class="workshop-section-card__header">
-                <h2 class="workshop-section-card__title" data-i18n="common.overview">Overview</h2>
-            </div>
-            <div class="overview-text-box">
-            <div class="row">
-                <!-- Text Section -->
-                <div class="col-lg-6 col-md-6 col-sm-6" style="flex: 1; padding-right: 20px;">
-                    <div class="workshop-container" style="font-family: 'Roboto', sans-serif; margin-top: 0;">
-                        <div class="workshop-subdata" style="font-family: 'Roboto', sans-serif; font-weight: bold; font-size: 20px; margin-top: 0; color: #f05f40;" data-i18n="common.workshopSubdata">
-                            3-3.5 Hours | All Ages | No Experience Needed
-                        </div>
-
-                        <div class="tab-content tab-active" 
-                        style="text-align: left; max-width: 70vw; font-family: 'Roboto', sans-serif; font-size: 15px; line-height: 2.5;">
-                     <ul>
-                       <li>
-                         <!-- Main item heading -->
-                         <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.nn.heading">
-                           <strong>Human Neural Network: A Hands-On Activity</strong>
-                         </h3>
-                         <ul style="list-style-type: circle; padding-left: 20px;">
-                           <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n="ai.overview.nn.item1">
-                               Join an interactive game of complex telephone where each participant becomes a node in a neural network.
-                             </h3>
-                           </li>
-                           <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n="ai.overview.nn.item2">
-                               Gain an intuitive grasp of neural networks and their learning processes—all without the math!
-                             </h3>
-                           </li>
-                         </ul>
-                       </li>
-                       <li class="add-space">
-                         <!-- Main item heading -->
-                         <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.website.heading">
-                           <strong>AI Website Studio</strong>
-                         </h3>
-                         <ul style="list-style-type: circle; padding-left: 20px;">
-                           <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.website.item1">
-                               Turn an idea of your own into a <strong>live website using leading AI tools</strong> to write code, create original visuals, and add audio.
-                             </h3>
-                           </li>
-                           <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n="ai.overview.website.item2">
-                               Learn how web development works by testing and refining your site, then present what you built and explain your design choices.
-                             </h3>
-                           </li>
-                         </ul>
-                       </li>
-                       <li class="add-space">
-                         <!-- Main item heading -->
-                         <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.ethics.heading">
-                           <strong>AI Ethics</strong>
-                         </h3>
-                         <ul style="list-style-type: circle; padding-left: 20px;">
-                           <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.ethics.item1">
-                               <strong>Do you own your website?</strong> Who gets credit?
-                             </h3>
-                           </li>
-                           <li>
-                             <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal;" data-i18n-html="ai.overview.ethics.item2">
-                               Congratulations – your website made $500,000,000! <strong>Who gets paid?</strong> You? Us? AI?
-                             </h3>
-                           </li>
-                         </ul>
-                       </li>
-                     </ul>
-                   </div>
-
-                    </div>
-                </div>
-    
-                <div class="col-lg-6 col-md-6 col-sm-6">
-                    <div class="ai-overview-photo">
-                        <img src="img/ai-website-studio-overview.webp" width="1280" height="1280"
-                             alt="Laptop showcasing student-built websites above Human Neural Network worksheets"
-                             loading="lazy" decoding="async">
-                        <div class="ai-overview-screen" aria-hidden="true">
-                            <div class="ai-overview-sites">
-                                {% assign studio = site.data.ai_evolution | where: "key", "website" | first %}
-                                {% comment %}Repeat the same rows for a continuous upward scroll.{% endcomment %}
-                                {% for pass in (1..2) %}
-                                  {% for number in studio.overview %}
-                                    <img src="/img/ai-evolution/website/{{ number }}.webp" alt=""
-                                         width="{{ studio.image_size }}" height="{{ studio.image_size }}"
-                                         loading="lazy" decoding="async">
-                                  {% endfor %}
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            </div>
+      <div class="workshop-section-card">
+        <div class="workshop-section-card__header">
+          <h2 class="workshop-section-card__title" data-i18n="common.overview">Overview</h2>
         </div>
+        <div class="overview-text-box">
+          <div class="workshop-subdata" data-i18n-html="common.workshopSubdata">3-3.5 Hours | All Ages <span class="details-divider">|</span> <span class="experience">No Experience Needed</span></div>
+          <h3 data-i18n-html="ai.overview.nn.heading"><strong>Human Neural Network: A Hands-On Activity</strong></h3>
+          <ul>
+            <li data-i18n="ai.overview.nn.item1">Join an interactive game of complex telephone where each participant becomes a node in a neural network.</li>
+            <li data-i18n="ai.overview.nn.item2">Gain an intuitive grasp of neural networks and their learning processes—all without the math!</li>
+          </ul>
+          <h3 data-i18n-html="ai.overview.website.heading"><strong>AI Website Studio</strong></h3>
+          <ul>
+            <li data-i18n-html="ai.overview.website.item1">Turn an idea of your own into a <strong>live website using leading AI tools</strong> to write code, create original visuals, and add audio.</li>
+            <li data-i18n="ai.overview.website.item2">Learn how web development works by testing and refining your site, then present what you built and explain your design choices.</li>
+          </ul>
+          <h3 data-i18n-html="ai.overview.ethics.heading"><strong>AI Ethics</strong></h3>
+          <ul>
+            <li data-i18n-html="ai.overview.ethics.item1"><strong>Do you own your website?</strong> Who gets credit?</li>
+            <li data-i18n-html="ai.overview.ethics.item2">Congratulations – your website made $500,000,000! <strong>Who gets paid?</strong> You? Us? AI?</li>
+          </ul>
+        </div>
+        {% include workshops/ai-studio-demo.html %}
+      </div>
     </section>
-    
     {% include workshops/ai-evolution.html %}
 
-<section class="less-padding" style="padding-top: 5px;">
-    <div class="container">
-        <!-- Header and horizontal line -->
-        <div class="workshop-section-card">
-            <div class="workshop-section-card__header">
-                <h2 class="workshop-section-card__title" data-i18n="common.testimonials">Testimonials</h2>
+<section class="less-padding" id="ai-workshop-feedback">
+    <div class="workshop-section-card">
+        <div class="workshop-section-card__header">
+            <h2 class="workshop-section-card__title" id="ai-feedback-heading" data-i18n="nav.feedback">Feedback</h2>
+        </div>
+
+        <div class="feedback-scroll-wrapper" role="group" aria-labelledby="ai-feedback-heading"
+             tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight">
+            <div class="scroll-container">
+                {% for chart in site.data.ai_feedback %}
+                <img class="scroll-image" src="/img/{{ chart.image }}" alt="{{ chart.alt | escape }}"
+                     loading="lazy" decoding="async" draggable="false">
+                {% endfor %}
             </div>
-       
-        
-               
-                <!-- New Image Section with Continuous Scroll for Feedback -->
-                <div class="feedback-scroll-wrapper" style="overflow: hidden; margin-top: 40px; max-width: 1100px; margin: 20px auto; white-space: nowrap; position: relative;">
-                    <div class="scroll-container">
-                        <img src="img/ai_feedback_1.png" alt="Feedback 1" class="scroll-image" style="margin-right: 40px;">
-                        <img src="img/ai_feedback_2.png" alt="Feedback 2" class="scroll-image" style="margin-right: 40px;">
-                        <img src="img/ai_feedback_3.png" alt="Feedback 3" class="scroll-image" style="margin-right: 40px;">
-                        <img src="img/ai_feedback_4.png" alt="Feedback 4" class="scroll-image" style="margin-right: 40px;">
-        
-                        <!-- Duplicate images for smooth continuous scroll effect -->
-                        <img src="img/ai_feedback_1.png" alt="Feedback 1" class="scroll-image" style="margin-right: 40px;">
-                        <img src="img/ai_feedback_2.png" alt="Feedback 2" class="scroll-image" style="margin-right: 40px;">
-                        <img src="img/ai_feedback_3.png" alt="Feedback 3" class="scroll-image" style="margin-right: 40px;">
-                        <img src="img/ai_feedback_4.png" alt="Feedback 4" class="scroll-image">
-                    </div>
-                </div>
-        
-                <!-- Keyframes for continuous scroll with transparent edge fade (same as home) -->
-                <style>
-                .feedback-scroll-wrapper {
-                    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
-                    mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
-                }
-                @keyframes scroll {
-                    0% {
-                        transform: translateX(0);
-                    }
-                    100% {
-                        transform: translateX(-50%);
-                    }
-                }
-        
-                /* Container for smooth scroll */
-                .scroll-container {
-                    display: inline-block;
-                    animation: scroll 100s linear infinite;
-                    white-space: nowrap;
-                    padding-bottom: 20px;
-                }
-        
-                /* Apply size and spacing to each image */
-                .scroll-image {
-                    display: inline-block;
-                    width: 400px; /* Increased width */
-                    height: auto; /* Adjusted height to maintain aspect ratio */
-                    object-fit: cover;
-                    border-radius: 20px;
-                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-                    margin-right: 40px;
-                    transition: box-shadow 0.2s ease;
-                }
-                .scroll-image:hover {
-                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), 0 0 24px rgba(240, 95, 64, 0.28);
-                }
+        </div>
 
-                /* Cursor for drag */
-                .scroll-container {
-                    cursor: grab;
-                }
-                .scroll-container.dragging {
-                    cursor: grabbing !important;
-                }
-                .scroll-container.dragging .scroll-image {
-                    cursor: grabbing !important;
-                }
+        <style>
+          #ai-workshop-feedback .feedback-scroll-wrapper {
+            container-type: inline-size;
+            overflow-x: auto;
+            margin: 0 auto 14px;
+          }
+          #ai-workshop-feedback .feedback-scroll-wrapper.is-looping {
+            overflow: clip;
+            touch-action: pan-y pinch-zoom;
+            cursor: grab;
+            user-select: none;
+            mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+          }
+          #ai-workshop-feedback .feedback-scroll-wrapper.dragging { cursor: grabbing; }
+          #ai-workshop-feedback .feedback-scroll-wrapper:focus-visible { outline: 2px solid #f05f40; }
+          #ai-workshop-feedback .scroll-container {
+            display: flex;
+            width: max-content;
+            align-items: center;
+            padding: 4px 0 16px;
+          }
+          #ai-workshop-feedback .scroll-image {
+            flex: none;
+            width: min(490px, 92cqw);
+            max-width: 92cqw;
+            margin-inline: min(4cqw, 20px);
+            aspect-ratio: 1318 / 704;
+            object-fit: contain;
+            background: white;
+            transition: box-shadow .2s ease;
+          }
+          @container (min-width: 830px) {
+            #ai-workshop-feedback .scroll-image { width: 46cqw; margin-inline: 2cqw; }
+          }
+          #ai-workshop-feedback .scroll-image:hover {
+            box-shadow: 0 4px 8px #0001, 0 0 16px #f05f4040;
+          }
+        </style>
 
-                </style>
+        <script>
+          (() => {
+            const rail = document.querySelector('#ai-workshop-feedback .feedback-scroll-wrapper');
+            const track = rail.querySelector('.scroll-container');
+            const charts = Array.from(track.children);
+            if (!charts.length || !track.animate) return;
 
-<script>
-(function() {
-    var container = document.querySelector('.feedback-scroll-wrapper .scroll-container');
-    if (!container) return;
-
-    var isDragging = false;
-    var startX = 0;
-    var currentTranslateX = 0;
-    var dragTranslateX = 0;
-
-    function getTranslateX(el) {
-        var style = window.getComputedStyle(el);
-        var matrix = style.transform || style.webkitTransform;
-        if (matrix && matrix !== 'none') {
-            var values = matrix.match(/matrix.*\((.+)\)/);
-            if (values) {
-                var parts = values[1].split(',');
-                return parseFloat(parts[4]) || 0;
+            // Repeat the whole set once so the seam has the same spacing as every other chart.
+            for (const chart of charts) {
+              const copy = chart.cloneNode();
+              copy.alt = '';
+              copy.setAttribute('aria-hidden', 'true');
+              track.append(copy);
             }
-        }
-        return 0;
-    }
+            rail.classList.add('is-looping');
+            const step = 20000;
+            const duration = step * charts.length;
+            const loop = track.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }],
+                                       { duration, iterations: Infinity });
+            loop.pause();
+            const motion = matchMedia('(prefers-reduced-motion: reduce)');
+            let visible = false;
+            let drag = null;
 
-    container.addEventListener('mousedown', function(e) {
-        isDragging = true;
-        container.classList.add('dragging');
-        currentTranslateX = getTranslateX(container);
-        dragTranslateX = currentTranslateX;
-        container.style.animation = 'none';
-        container.style.transform = 'translateX(' + currentTranslateX + 'px)';
-        startX = e.pageX;
-        e.preventDefault();
-    });
+            function updateMotion() {
+              if (visible && !motion.matches && !drag && !rail.matches(':hover, :focus-visible')) loop.play();
+              else loop.pause();
+            }
 
-    document.addEventListener('mousemove', function(e) {
-        if (!isDragging) return;
-        e.preventDefault();
-        var deltaX = e.pageX - startX;
-        dragTranslateX = currentTranslateX + deltaX;
-        container.style.transform = 'translateX(' + dragTranslateX + 'px)';
-    });
+            function seek(time) {
+              loop.currentTime = (time % duration + duration) % duration;
+            }
 
-    function stopDrag() {
-        if (!isDragging) return;
-        isDragging = false;
-        container.classList.remove('dragging');
-        var totalWidth = container.scrollWidth / 2;
-        var pos = dragTranslateX % totalWidth;
-        if (pos > 0) pos -= totalWidth;
-        var fraction = Math.abs(pos) / totalWidth;
-        var duration = 100;
-        var offset = fraction * duration;
-        container.style.transform = '';
-        container.style.animation = 'none';
-        void container.offsetHeight;
-        container.style.animation = 'scroll ' + duration + 's linear infinite';
-        container.style.animationDelay = '-' + offset + 's';
-    }
-
-    document.addEventListener('mouseup', stopDrag);
-    container.addEventListener('mouseleave', stopDrag);
-})();
-</script>
+            new IntersectionObserver(([entry]) => {
+              visible = entry.isIntersecting;
+              updateMotion();
+            }).observe(rail);
+            motion.addEventListener('change', updateMotion);
+            for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur']) {
+              rail.addEventListener(event, updateMotion);
+            }
+            rail.addEventListener('pointerdown', event => {
+              if (!event.isPrimary || event.button !== 0) return;
+              drag = { x: event.clientX, time: loop.currentTime };
+              rail.setPointerCapture(event.pointerId);
+              rail.classList.add('dragging');
+              updateMotion();
+            });
+            rail.addEventListener('pointermove', event => {
+              if (!drag || !event.isPrimary) return;
+              seek(drag.time + (drag.x - event.clientX) * duration / (track.offsetWidth / 2));
+            });
+            rail.addEventListener('lostpointercapture', () => {
+              drag = null;
+              rail.classList.remove('dragging');
+              updateMotion();
+            });
+            rail.addEventListener('keydown', event => {
+              if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+              event.preventDefault();
+              seek((Math.round(loop.currentTime / step) + (event.key === 'ArrowRight' ? 1 : -1)) * step);
+            });
+          })();
+        </script>
 
  <!-- Quotes: static three quotes (same as old version) -->
  <style>
@@ -395,18 +250,18 @@ i18n_key: ai
  <div class="row">
    <div class="col-lg-6">
     <div class="quote-container quote-two">
-      <p class="quote-text" data-i18n-html="ai.quotes.q1">
-        &ldquo;It was really great. I first thought that I would not understand it but you did such a good thing instruction for us. <strong>I would never forget this experience!!!</strong> Thank you so much😍&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Boston, MA 2025</em></span>
+      <p class="quote-text" data-i18n-html="ai.quotes.q5">
+        &ldquo;I was truly moved by this workshop, and I think it will be <strong>the most memorable activity of my school trip</strong>. I could really feel the difference in the quality of education compared to my home country. If I ever get the chance, I would love to participate again.&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Boston, MA 2025</em></span>
       </p>
     </div>
     <div class="quote-container quote-one">
       <p class="quote-text" data-i18n-html="ai.quotes.q2">
-        &ldquo;You guys did well explaining everything and having <strong>everyone engage</strong> with the lesson, and you helped make it <strong>fun to learn</strong>.&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Berkeley, CA 2023</em></span>
+        &ldquo;<strong>Creating websites/<wbr>ethics discussion</strong>, because of the opportunity to create, and the opportunity to see everyone's individual beliefs&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Boston, MA 2026</em></span>
       </p>
     </div>
     <div class="quote-container quote-five">
       <p class="quote-text" data-i18n-html="ai.quotes.q3">
-        &ldquo;Thank you for answering our questions! This has been the first place that <strong>I've been able to fully understand neural networks :)</strong>&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Berkeley, CA 2025</em></span>
+        &ldquo;Thank you for answering our questions! This has been the first place that <strong>I’ve been able to fully understand neural networks :)</strong>&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Berkeley, CA 2025</em></span>
       </p>
     </div>
    </div>
@@ -417,43 +272,49 @@ i18n_key: ai
       </p>
     </div>
     <div class="quote-container quote-three">
-      <p class="quote-text" data-i18n-html="ai.quotes.q5">
-        &ldquo;I was truly moved by this workshop, and I think it will be <strong>the most memorable activity of my school trip</strong>. I could really feel the difference in the quality of education compared to my home country. If I ever get the chance, I would love to participate again.&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Boston, MA 2025</em></span>
+      <p class="quote-text" data-i18n-html="ai.quotes.q1">
+        &ldquo;If there was an entire college course where the two of you taught, <strong>I would happily commute to every lesson.</strong>&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Atlanta, GA 2026</em></span>
       </p>
     </div>
     <div class="quote-container quote-six">
       <p class="quote-text" data-i18n-html="ai.quotes.q6">
-        &ldquo;Liked the <strong>social activity</strong> and instructors <strong>simpleness</strong><br><strong>yet effective</strong> in explaining information&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Washington, D.C. 2024</em></span>
+        &ldquo;I really liked learning about <strong>prompt engineering, neural networks</strong> and talking about <strong>controversial topics about AI</strong>.&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Houston, TX 2026</em></span>
       </p>
     </div>
   </div>
  </div>
-        </div>
+    </div>
+</section>
 
- <!-- Timeline -->
+<!-- Timeline -->
 <style>
-  .ai-workshop-timeline-images .horizontal-image,
-  .ai-workshop-timeline-images .vertical-image {
-    border-radius: 12px;
-    border: 1px solid #d0d0d0;
-    width: 75%;
-    max-width: 75%;
+  #ai-workshop-timeline { scroll-margin-top: 85px; }
+  .ai-timeline-graphic img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
   }
-        </style>
-<div class="ai-workshop-timeline-section">
+  @media (max-width: 899px) {
+    .ai-timeline-graphic img { max-width: 430px; }
+  }
+  @media (max-width: 500px) {
+    .ai-timeline-graphic { display: block; margin-inline: -10px; }
+  }
+</style>
+<section class="less-padding ai-workshop-timeline-section" id="ai-workshop-timeline">
     <div class="workshop-section-card">
         <div class="workshop-section-card__header">
             <h2 class="workshop-section-card__title" data-i18n="common.timeline">Timeline</h2>
         </div>
-        <div class="text-center ai-workshop-timeline-images">
-            <img src="img/ai-timeline.png" alt="AI Workshop Timeline" class="horizontal-image">
-            <img src="img/vertical-ai-timeline.svg" alt="AI Workshop Timeline" class="vertical-image">
-        </div>
+        <picture class="ai-timeline-graphic" id="ai-timeline-graphic">
+            <source media="(max-width: 899px)" srcset="/img/ai-workshop-timeline-2026-vertical.svg"
+                    width="388" height="744">
+            <img src="/img/ai-workshop-timeline-2026.svg" width="1042" height="236"
+                 alt="Three-hour AI workshop timeline. The first hour covers Human Neural Network training and discussion. AI Website Studio follows with design, creation, coding, refinement and a showcase. The last half hour covers AI ethics and a feedback survey.">
+        </picture>
     </div>
-</div>
+</section>
 
-            
-        </section>
-           {% include workshops/workshop-planning-cta.html slug="artificial-intelligence" %}
-           </div>
+{% include workshops/workshop-planning-cta.html slug="artificial-intelligence" %}
 {% include discovery/page-footer.html %}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="532" height="352" viewBox="0 0 532 352">
+  <defs>
+    <pattern id="faint" width="133" height="88" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="#ceddff" stroke-opacity=".5" stroke-linecap="round"
+            d="M5 23h0 M22 9h0 M47 31h0 M60 28h0 M52 62h0 M108 78h0 M85 42h0
+               M127 6h0 M114 30h0 M31 48h0 M13 75h0 M77 81h0 M25 43h0 M102 11h0
+               M96 63h0 M49 76h0 M63 11h0 M118 50h0 M84 22h0 M9 56h0 M39 5h0"/>
+    </pattern>
+    <pattern id="distant" width="266" height="176" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="#edf4ff" stroke-width="1.45" stroke-opacity=".8" stroke-linecap="round"
+            d="M22 62h0 M39 19h0 M236 49h0 M82 17h0 M125 23h0 M151 64h0 M130 119h0
+               M98 107h0 M192 71h0 M48 141h0 M9 163h0 M85 64h0 M173 155h0 M215 132h0
+               M227 103h0 M141 106h0 M205 7h0 M260 146h0 M33 100h0 M72 153h0 M182 28h0"/>
+      <path fill="none" stroke="#ffdfbd" stroke-width="1.6" stroke-opacity=".85" stroke-linecap="round"
+            d="M112 46h0 M63 98h0 M9 35h0 M182 114h0 M248 164h0"/>
+    </pattern>
+  </defs>
+  <rect width="532" height="352" fill="url(#faint)"/>
+  <rect width="532" height="352" fill="url(#distant)"/>
+  <path fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"
+        d="M37 38h0 M164 19h0 M147 80h0 M70 263h0 M11 297h0 M61 305h0 M223 233h0
+           M283 151h0 M320 259h0 M423 23h0 M488 218h0 M475 105h0 M364 88h0
+           M251 60h0 M188 324h0 M395 207h0 M293 296h0 M507 320h0 M349 335h0
+           M93 56h0 M211 273h0 M36 244h0 M296 106h0 M453 304h0 M494 48h0 M355 197h0"/>
+</svg>

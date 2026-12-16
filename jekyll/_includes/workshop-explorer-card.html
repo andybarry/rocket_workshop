@@ -4,8 +4,12 @@
   <a class="buyer-workshop-card__selection" href="/explore/workshop/{{ workshop.slug }}/"
     data-explorer-option data-category="workshop" data-slug="{{ workshop.slug }}" data-label="{{ workshop.name }}">
     <span class="buyer-workshop-card__media">
+      {% if workshop.slug == "artificial-intelligence" %}
+      {% include workshops/ai-card-sites.html %}
+      {% else %}
       <img src="/{{ workshop.image }}" width="{{ workshop.image_width }}" height="{{ workshop.image_height }}"
         loading="lazy" alt="{{ workshop.image_alt | escape }}">
+      {% endif %}
     </span>
     <span class="buyer-workshop-card__content">
       <span class="buyer-workshop-card__title">{{ workshop.name }}</span>
@@ -20,8 +24,12 @@
   <span class="buyer-workshop-card__badge"><i class="fa fa-check" aria-hidden="true"></i> Selected Workshop</span>
   {% endif %}
   <div class="buyer-workshop-card__media">
+    {% if workshop.slug == "artificial-intelligence" %}
+    {% include workshops/ai-card-sites.html %}
+    {% else %}
     <img src="/{{ workshop.image }}" width="{{ workshop.image_width }}" height="{{ workshop.image_height }}"
       loading="lazy" alt="{{ workshop.image_alt | escape }}">
+    {% endif %}
   </div>
   <div class="buyer-workshop-card__content">
     <h3 class="buyer-workshop-card__title">{{ workshop.name }}</h3>

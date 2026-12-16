@@ -94,7 +94,7 @@
         <span class="discovery-workshop-card__title"{% if workshop_title_i18n != "" %} data-i18n="{{ workshop_title_i18n }}"{% endif %}>{{ workshop_title }}</span>
         {% if workshop.slug == "artificial-intelligence" %}
         <span class="discovery-workshop-card__media">
-          <span class="discovery-workshop-card__media-scroll" aria-hidden="true"></span>
+          {% include workshops/ai-card-sites.html %}
           <span class="discovery-workshop-card__media-overlay" aria-hidden="true">
             <img src="/img/nn-nobg.png" alt="">
           </span>

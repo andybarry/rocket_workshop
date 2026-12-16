@@ -228,6 +228,7 @@
     "heroNeuralNetwork": "Human Neural Network",
     "posterCaption": "participant-created movie posters",
     "overview": {
+      "websiteCaption": "Websites created by participants",
       "nn": {
         "heading": "<strong>Human Neural Network: A Hands-On Activity</strong>",
         "item1": "Join an interactive game of complex telephone where each participant becomes a node in a neural network.",
@@ -246,23 +247,26 @@
     },
     "evolution": {
       "heading": "Evolution",
+      "credit": "Participant-created content",
       "film": "AI Film",
       "space": "AI Space Mission",
       "intro": "Since 2024, we’ve been at the forefront of hands-on AI education. Students use leading AI models to create film posters, plan space missions, and build live websites.",
-      "filmCollage": "Film posters created by students",
+      "filmCollage": "Film posters created by participants using leading AI models.",
       "spaceCollage": "Space mission posters created by students",
       "website": "AI Website",
       "past": "Archive",
       "live": "Current workshop",
-      "invitation": "Turn your idea into a live website."
+      "websiteSummary": "Students use AI to design, code, and publish their own websites with original images and audio.",
+      "filmSummary": "From script to soundtrack, students used AI to create original films and all production elements.",
+      "spaceSummary": "Using AI, students designed a next-generation space mission and told its story in a narrated video."
     },
     "quotes": {
-      "q1": "“It was really great. I first thought that I would not understand it but you did such a good thing instruction for us. <strong>I would never forget this experience!!!</strong> Thank you so much😍”<br><span class=\"quote-attribution\"><em>— Student, Boston, MA 2025</em></span>",
-      "q2": "“You guys did well explaining everything and having <strong>everyone engage</strong> with the lesson, and you helped make it <strong>fun to learn</strong>.”<br><span class=\"quote-attribution\"><em>— Student, Berkeley, CA 2023</em></span>",
-      "q3": "“Thank you for answering our questions! This has been the first place that <strong>I've been able to fully understand neural networks :)</strong>”<br><span class=\"quote-attribution\"><em>— Student, Berkeley, CA 2025</em></span>",
+      "q1": "“If there was an entire college course where the two of you taught, <strong>I would happily commute to every lesson.</strong>”<br><span class=\"quote-attribution\"><em>— Student, Atlanta, GA 2026</em></span>",
+      "q2": "“<strong>Creating websites/<wbr>ethics discussion</strong>, because of the opportunity to create, and the opportunity to see everyone's individual beliefs”<br><span class=\"quote-attribution\"><em>— Student, Boston, MA 2026</em></span>",
+      "q3": "“Thank you for answering our questions! This has been the first place that <strong>I’ve been able to fully understand neural networks :)</strong>”<br><span class=\"quote-attribution\"><em>— Student, Berkeley, CA 2025</em></span>",
       "q4": "“One of the <strong>best AI workshops</strong> I've ever done. I love how simple the AI tools were.”<br><span class=\"quote-attribution\"><em>— Student, Houston, TX 2024</em></span>",
       "q5": "“I was truly moved by this workshop, and I think it will be <strong>the most memorable activity of my school trip</strong>. I could really feel the difference in the quality of education compared to my home country. If I ever get the chance, I would love to participate again.”<br><span class=\"quote-attribution\"><em>— Student, Boston, MA 2025</em></span>",
-      "q6": "“Liked the <strong>social activity</strong> and instructors <strong>simpleness</strong><br><strong>yet effective</strong> in explaining information”<br><span class=\"quote-attribution\"><em>— Student, Washington, D.C. 2024</em></span>"
+      "q6": "“I really liked learning about <strong>prompt engineering, neural networks</strong> and talking about <strong>controversial topics about AI</strong>.”<br><span class=\"quote-attribution\"><em>— Student, Houston, TX 2026</em></span>"
     }
   },
   "robotics": {
