@@ -11,6 +11,7 @@ import { ResetAllButton } from "./ResetAllButton";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCog } from '@fortawesome/free-solid-svg-icons';
 import InstructionsPanel from './components/InstructionsPanel';
+import { isOverviewPreview, previewSerialLine, workshopStorage } from './overviewPreview';
 import EditorPanel from './components/EditorPanel';
 
 
@@ -260,6 +261,37 @@ const SerialMonitor = ({
   );
 };
 
+// Keep the sample stream local to the monitor so it never updates the editor,
+// the serial connection, or the student's progress.
+function OverviewSerialMonitor(props) {
+  const [lines, setLines] = useState(() => Array.from({ length: 28 }, (_, i) => previewSerialLine(i)));
+  const next = useRef(lines.length);
+
+  useEffect(() => {
+    if (!props.autoScroll) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer;
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearInterval(timer);
+      if (!entry.isIntersecting) return;
+      timer = window.setInterval(() => {
+        if (document.hidden || reduced.matches) return;
+        const line = previewSerialLine(next.current++);
+        setLines(previous => [...previous.slice(-79), line]);
+      }, 280);
+    });
+    observer.observe(document.documentElement);
+    return () => {
+      window.clearInterval(timer);
+      observer.disconnect();
+    };
+  }, [props.autoScroll]);
+
+  return <SerialMonitor {...props} data={lines} onClear={() => setLines([])} />;
+}
+
+const WorkshopSerialMonitor = isOverviewPreview ? OverviewSerialMonitor : SerialMonitor;
+
 function App() {
   const [port, setPort] = useState(null);
   const [outputValue, setOutputValue] = useState('');
@@ -344,7 +376,7 @@ function App() {
 
   // Effect to load data from localStorage on component mount
   useEffect(() => {
-    const savedState = localStorage.getItem('droneWorkshopState');
+    const savedState = workshopStorage().getItem('droneWorkshopState');
     if (savedState) {
       const parsedState = JSON.parse(savedState);
       if (parsedState.date && new Date(parsedState.date) < new Date() - 1000 * 3600 * 24) {
@@ -473,7 +505,7 @@ function App() {
       date: new Date().toISOString(),
       version: LOCAL_STORAGE_VERSION,
     };
-    localStorage.setItem('droneWorkshopState', JSON.stringify(stateToSave));
+    workshopStorage().setItem('droneWorkshopState', JSON.stringify(stateToSave));
   }
 
   // Block browser page zoom so users can't shrink/enlarge the whole tab and
@@ -885,15 +917,15 @@ function App() {
   }
 
   const resetAll = () => {
-    localStorage.removeItem('droneWorkshopInstructionsState');
-    localStorage.setItem("droneWorkshopState", JSON.stringify([]));
+    workshopStorage().removeItem('droneWorkshopInstructionsState');
+    workshopStorage().setItem("droneWorkshopState", JSON.stringify([]));
     window.location.reload();
   }
 
   // Combined reset for nav bar on the final page (Reset All confirm flow)
   const resetAllAndInstructions = () => {
-    localStorage.removeItem('droneWorkshopInstructionsState');
-    localStorage.setItem("droneWorkshopState", JSON.stringify([]));
+    workshopStorage().removeItem('droneWorkshopInstructionsState');
+    workshopStorage().setItem("droneWorkshopState", JSON.stringify([]));
     window.location.reload();
   }
 
@@ -983,7 +1015,7 @@ function App() {
     setData([]);
   };
 
-  if (!isSupported) {
+  if (!isSupported && !isOverviewPreview) {
     return <p>Your browser does not support the Web Serial API. Please use a compatible browser like Chrome or Edge.</p>
   }
 
@@ -1085,7 +1117,7 @@ function App() {
                   <Button
                     onClick={handleConnect}
                     className="mb-3 connect-serial-button"
-                    disabled={isConnected}
+                    disabled={isConnected || isOverviewPreview}
                     style={connectButtonStyle}
                     variant={connectButtonVariant}
                   >
@@ -1240,7 +1272,7 @@ function App() {
                   <h4>Serial Monitor</h4>
                 </div>
                 <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                  <SerialMonitor
+                  <WorkshopSerialMonitor
                     data={data}
                     autoScroll={autoScroll}
                     onAutoScrollChange={handleCheckboxChange}

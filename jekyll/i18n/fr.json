@@ -284,7 +284,9 @@
       "q3": "« Vous êtes <strong>géniaux et je me suis énormément amusé</strong>. J'ai hâte de faire encore de l'ingénierie et de la programmation ! »<br><span class=\"quote-attribution\"><em>— Élève, Boston, MA 2023</em></span>",
       "q4": "« C'était très amusant et <strong>j'ai beaucoup appris</strong>. Je <strong>pourrais vraiment réutiliser une partie de ces connaissances</strong> dans d'autres projets. »<br><span class=\"quote-attribution\"><em>— Élève, Houston, TX 2022</em></span>",
       "q5": "« C'était le meilleur atelier de tout le programme »<br><span class=\"quote-attribution\"><em>— Élève, Boston, MA 2024</em></span>",
-      "q6": "« Époustouflant »<br><span class=\"quote-attribution\"><em>— Élève, Houston, TX 2025</em></span>"
+      "q6": "« Époustouflant »<br><span class=\"quote-attribution\"><em>— Élève, Houston, TX 2025</em></span>",
+      "q7": "« Pouvoir <strong>fabriquer ma propre télécommande de A à Z</strong> avec de simples fils et boutons »<br><span class=\"quote-attribution\"><em>— Élève, New Haven, CT 2026</em></span>",
+      "q8": "« <strong>Tester le drone et corriger les lignes de code</strong> pour lui faire faire ce qu’on voulait »<br><span class=\"quote-attribution\"><em>— Élève, Atlanta, GA 2026</em></span>"
     }
   },
   "mechanical": {
@@ -304,7 +306,9 @@
       "q3": "« <strong>J'ai adoré cet atelier.</strong> Je n'avais jamais utilisé de logiciel de CAO et j'ai réussi à apprendre et à <strong>terminer toute la fusée dans le temps imparti.</strong> Je suis content de savoir me servir de ce genre de logiciel et j'aimerais essayer avec un peu moins d'accompagnement la prochaine fois. :) » <em>— Élève, Los Angeles, CA 2025</em>",
       "q4": "« Cet atelier a été <strong>de loin mon préféré</strong>. Comme je veux devenir ingénieur civil, c'était très intéressant de découvrir un logiciel que je pourrais utiliser dans ce métier » <em>— Élève, Berkeley, CA 2021</em>",
       "q5": "« L'accompagnement associé à la liberté créative de l'atelier était parfait ! » <em>— Élève, Berkeley, CA 2025</em>",
-      "q6": "« Super atelier, <strong>j'ai passé un excellent moment</strong> tout en apprenant des compétences précieuses qui seront <strong>essentielles à ma réussite</strong> plus tard en ingénierie et au-delà. » <em>— Élève, Atlanta, GA 2025</em>"
+      "q6": "« Super atelier, <strong>j'ai passé un excellent moment</strong> tout en apprenant des compétences précieuses qui seront <strong>essentielles à ma réussite</strong> plus tard en ingénierie et au-delà. » <em>— Élève, Atlanta, GA 2025</em>",
+      "q7": "« Cet atelier était vraiment amusant ! Les <strong>consignes étaient faciles à comprendre</strong> et très utiles pour quelqu’un qui n’avait jamais utilisé de logiciel de CAO comme celui-ci. » <em>— Élève, New Haven, CT 2026</em>",
+      "q8": "« Les défis de conception après la création de la fusée. J’ai aimé chercher comment <strong>réaliser les modèles par moi-même</strong>. » <em>— Élève, Atlanta, GA 2026</em>"
     }
   },
   "aiWebsite": {
@@ -382,6 +386,7 @@
       "heading": "Détails de l'atelier",
       "offered": "<strong>Ateliers proposés :</strong> robotique, IA, génie mécanique",
       "length": "<strong>Durée :</strong> 3 heures",
+      "sessionTimes": "<strong>Créneaux disponibles :</strong> le matin, l’après-midi ou le soir",
       "participants": "<strong>Participants :</strong> jusqu'à ~60 par atelier (la capacité dépend de la taille du lieu)",
       "location": "<strong>Lieu :</strong> nous pouvons intervenir partout",
       "venue": "<strong>Salle :</strong> Wi-Fi, prises électriques, tables et chaises indispensables ; les grands espaces sont préférables",
@@ -389,9 +394,13 @@
       "instructors": "<strong>Intervenants :</strong> des professionnels de l'ingénierie expérimentés et passionnés par la transmission de leur savoir-faire.",
       "schedule": "<strong>Planning :</strong> nous nous adaptons à votre programme et pouvons organiser plusieurs sessions successives ou simultanées selon les besoins"
     },
+    "fullDay": {
+      "heading": "Programme à la journée",
+      "body": "Combinez les ateliers de robotique et d’IA sur une même journée. Choisissez les séances du matin et de l’après-midi ou celles de l’après-midi et du soir."
+    },
     "pricing": {
       "heading": "Tarifs",
-      "body": "Le coût par participant dépend de plusieurs facteurs : la taille du groupe, l'organisation de journées d'ateliers consécutives, la logistique du matériel et le nombre d'intervenants mobilisés. Pour un devis adapté à vos besoins, contactez notre équipe dès aujourd'hui. Nous sommes là pour créer avec vous l'expérience d'ingénierie idéale."
+      "body": "Le tarif par personne dépend de la taille du groupe, du calendrier des ateliers, du matériel et du nombre d’intervenants nécessaires. Contactez-nous pour un devis."
     },
     "presentations": {
       "heading": "Conférences",

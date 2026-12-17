@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
 import './InstructionsPanel.css'
+import { workshopStorage } from '../overviewPreview'
 import page1 from '../assets/images/pages/1.svg'
 import page2 from '../assets/images/pages/2.svg'
 import page3 from '../assets/images/pages/3.svg'
@@ -605,7 +606,7 @@ function InstructionsPanel({ editorMode, onDimensionsCapture, onRefresh, onPageS
 
   // Load completed pages and all box/checkbox state from localStorage on mount (survives refresh)
   useEffect(() => {
-    const savedState = localStorage.getItem(INSTRUCTIONS_STORAGE_KEY)
+    const savedState = workshopStorage().getItem(INSTRUCTIONS_STORAGE_KEY)
     if (!savedState) return
     try {
       const p = JSON.parse(savedState)
@@ -808,12 +809,12 @@ function InstructionsPanel({ editorMode, onDimensionsCapture, onRefresh, onPageS
       return
     }
     try {
-      const savedState = localStorage.getItem(INSTRUCTIONS_STORAGE_KEY)
+      const savedState = workshopStorage().getItem(INSTRUCTIONS_STORAGE_KEY)
       if (!savedState) return
       const parsed = JSON.parse(savedState)
       if (parsed.currentPage === currentPage) return
       parsed.currentPage = currentPage
-      localStorage.setItem(INSTRUCTIONS_STORAGE_KEY, JSON.stringify(parsed))
+      workshopStorage().setItem(INSTRUCTIONS_STORAGE_KEY, JSON.stringify(parsed))
     } catch (e) {
       console.error('Error persisting current page:', e)
     }
@@ -821,7 +822,7 @@ function InstructionsPanel({ editorMode, onDimensionsCapture, onRefresh, onPageS
 
   // Function to reset instructions (will be passed to parent via callback)
   const resetInstructions = useCallback(() => {
-    localStorage.removeItem(INSTRUCTIONS_STORAGE_KEY)
+    workshopStorage().removeItem(INSTRUCTIONS_STORAGE_KEY)
     window.location.reload()
   }, [])
 
@@ -1223,7 +1224,7 @@ function InstructionsPanel({ editorMode, onDimensionsCapture, onRefresh, onPageS
           page34Box1Selected,
         }
         try {
-          localStorage.setItem(INSTRUCTIONS_STORAGE_KEY, JSON.stringify(stateToSave))
+          workshopStorage().setItem(INSTRUCTIONS_STORAGE_KEY, JSON.stringify(stateToSave))
         } catch (e) {
           console.error('Error saving instructions state:', e)
         }
@@ -1243,7 +1244,7 @@ function InstructionsPanel({ editorMode, onDimensionsCapture, onRefresh, onPageS
     setVisitedPages(prev => new Set(prev).add(0))
     // Persist "started" so refresh keeps us on page 1
     try {
-      localStorage.setItem(INSTRUCTIONS_STORAGE_KEY, JSON.stringify({
+      workshopStorage().setItem(INSTRUCTIONS_STORAGE_KEY, JSON.stringify({
         completedPages: [],
         currentPage: 1,
         visitedPages: [0],

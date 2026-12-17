@@ -284,7 +284,9 @@
       "q3": "«Siete <strong>fantastici e mi sono divertito tantissimo</strong>. Non vedo l'ora di fare altra ingegneria e programmazione!»<br><span class=\"quote-attribution\"><em>— Studente, Boston, MA 2023</em></span>",
       "q4": "«È stato molto divertente e <strong>ho imparato tanto</strong>. <strong>Potrei davvero usare parte di quello che ho imparato</strong> in altri progetti che farò.»<br><span class=\"quote-attribution\"><em>— Studente, Houston, TX 2022</em></span>",
       "q5": "«Questo è stato il workshop migliore di tutto il programma»<br><span class=\"quote-attribution\"><em>— Studente, Boston, MA 2024</em></span>",
-      "q6": "«Spettacolare»<br><span class=\"quote-attribution\"><em>— Studente, Houston, TX 2025</em></span>"
+      "q6": "«Spettacolare»<br><span class=\"quote-attribution\"><em>— Studente, Houston, TX 2025</em></span>",
+      "q7": "«Poter <strong>costruire il mio radiocomando da zero</strong> usando solo semplici fili e pulsanti»<br><span class=\"quote-attribution\"><em>— Studente, New Haven, CT 2026</em></span>",
+      "q8": "«<strong>Provare il drone e correggere le righe di codice</strong> per fargli fare quello che volevamo»<br><span class=\"quote-attribution\"><em>— Studente, Atlanta, GA 2026</em></span>"
     }
   },
   "mechanical": {
@@ -304,7 +306,9 @@
       "q3": "«<strong>Ho adorato questo workshop.</strong> Non avevo mai usato un programma CAD e sono riuscito a impararlo e a <strong>finire tutto il razzo nel tempo previsto.</strong> Sono contento di saper usare programmi così e la prossima volta vorrei provare con un po' meno di guida. :)» <em>— Studente, Los Angeles, CA 2025</em>",
       "q4": "«Questo workshop è stato <strong>di gran lunga il mio preferito</strong>. Visto che voglio fare l'ingegnere civile, è stato bellissimo vedere un software che potrei usare davvero in quel lavoro» <em>— Studente, Berkeley, CA 2021</em>",
       "q5": "«La guida unita alla libertà creativa del workshop è stata perfetta!» <em>— Studente, Berkeley, CA 2025</em>",
-      "q6": "«Ottimo workshop, <strong>mi sono divertito moltissimo</strong> imparando competenze preziose che saranno <strong>fondamentali per il mio successo</strong> più avanti in ingegneria e non solo.» <em>— Studente, Atlanta, GA 2025</em>"
+      "q6": "«Ottimo workshop, <strong>mi sono divertito moltissimo</strong> imparando competenze preziose che saranno <strong>fondamentali per il mio successo</strong> più avanti in ingegneria e non solo.» <em>— Studente, Atlanta, GA 2025</em>",
+      "q7": "«Questo laboratorio è stato davvero divertente! Le <strong>istruzioni erano facili da capire</strong> e molto utili per chi non aveva mai usato un programma CAD come questo.» <em>— Studente, New Haven, CT 2026</em>",
+      "q8": "«Le sfide di progettazione dopo aver realizzato il razzo. Mi è piaciuto cercare di capire come <strong>creare i modelli in autonomia</strong>.» <em>— Studente, Atlanta, GA 2026</em>"
     }
   },
   "aiWebsite": {
@@ -382,6 +386,7 @@
       "heading": "Dettagli del workshop",
       "offered": "<strong>Workshop disponibili:</strong> Robotica, IA, Ingegneria Meccanica",
       "length": "<strong>Durata:</strong> 3 ore",
+      "sessionTimes": "<strong>Orari disponibili:</strong> mattina, pomeriggio o sera",
       "participants": "<strong>Partecipanti:</strong> fino a ~60 per workshop (la capienza dipende dalla sala)",
       "location": "<strong>Luogo:</strong> possiamo raggiungere qualsiasi sede",
       "venue": "<strong>Sala:</strong> deve avere Wi-Fi, prese di corrente, tavoli e sedie; sono preferibili spazi ampi",
@@ -389,9 +394,13 @@
       "instructors": "<strong>Docenti:</strong> professionisti dell'ingegneria esperti e appassionati nel condividere quello che sanno.",
       "schedule": "<strong>Calendario:</strong> ci adattiamo al vostro itinerario e possiamo tenere più sessioni consecutive o in parallelo, se serve"
     },
+    "fullDay": {
+      "heading": "Programma di un’intera giornata",
+      "body": "Potete abbinare i workshop di robotica e IA nella stessa giornata. Scegliete le sessioni del mattino e del pomeriggio oppure quelle del pomeriggio e della sera."
+    },
     "pricing": {
       "heading": "Costi",
-      "body": "Il costo per partecipante dipende da fattori come la dimensione del gruppo, la programmazione di giornate di workshop consecutive, la gestione delle attrezzature e il numero di docenti impiegati. Per un preventivo su misura, contatta oggi stesso il nostro team. Siamo qui per creare con voi l'esperienza di ingegneria perfetta."
+      "body": "Il prezzo a persona dipende dalle dimensioni del gruppo, dal calendario dei workshop, dalle attrezzature e dal numero di docenti necessari. Contattaci per un preventivo."
     },
     "presentations": {
       "heading": "Conferenze",

@@ -8,6 +8,14 @@ html {
     overflow-y: scroll;
 }
 
+/* The padded mobile pages already scroll inside the body. */
+@media (max-width: 767px) {
+    html:is([data-i18n-page="about"], [data-i18n-page="locations"],
+            [data-i18n-page="ai"], [data-i18n-page="robotics"], [data-i18n-page="mechanical"]) {
+        overflow-y: auto;
+    }
+}
+
 :root {
     --page-card-max: 1140px;
     --page-card-width: min(86vw, var(--page-card-max));
@@ -4592,6 +4600,16 @@ html.has-workshop-plan-modal #tab-section {
     }
 }
 
+/* Leave room for the logo while the full desktop menu is still visible. */
+@media (min-width: 768px) and (max-width: 879px) {
+    #mainNav .nav-main-links:has(.nav-desktop-explore) > li > a {
+        font-size: 10px;
+        letter-spacing: 0;
+        padding-inline: 4px !important;
+        margin-inline: 1px;
+    }
+}
+
 @media (max-width: 767px) {
     #mainNav {
         overflow: visible;
@@ -6080,6 +6098,7 @@ html.has-feedback-viewer {
     align-self: stretch;
     margin: 0 auto 20px;
     width: 300px;
+    max-width: 100%;
     height: auto;
     min-height: 100%;
     border: 2px solid rgba(255, 255, 255, 0.38);
@@ -6242,6 +6261,13 @@ html.has-feedback-viewer {
 
 .workshop-main-button > .main-button-title-text br {
     display: none;
+}
+
+/* Keep Mechanical Engineering on one line in narrow tablet columns. */
+@container (max-width: 210px) {
+    .workshop-cards-row .workshop-main-button > .main-button-title-text {
+        font-size: clamp(13px, (100cqi - 36px) / 10.9, 16px) !important;
+    }
 }
 
 .workshop-main-button > .main-button-title-text::before {

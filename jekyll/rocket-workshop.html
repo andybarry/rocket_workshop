@@ -6,6 +6,7 @@ i18n: true
 i18n_key: mechanical
 ---
 {% include workshops/mechanical-hero.html %}
+{% include workshops/scroll-nav.html title="Mechanical Engineering Workshop" %}
 
 <div class="container">
 
@@ -137,29 +138,16 @@ i18n_key: mechanical
 
 
 
-        <div class="workshop-section-card">
+        <div class="workshop-section-card" id="mechanical-workshop-feedback" style="scroll-margin-top: 75px;">
             <div class="workshop-section-card__header">
                 <h2 class="workshop-section-card__title" data-i18n="nav.feedback">Feedback</h2>
             </div>
 
 
-        <!-- Continuous Scroll for Feedback -->
+        {% assign feedback_duration = site.data.mechanical_feedback.size | times: 12 %}
         <div class="feedback-scroll-wrapper"
             style="overflow: hidden; margin-top: 40px; margin: 20px auto; white-space: nowrap; position: relative;">
-            <div class="scroll-container">
-                <img src="img/me_feedback_1.png" alt="Feedback 1" class="scroll-image" style="margin-right: 40px;">
-                <img src="img/me_feedback_2.png" alt="Feedback 2" class="scroll-image" style="margin-right: 40px;">
-                <img src="img/me_feedback_3.png" alt="Feedback 3" class="scroll-image" style="margin-right: 40px;">
-                <img src="img/me_feedback_4.png" alt="Feedback 4" class="scroll-image" style="margin-right: 40px;">
-                <img src="img/me_feedback_5.png" alt="Feedback 5" class="scroll-image">
-
-                <!-- Duplicate images for smooth continuous scroll effect -->
-                <img src="img/me_feedback_1.png" alt="Feedback 1" class="scroll-image" style="margin-right: 40px;">
-                <img src="img/me_feedback_2.png" alt="Feedback 2" class="scroll-image" style="margin-right: 40px;">
-                <img src="img/me_feedback_3.png" alt="Feedback 3" class="scroll-image" style="margin-right: 40px;">
-                <img src="img/me_feedback_4.png" alt="Feedback 4" class="scroll-image" style="margin-right: 40px;">
-                <img src="img/me_feedback_5.png" alt="Feedback 5" class="scroll-image">
-            </div>
+            {% include workshops/feedback-charts.html charts=site.data.mechanical_feedback %}
         </div>
 
 
@@ -182,7 +170,7 @@ i18n_key: mechanical
             /* Container for smooth scroll */
             .scroll-container {
                 display: inline-block;
-                animation: scroll 60s linear infinite;
+                animation: scroll {{ feedback_duration }}s linear infinite;
                 white-space: nowrap;
                 padding-bottom: 20px;
             }
@@ -265,7 +253,7 @@ i18n_key: mechanical
         var pos = dragTranslateX % totalWidth;
         if (pos > 0) pos -= totalWidth;
         var fraction = Math.abs(pos) / totalWidth;
-        var duration = 60;
+        var duration = {{ feedback_duration }};
         var offset = fraction * duration;
         container.style.transform = '';
         container.style.animation = 'none';
@@ -279,6 +267,24 @@ i18n_key: mechanical
 })();
 </script>
 
+        <div class="row">
+            <div class="col-md-6">
+                <div class="quote-container quote-one">
+                    <p class="quote-text" style="font-family: 'Roboto', sans-serif;" data-i18n-html="mechanical.quotes.q7">
+                        &ldquo;This workshop was really fun! It was <strong>easy to understand the instructions</strong> which were very helpful for someone who has never used a CAD program like this.&rdquo;
+                        <em>&mdash; Student, New Haven, CT 2026</em>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="quote-container quote-two">
+                    <p class="quote-text" style="font-family: 'Roboto', sans-serif;" data-i18n-html="mechanical.quotes.q8">
+                        &ldquo;The challenge designs after making the rocket. I liked trying to figure out how to <strong>model them on my own</strong>&rdquo;
+                        <em>&mdash; Student, Atlanta, GA 2026</em>
+                    </p>
+                </div>
+            </div>
+        </div>
         <div class="row">
                 <div class="col-md-6">
                     <div class="quote-container quote-one">

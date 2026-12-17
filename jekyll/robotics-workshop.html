@@ -6,6 +6,7 @@ i18n: true
 i18n_key: robotics
 ---
 {% include workshops/robotics-hero.html %}
+{% include workshops/scroll-nav.html title="Robotics Drone Workshops" %}
 
         <div class="container">
 
@@ -14,114 +15,93 @@ i18n_key: robotics
 
         <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
         <style>
-            @keyframes droneCodeScrollDown {
-                0% { background-position: center top; }
-                100% { background-position: center bottom; }
-            }
-            .robotics-overview-drone-code-scroll-box {
-                overflow: hidden;
-            }
-            .robotics-overview-drone-code-scroll-box::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background-image: url('img/drone-code.png');
-                background-size: 280px auto;
-                background-position: center top;
-                background-repeat: no-repeat;
-                animation: droneCodeScrollDown 50s linear infinite;
-                opacity: 0.3;
-                z-index: 0;
-                -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
-                mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
-            }
             .overview-text-box {
                 background: transparent;
                 border: none;
                 padding: 0;
             }
+{% include workshops/drone-scene.css %}
             .robotics-overview-media {
                 position: relative;
                 width: 100%;
-                aspect-ratio: 16 / 5;
-                margin-top: 28px;
+                aspect-ratio: 5 / 4;
                 overflow: hidden;
-                background: #fff;
+                /* Continue the blurred classroom wall above the photo. */
+                background: linear-gradient(90deg, #706159 6%, #564841 20%, #64564d 26%,
+                    #534740 33%, #5d5552 84%, #514a44 89%, #5c5250);
                 border: 1px solid #e5e5e5;
                 border-radius: 12px;
                 box-shadow: 0 0 18px rgba(160, 160, 160, 0.22);
             }
-            .robotics-overview-media > img {
-                transform-origin: 100% 50%;
-                animation: roboticsOverviewImageZoom 48s ease-in-out infinite alternate;
-            }
-            .robotics-overview-media > .robotics-overview-media__drone {
-                /* Begin at the same moving phase the IDE image first shows. */
-                animation-delay: -24s;
-            }
-            /* Keep the image covering the box throughout the hero-style zoom. */
-            @keyframes roboticsOverviewImageZoom {
-                from { transform: scale(1.04) translate(0, 0); }
-                to { transform: scale(1.19) translate(0, 2%); }
-            }
-            .robotics-overview-media > img,
-            .robotics-overview-media > video {
+            .robotics-overview-media .home-drone-scene {
+                /* The original laptop and wiring align on this backdrop. */
+                --photo-start: 36.5%;
                 position: absolute;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                object-position: center;
+                top: 8%;
+                width: 121%;
             }
-            .robotics-overview-media > video {
-                opacity: 0;
-                animation: roboticsOverviewVideoFade 24s ease-in-out infinite;
-            }
-            .robotics-overview-media > .robotics-overview-media__ide {
-                inset: auto;
-                top: 50%;
-                left: 50%;
-                width: 64%;
-                height: 90%;
-                object-fit: contain;
-                transform: translate(-50%, -50%);
-                animation: none;
-                opacity: 1;
-                z-index: 2;
-                filter: drop-shadow(0 4px 12px rgba(67, 67, 67, 0.2));
-            }
-            .robotics-overview-media::after {
-                content: '';
+            /* The source ends at the screen. Complete the lid above the IDE
+               in the same coordinate system as the rest of the laptop. */
+            .robotics-overview-media .home-drone-scene::before {
+                content: "";
                 position: absolute;
-                inset: 0;
-                background: rgba(255, 255, 255, 0.3);
-                z-index: 1;
+                bottom: calc(100% - 1px);
+                left: 26.7%;
+                width: 42.5%;
+                height: 2.5%;
+                border-radius: 1.6% 1.6% 0 0 / 40% 40% 0 0;
+                background: radial-gradient(circle, #494846 .45%, #101011 .9%, transparent 1.5%),
+                    linear-gradient(95deg, #1f1e1a, #161516 45%, #2c2825);
+                box-shadow: 0 0 1px #181616;
+            }
+            .robotics-overview-media__ide {
+                /* Project the IDE into the four corners of the photographed
+                   screen (427,0), (1047,0), (1011,335), (443,324). */
+                position: absolute;
+                top: 0;
+                left: calc(427 / 1536 * 100%);
+                width: 1152px;
+                height: 620px;
+                max-width: none;
+                border: 0;
+                transform-origin: top left;
+                transform: scale(var(--scene-scale, 0)) matrix3d(
+                    .518944585, 0, 0, -.000031048,
+                    .028110512, .569237869, 0, .000144004,
+                    0, 0, 1, 0,
+                    0, 0, 0, 1);
+                filter: brightness(.97) contrast(.96);
+            }
+            .robotics-overview-media :is(.home-drone-motors, svg) {
                 pointer-events: none;
             }
-            .robotics-overview-media:not(.is-playing) > video {
+            /* Accelerate from rest to the hero's blade speed over seven turns. */
+            .robotics-overview-media .home-drone-rotor {
+                --startup: calc(14 * var(--period));
+                animation:
+                    roboticsSpinUp var(--startup) cubic-bezier(.333, 0, .667, .333)
+                        var(--phase) 1 var(--direction, normal),
+                    spinDroneRotor calc(16 * var(--period)) linear
+                        calc(var(--startup) + var(--phase)) infinite var(--direction, normal);
+            }
+            @keyframes roboticsSpinUp {
+                to { transform: rotate(7turn); }
+            }
+            .robotics-overview-media:not(.is-visible) :is(.home-drone-rotor, .home-drone-led) {
                 animation-play-state: paused;
             }
-            /* Two backgrounds, each with an 8s hold and a 4s crossfade. */
-            @keyframes roboticsOverviewVideoFade {
-                0%, 33.333333% { opacity: 0; }
-                50%, 83.333333% { opacity: 1; }
-                100% { opacity: 0; }
+            @media (min-width: 768px) {
+                #robotics-workshop-overview .overview-text-box > .row {
+                    display: flex;
+                    align-items: center;
+                }
             }
             @media (max-width: 767px) {
-                .robotics-overview-media {
-                    aspect-ratio: 16 / 7;
-                }
+                .robotics-overview-media { margin-top: 20px; }
             }
             @media (prefers-reduced-motion: reduce) {
-                .robotics-overview-media > img {
+                .robotics-overview-media :is(.home-drone-rotor, .home-drone-led) {
                     animation: none;
-                }
-                .robotics-overview-media > video {
-                    animation: none;
-                    display: none;
                 }
             }
             /* Match location-page vertical card spacing (32px gaps) */
@@ -164,6 +144,23 @@ i18n_key: robotics
             #robotics-workshop-overview > .workshop-section-card {
                 margin-top: 8px;
             }
+            /* Match the AI Workshop Overview at every viewport width. */
+            #robotics-workshop-overview .workshop-subdata {
+                font: 700 clamp(18px, 2vw, 22px)/1.25 'Roboto', sans-serif;
+                color: #f05f40;
+            }
+            #robotics-workshop-overview .tab-content {
+                font: 400 clamp(16px, 1.55vw, 17px)/1.5 'Roboto', sans-serif;
+                text-align: left;
+                max-width: calc(70vw + 140px);
+            }
+            #robotics-workshop-overview .tab-content :is(p, h3) {
+                font: inherit;
+                margin: 0;
+            }
+            #robotics-workshop-overview .tab-content p {
+                margin-bottom: .75em;
+            }
         </style>
         <section class="less-padding" id="robotics-workshop-overview">
             <div class="workshop-section-card">
@@ -172,38 +169,35 @@ i18n_key: robotics
             </div>
             <div class="overview-text-box">
             <div class="row">
-                <!-- Text Section (wider column so text can extend right) -->
-                <div class="col-lg-8 col-md-6 col-sm-6">
+                <div class="col-lg-7 col-md-6 col-sm-6">
                     <div class="workshop-container" style="font-family: 'Roboto', sans-serif; margin-top: 0;">
-                        <div class="workshop-subdata"
-                            style="font-family: 'Roboto', sans-serif; font-weight: bold; font-size: 20px; margin-top: 0; color: #f05f40;" data-i18n="common.workshopSubdata">
+                        <div class="workshop-subdata" data-i18n="common.workshopSubdata">
                             3-3.5 Hours | All Ages | No Experience Needed
                         </div>
 
-                        <div class="tab-content tab-active"
-                        style="text-align: left; max-width: calc(70vw + 140px); font-family: 'Roboto', sans-serif; font-size: 15px; line-height: 1.65;">
-                     <p style="margin: 0 0 0.75em 0; font-size: 15px; font-family: 'Roboto', sans-serif; line-height: 1.65;" data-i18n-html="robotics.overview.intro">
+                        <div class="tab-content tab-active">
+                     <p data-i18n-html="robotics.overview.intro">
                        In the Robotics Workshop, students get a drone, but <strong>no controller!</strong><br>
                        Learn engineering by building your own RC controller for a quadrotor:
                      </p>
                      <ul style="list-style-type: disc; padding-left: 20px; margin: 0 0 0 0;">
                        <li style="margin-bottom: 0.5em;">
-                         <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal; line-height: 1.65;" data-i18n-html="robotics.overview.item1">
+                         <h3 data-i18n-html="robotics.overview.item1">
                            Wire a complete circuit, including a <strong>dual-core microcontroller</strong> with WiFi, 6-axis accelerometer, lights, potentiometers, and buttons.
                          </h3>
                        </li>
                        <li style="margin-bottom: 0.5em;">
-                         <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal; line-height: 1.65;" data-i18n-html="robotics.overview.item2">
+                         <h3 data-i18n-html="robotics.overview.item2">
                            With your team, learn how to <strong>read and translate circuit diagrams</strong> into real, working circuits
                          </h3>
                        </li>
                        <li style="margin-bottom: 0.5em;">
-                         <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal; line-height: 1.65;" data-i18n-html="robotics.overview.item3">
+                         <h3 data-i18n-html="robotics.overview.item3">
                            <strong>Program, upload, and execute</strong> your own autonomous flights
                          </h3>
                        </li>
                        <li style="margin-bottom: 0;">
-                         <h3 style="margin: 0; font-size: 15px; font-family: 'Roboto', sans-serif; font-weight: normal; line-height: 1.65;" data-i18n="robotics.overview.item4">
+                         <h3 data-i18n="robotics.overview.item4">
                            Participate in the autonomous airshow to showcase your custom flight
                          </h3>
                        </li>
@@ -215,94 +209,49 @@ i18n_key: robotics
 
                     </div>
                 </div>
-                <!-- Image Section: scrolling code (back), drone-circuit over it, drone on top -->
-                <div class="col-lg-4 col-md-6 col-sm-6" style="display: flex; justify-content: center;">
-                    <div style="position: relative; width: 310px; height: 280px;">
-                        <!-- Scrolling code box (back, 280px height) -->
-                        <div class="robotics-overview-drone-code-scroll-box" style="position: absolute; left: 0; top: 0; width: 310px; height: 280px; background: white; border-radius: 8px; z-index: 0;"></div>
-                        <!-- Drone-circuit over the scrolling code -->
-                        <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1;">
-                            <img src="img/drone-circuit.png" alt="Drone Circuit" style="width: 280px; height: 280px; object-fit: cover; border-radius: 10px;">
-                        </div>
-                        <!-- Drone on top of drone-circuit -->
-                        <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;">
-                            <img src="img/drone.png" alt="Drone" style="width: 170px; height: auto; object-fit: contain;">
+                <div class="col-lg-5 col-md-6 col-sm-6">
+                    <div class="robotics-overview-media">
+                        <div class="home-drone-scene">
+                            <picture>
+                                <img src="img/home-drone-circuit-wide.jpg" width="1536" height="1024"
+                                     alt="Robotics drone workshop" data-i18n-alt="home.hero.imageAlt">
+                            </picture>
+                            <iframe class="robotics-overview-media__ide" src="/drone/?preview=overview"
+                                    title="Drone IDE — workshop instructions, page 21" loading="lazy"
+                                    allow="serial 'none'"></iframe>
+                            {% include workshops/drone-effects.html %}
                         </div>
                     </div>
                 </div>
             </div>
             </div>
-            <div class="robotics-overview-media">
-                <img class="robotics-overview-media__drone" src="img/Drone_Hero_BG.jpg" alt="Robotics drone workshop" data-i18n-alt="home.hero.imageAlt">
-                <video autoplay loop muted playsinline preload="auto" aria-hidden="true">
-                    <source src="cad-tutorial/videos/drone-hero-workshop.mp4" type="video/mp4">
-                </video>
-                <img class="robotics-overview-media__ide" src="img/drone-IDE.png" alt="Drone programming IDE">
-            </div>
             </div>
         </section>
         <script>
         (function () {
-            var media = document.querySelector('.robotics-overview-media');
-            var video = media.querySelector('video');
-            var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-            // Start playback before the rotation begins, then keep the video
-            // running even while transparent. Fades never pause or seek it.
-            function keepPlaying() {
-                if (document.hidden || reducedMotion.matches || !video.paused) return;
-                video.muted = true;
-                var playback = video.play();
-                if (playback && playback.catch) playback.catch(function () {
-                    // Retry on canplay, tab return, or the next user gesture.
-                });
-            }
-            video.addEventListener('playing', function () {
-                media.classList.add('is-playing');
-            });
-            video.addEventListener('canplay', keepPlaying);
-            video.addEventListener('pause', keepPlaying);
-            video.addEventListener('ended', keepPlaying);
-            document.addEventListener('visibilitychange', keepPlaying);
-            document.addEventListener('pointerdown', keepPlaying);
-            document.addEventListener('keydown', keepPlaying);
-            keepPlaying();
-            if (!video.paused && video.readyState >= 3) {
-                media.classList.add('is-playing');
-            }
+            const media = document.querySelector('.robotics-overview-media');
+            const scene = media.querySelector('.home-drone-scene');
+            new ResizeObserver(([entry]) => {
+                scene.style.setProperty('--scene-scale', entry.contentRect.width / 1536);
+            }).observe(scene);
+            new IntersectionObserver(([entry]) => {
+                media.classList.toggle('is-visible', entry.isIntersecting);
+            }).observe(scene.querySelector('.home-drone-disc'));
         }());
         </script>
 
 
-        <div class="workshop-section-card">
+        <div class="workshop-section-card" id="robotics-workshop-feedback" style="scroll-margin-top: 75px;">
             <div class="workshop-section-card__header">
                 <h2 class="workshop-section-card__title" data-i18n="nav.feedback">Feedback</h2>
             </div>
 
 
 
-            <!-- New Image Section with Continuous Scroll for Feedback -->
+            {% assign feedback_duration = site.data.robotics_feedback.size | times: 15 %}
             <div class="feedback-scroll-wrapper"
                 style="overflow: hidden; margin-top: 50px; margin: 20px auto; white-space: nowrap; position: relative;">
-                <div class="scroll-container">
-                    <img src="img/robotics_feedback_1.png" alt="Feedback 1" class="scroll-image"
-                        style="margin-right: 40px;">
-                    <img src="img/robotics_feedback_2.png" alt="Feedback 2" class="scroll-image"
-                        style="margin-right: 40px;">
-                    <img src="img/robotics_feedback_3.png" alt="Feedback 3" class="scroll-image"
-                        style="margin-right: 40px;">
-                    <img src="img/robotics_feedback_4.png" alt="Feedback 4" class="scroll-image"
-                        style="margin-right: 40px;">
-
-                    <!-- Duplicate images for smooth continuous scroll effect -->
-                    <img src="img/robotics_feedback_1.png" alt="Feedback 1" class="scroll-image"
-                        style="margin-right: 40px;">
-                    <img src="img/robotics_feedback_2.png" alt="Feedback 2" class="scroll-image"
-                        style="margin-right: 40px;">
-                    <img src="img/robotics_feedback_3.png" alt="Feedback 3" class="scroll-image"
-                        style="margin-right: 40px;">
-                    <img src="img/robotics_feedback_4.png" alt="Feedback 4" class="scroll-image">
-                </div>
+                {% include workshops/feedback-charts.html charts=site.data.robotics_feedback %}
             </div>
 
             <!-- Keyframes for continuous scroll with left/right fade (same as home and AI) -->
@@ -324,7 +273,7 @@ i18n_key: robotics
                 /* Container for smooth scroll */
                 .scroll-container {
                     display: inline-block;
-                    animation: scroll 60s linear infinite;
+                    animation: scroll {{ feedback_duration }}s linear infinite;
                     white-space: nowrap;
                     padding-bottom: 20px;
                     animation-play-state: running;
@@ -411,7 +360,7 @@ i18n_key: robotics
         var pos = dragTranslateX % totalWidth;
         if (pos > 0) pos -= totalWidth;
         var fraction = Math.abs(pos) / totalWidth;
-        var duration = 60;
+        var duration = {{ feedback_duration }};
         var offset = fraction * duration;
         container.style.transform = '';
         container.style.animation = 'none';
@@ -428,6 +377,22 @@ i18n_key: robotics
         <style>
             .quote-attribution { display: block; text-align: right; }
         </style>
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="quote-container quote-five" style="margin-bottom: 10px;">
+                    <p class="quote-text" style="font-family: 'Roboto', sans-serif;" data-i18n-html="robotics.quotes.q7">
+                        &ldquo;Being able to <strong>create my own controller from scratch</strong> using only simple wires and buttons&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, New Haven, CT 2026</em></span>
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="quote-container quote-four" style="margin-bottom: 10px;">
+                    <p class="quote-text" style="font-family: 'Roboto', sans-serif;" data-i18n-html="robotics.quotes.q8">
+                        &ldquo;<strong>Testing the drone and fixing the lines of code</strong> to make it do what we wanted it to do&rdquo;<br><span class="quote-attribution"><em>&mdash; Student, Atlanta, GA 2026</em></span>
+                    </p>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-lg-6">
                 <div class="quote-container quote-five" style="margin-bottom: 10px; max-width: 100%;">

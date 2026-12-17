@@ -24,6 +24,24 @@ title: Instructors | Stage One Education, LLC
             flex-grow: 1;
         }
 
+        section#contact > .row {
+            margin-inline: 0;
+        }
+
+        #tab-section .container,
+        #tab-section .workshop-main-button :is(img, video) {
+            max-width: 100%;
+        }
+
+        #tab-section .workshop-main-button > .main-button-title-text {
+            font-size: clamp(12px, (100cqi - 32px) / 15.5, 26px);
+        }
+
+        #contact p:has(a[href^="mailto:"]) {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
         footer {
             text-align: right;
             margin: 20px;

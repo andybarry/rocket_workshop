@@ -284,7 +284,9 @@
       "q3": "「<strong>本当にすごくて、とても楽しかったです</strong>。もっとエンジニアリングとプログラミングをやってみたいです！」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Boston, MA 2023</em></span>",
       "q4": "「とても楽しくて<strong>たくさん学べました</strong>。ここで学んだことは<strong>ほかのプロジェクトでも実際に使えそう</strong>です。」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Houston, TX 2022</em></span>",
       "q5": "「プログラム全体の中で一番良いワークショップでした」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Boston, MA 2024</em></span>",
-      "q6": "「最高でした」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Houston, TX 2025</em></span>"
+      "q6": "「最高でした」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Houston, TX 2025</em></span>",
+      "q7": "「シンプルな配線とボタンだけで、<strong>自分のコントローラーを一から作れたこと</strong>」<br><span class=\"quote-attribution\"><em>— 参加した生徒、New Haven, CT 2026</em></span>",
+      "q8": "「思いどおりに飛ぶように、<strong>ドローンをテストしてコードを修正したこと</strong>」<br><span class=\"quote-attribution\"><em>— 参加した生徒、Atlanta, GA 2026</em></span>"
     }
   },
   "mechanical": {
@@ -304,7 +306,9 @@
       "q3": "「<strong>このワークショップが本当に良かったです。</strong>CADソフトを使ったことがありませんでしたが、使い方を覚えて<strong>時間内にロケットを最後まで完成させられました。</strong>こうしたソフトを扱えるようになって嬉しいですし、次はもう少し自力でやってみたいです。:)」 <em>— 参加した生徒、Los Angeles, CA 2025</em>",
       "q4": "「このワークショップが<strong>断トツで一番のお気に入り</strong>です。土木エンジニアを目指しているので、将来実際に使うことになるソフトを先に見られたのはとても良かったです」 <em>— 参加した生徒、Berkeley, CA 2021</em>",
       "q5": "「しっかり導いてもらいながら自由に創作できて、まさに理想的でした！」 <em>— 参加した生徒、Berkeley, CA 2025</em>",
-      "q6": "「素晴らしいワークショップでした。<strong>とても楽しい時間</strong>を過ごしながら、これからエンジニアリングやその先で<strong>自分の成功に欠かせない</strong>スキルを学べました。」 <em>— 参加した生徒、Atlanta, GA 2025</em>"
+      "q6": "「素晴らしいワークショップでした。<strong>とても楽しい時間</strong>を過ごしながら、これからエンジニアリングやその先で<strong>自分の成功に欠かせない</strong>スキルを学べました。」 <em>— 参加した生徒、Atlanta, GA 2025</em>",
+      "q7": "「このワークショップはとても楽しかったです！ <strong>手順の説明がわかりやすく</strong>、こういうCADソフトを使うのが初めての私にはとても役に立ちました。」 <em>— 参加した生徒、New Haven, CT 2026</em>",
+      "q8": "「ロケットを作った後の設計課題です。どうやって<strong>自分の力でモデリングするか</strong>を考えるのが楽しかったです。」 <em>— 参加した生徒、Atlanta, GA 2026</em>"
     }
   },
   "aiWebsite": {
@@ -382,6 +386,7 @@
       "heading": "ワークショップの詳細",
       "offered": "<strong>実施ワークショップ:</strong> ロボティクス、人工知能、機械工学",
       "length": "<strong>所要時間:</strong> 3時間",
+      "sessionTimes": "<strong>開催時間帯:</strong> 午前・午後・夜から選べます",
       "participants": "<strong>参加人数:</strong> 1回あたり最大60名程度（会場の広さにより決まります）",
       "location": "<strong>実施場所:</strong> どちらの場所でも対応いたします",
       "venue": "<strong>会場条件:</strong> Wi-Fi、電源、机、椅子が必要です。広い会場ほど適しています",
@@ -389,9 +394,13 @@
       "instructors": "<strong>講師:</strong> 自らの専門性を伝えることに情熱を注ぐ、経験豊富な現役エンジニアです。",
       "schedule": "<strong>日程:</strong> ご旅程に合わせて調整でき、必要に応じて複数回の実施や同時開催にも対応できます"
     },
+    "fullDay": {
+      "heading": "終日プログラム",
+      "body": "ロボティクスとAIの両方のワークショップに1日で参加できます。時間帯は「午前と午後」または「午後と夜」からお選びください。"
+    },
     "pricing": {
       "heading": "料金",
-      "body": "参加者1名あたりの費用は、人数、連続開催の日程、機材の運用、配置する講師の人数などによって決まります。ご要望に合わせたお見積もりをご希望の場合は、ぜひ今すぐ弊社チームまでご連絡ください。皆さまにぴったりのエンジニアリング体験を一緒につくります。"
+      "body": "1名あたりの料金は、参加人数、開催日程、必要な機材と講師の人数によって変わります。お見積もりはお問い合わせください。"
     },
     "presentations": {
       "heading": "講演イベント",

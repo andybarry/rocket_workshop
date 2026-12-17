@@ -5,6 +5,7 @@
     const sheet = strip.querySelector('.ai-evolution__film-sheet');
     // The angled film sheet has ten rows, with a second copy for continuous travel.
     const steps = 10;
+    const msPerRow = 10000;
     let pitch, frame, lastTime, drag;
     let visible = false;
     let position = 0;
@@ -20,7 +21,7 @@
     }
 
     function glide(time) {
-      if (lastTime !== undefined) position += Math.min(time - lastTime, 64) / 6000;
+      if (lastTime !== undefined) position += Math.min(time - lastTime, 64) / msPerRow;
       lastTime = time;
       render();
       frame = requestAnimationFrame(glide);

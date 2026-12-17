@@ -199,21 +199,12 @@ i18n_key: home
     }
   }
 
-  body.cursor-glow-page .discovery-page-footer {
-    width: 100vw;
-    max-width: 100vw;
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
-  }
-
   /* Full-bleed like the footer */
   .home-room-hero {
+    --hero-cycle: 70s;
     position: relative;
     display: flex;
-    width: 100vw;
-    max-width: 100vw;
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
+    width: 100%;
     min-height: 360px;
     padding: 0;
     isolation: isolate;
@@ -236,9 +227,10 @@ i18n_key: home
   }
   .home-room-hero__image,
   .home-room-hero__image-overlay {
-    /* Six 10-second slots. Negative delays put every slide on the
-       opening video's clock, including the last-to-first crossfade. */
-    --hero-fade: homeHeroFade 60s var(--hero-delay, 0s) ease-in-out infinite;
+    /* Rocket launch and CAD video, lit drone photo, Studio (20s), rocket CAD image,
+       neural network, posters. All other slots last 10 seconds.
+       Negative delays keep every slide on the opening video's clock. */
+    --hero-fade: homeHeroFade var(--hero-cycle) var(--hero-delay, 0s) ease-in-out infinite;
     animation: var(--hero-fade);
   }
   .home-room-hero__image {
@@ -258,11 +250,29 @@ i18n_key: home
     z-index: 0;
     transform-origin: 100% 50%;
   }
-  .home-room-hero__image--video {
+  .home-room-hero__image--mechanical-video > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     object-position: center;
   }
+  .home-room-hero__image--mechanical-video > img {
+    position: absolute;
+    inset: 0;
+  }
+  /* Start all six fades together once the opening video is playing. */
+  .home-room-hero.is-waiting-for-video .home-room-hero__image,
+  .home-room-hero.is-waiting-for-video .home-room-hero__image-overlay,
+  .home-room-hero.is-waiting-for-video .home-drone-scene,
+  .home-room-hero.is-waiting-for-video .ai-overview-studio {
+    animation-name: none;
+  }
+  .home-room-hero.is-waiting-for-video .home-room-hero__image:not(.home-room-hero__image--mechanical-video) {
+    visibility: hidden;
+  }
   .home-room-hero__image--posters {
-    --hero-delay: -50s;
+    --hero-delay: -10s;
     background: #f5f5f5 url("img/film-poster.webp") center top / 100% auto no-repeat;
     animation: homeHeroPosterScroll 90s linear infinite, var(--hero-fade);
   }
@@ -270,11 +280,25 @@ i18n_key: home
     from { background-position: center top; }
     to { background-position: center bottom; }
   }
-  .home-room-hero__image--drone-video {
-    --hero-delay: -40s;
-  }
   .home-room-hero__image--drone {
-    --hero-delay: -10s;
+    --hero-delay: -60s;
+    container-type: size;
+    overflow: hidden;
+  }
+  /* Keep the photo and its moving parts in one coordinate system throughout
+     the existing slow zoom. Limit the crop on short, wide hero windows. */
+  .home-drone-scene {
+    position: absolute;
+    top: 50%;
+    right: min(0px, 56cqw - 84cqh);
+    width: max(150cqh, min(94cqw, 187cqh));
+    transform: translateY(-52.5%);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 23%);
+    mask-image: linear-gradient(to right, transparent, #000 23%);
+  }
+{% include workshops/drone-scene.css thumbnail=true %}
+  .home-room-hero:not(.is-showing-circuit) :is(.home-drone-rotor, .home-drone-led) {
+    animation-play-state: paused;
   }
   .home-room-hero__image--mechanical,
   .home-room-hero__image-overlay {
@@ -285,13 +309,147 @@ i18n_key: home
   }
   .home-room-hero__image--hnn {
     --hero-delay: -20s;
-    object-position: 50% 40%;
+    object-position: 50% 20%;
   }
-  /* Hold for six seconds, then crossfade for four. */
+  /* Hold for six seconds, then crossfade for four on the 70s clock. */
   @keyframes homeHeroFade {
-    0%, 10% { opacity: 1; }
-    16.666667%, 93.333333% { opacity: 0; }
+    0%, 8.5714% { opacity: 1; }
+    14.2857%, 94.2857% { opacity: 0; }
     100% { opacity: 1; }
+  }
+  /* Crossfade in at 16–20s and out at 36–40s. */
+  @keyframes homeHeroStudio {
+    0%, 22.8571%, 57.1429%, 100% { opacity: 0; visibility: hidden; }
+    28.5714%, 51.4286% { opacity: 1; visibility: visible; }
+  }
+  /* Pan each complete scene from fade-in to fade-out on the 70s clock.
+     Individual translations preserve the drone zoom and the laptop perspective. */
+  @media (prefers-reduced-motion: no-preference) {
+    .home-drone-scene {
+      animation: homeHeroDronePan var(--hero-cycle) ease-in-out infinite;
+    }
+    .home-room-hero__studio .ai-overview-studio {
+      animation: homeHeroStudioPan var(--hero-cycle) ease-in-out infinite;
+    }
+  }
+  @keyframes homeHeroDronePan {
+    0%, 8.5714% { translate: 6% -1%; }
+    28.5714%, 100% { translate: 0 1%; }
+  }
+  @keyframes homeHeroStudioPan {
+    0%, 22.8571% { translate: var(--studio-pan-start, 0px -2px); }
+    57.1429%, 100% { translate: var(--studio-pan-end, -3.5cqw 2px); }
+  }
+  .home-room-hero__studio {
+    container-type: size;
+    overflow: hidden;
+    animation: homeHeroStudio var(--hero-cycle) ease-in-out infinite;
+  }
+  .home-room-hero__studio .ai-overview-studio {
+    /* Size the animated screen, then let the photograph extend beyond it.
+       Both travel together, including the live code highlights and cursor. */
+    /* Keep enough photo below the screen to fill the 249px phone window. */
+    width: max(85%, 325px);
+    aspect-ratio: 919 / 568;
+    max-width: none;
+    margin: calc(100cqh - 249px) 0 0 14%;
+    overflow: visible;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .home-room-hero__studio .ai-overview-studio::before {
+    /* Anchor the photo to the upper-left corner of the laptop display. */
+    content: "";
+    position: absolute;
+    left: calc(-531 / 919 * 100%);
+    top: calc(-288 / 568 * 100%);
+    width: calc(1536 / 919 * 100%);
+    height: calc(1024 / 568 * 100%);
+    background: url("img/home-studio-classroom-angled.webp") center / 100% 100% no-repeat;
+  }
+  .home-room-hero__studio .ai-studio-display {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    /* Map the live UI to the screen corners in the 1536 x 1024 photograph:
+       (531,288), (1450,320), (1450,809), (531,856). */
+    transform-origin: 0 0;
+    transform: perspective(100cqw) matrix3d(
+      1.16155419, .04044585, -.16155419, 0,
+      0, 1, 0, 0,
+      0, 0, 1, 0,
+      0, 0, 0, 1
+    );
+    border-radius: 0;
+    /* Fit the 13 source rows above the CSS swatch and the bottom fade. */
+    --studio-row: clamp(1.32cqw, (100cqh - var(--studio-top, 6px) - 16.1cqw - 48px) / 13, 2.16cqw);
+    --studio-swatch-y: calc(16.1cqw + 13 * var(--studio-row));
+  }
+  /* Keep the workshop's Learn, Create and Code columns. The hero also
+     shows the active CSS declaration below the source. */
+  .home-room-hero__studio .studio-editor {
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .home-room-hero__studio .studio-source {
+    padding-block: .65cqw;
+    border-radius: 0;
+    font-size: min(1.34cqw, .84 * var(--studio-row));
+    line-height: var(--studio-row);
+  }
+  .home-room-hero__studio .studio-styles {
+    position: relative;
+    background: #fff;
+    border: .12cqw solid #b9bfca;
+    border-top: 0;
+  }
+  .home-room-hero__studio .studio-cursor-x {
+    /* The chip follows the two tabs, gutter and 12 characters of "background: ". */
+    --studio-swatch-x: calc(11.2cqw + 12ch);
+  }
+  .home-room-hero__studio .studio-cursor-x,
+  .home-room-hero__studio .studio-rule {
+    font: 500 1.6cqw/2.45cqw Consolas, 'Liberation Mono', monospace;
+  }
+  .home-room-hero__studio .studio-rule {
+    position: absolute;
+    inset: 3cqw 0 auto;
+    padding-left: 2.7cqw;
+  }
+  .home-room-hero__studio .studio-rule b { color: #006d76; }
+  .home-room-hero__studio .studio-rule em { color: #194eb4; font-style: normal; }
+  .home-room-hero__studio .studio-rule div {
+    margin-left: -2.7cqw;
+    padding-left: 4.1cqw;
+    background: #1682ff23;
+    border-left: .34cqw solid #1677f9;
+    box-shadow: inset 0 0 0 .08cqw #187fff77;
+  }
+  .home-room-hero__studio .studio-rule strong {
+    color: #7c3aed;
+    white-space: nowrap;
+  }
+  .home-room-hero__studio .studio-rule .studio-before {
+    position: absolute;
+    color: #f05f40;
+  }
+  .home-room-hero__studio .studio-rule strong::before {
+    content: "";
+    display: inline-block;
+    width: 1.38cqw;
+    height: 1.38cqw;
+    margin-right: .4cqw;
+    background: currentColor;
+  }
+  .home-room-hero__studio .studio-inspect[data-tag="nav"] span {
+    top: 100%;
+    bottom: auto;
+  }
+  .home-room-hero__studio .ai-studio-display.is-hovering :is(.studio-inspect, .studio-lines, .studio-cursor-x, .studio-rule) {
+    opacity: 0 !important;
+  }
+  .home-room-hero__studio .ai-studio-display.is-hovering .is-highlighted {
+    opacity: 1 !important;
   }
   .home-room-hero__image-overlay {
     position: absolute;
@@ -326,9 +484,8 @@ i18n_key: home
   }
   .home-room-hero__audience {
     margin: 0 0 4px;
-    max-width: 100%;
     font-family: 'Roboto', sans-serif;
-    font-size: clamp(19px, 4.8cqi, 25px);
+    font-size: min(5.1cqi, clamp(19px, 4.8cqi, 25px));
     font-weight: 700;
     line-height: 1.3;
     letter-spacing: 0.13em;
@@ -686,8 +843,27 @@ i18n_key: home
     .home-room-hero__image {
       transform-origin: 100% 50%;
     }
-    .home-room-hero__image--drone-video {
+    .home-room-hero__studio {
       height: 100%;
+      /* Blend the classroom into the copy while keeping the bezel solid. */
+      --studio-copy-edge: 20%;
+      --studio-fade: linear-gradient(to right, transparent,
+        rgba(0,0,0,.3) var(--studio-copy-edge), #000 calc(var(--studio-copy-edge) + 3%));
+      -webkit-mask-image: var(--studio-fade);
+      mask-image: var(--studio-fade);
+    }
+    .home-room-hero__studio .ai-overview-studio {
+      /* Keep the sloping title bar clear of the upper quote as it pans left. */
+      --studio-top: clamp(2px, 30px - 1.8vw, 8px);
+      --studio-pan-start: 4.5cqw 2px;
+      --studio-pan-end: 0px -2px;
+      width: 72%;
+      margin: var(--studio-top) 0 0 24%;
+    }
+    .home-room-hero__image--hnn {
+      /* Keep the classroom above the worksheets in view through the zoom. */
+      height: 108%;
+      max-width: 1100px;
     }
     .home-room-hero__image--drone,
     .home-room-hero__image--mechanical,
@@ -700,17 +876,18 @@ i18n_key: home
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .home-room-hero__image--video,
+    .home-room-hero__image--drone,
+    .home-room-hero__studio,
     .home-room-hero__image--posters {
       display: none;
     }
-    .home-room-hero__image--drone,
+    .home-room-hero__image--mechanical-video,
     .home-room-hero__image--mechanical,
     .home-room-hero__image--hnn,
     .home-room-hero__image-overlay {
       animation: none;
     }
-    .home-room-hero__image--drone {
+    .home-room-hero__image--mechanical-video {
       opacity: 1;
     }
     .home-room-hero__image--mechanical,
@@ -719,7 +896,30 @@ i18n_key: home
       opacity: 0;
     }
   }
+  @media (min-width: 768px) and (max-width: 1160px) {
+    .home-room-hero__studio {
+      --studio-audience-fade: linear-gradient(to bottom, rgba(0,0,0,.16) 44px, #000 64px);
+      -webkit-mask-image: var(--studio-fade), var(--studio-audience-fade);
+      mask-image: var(--studio-fade), var(--studio-audience-fade);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+    .home-room-hero__studio .ai-overview-studio {
+      /* Start below the long audience line when it extends over the image. */
+      --studio-top: 86px;
+      --studio-pan-start: 3cqw -2px;
+      --studio-pan-end: 0px 2px;
+    }
+  }
   @media (min-width: 768px) and (max-width: 991px) {
+    .home-room-hero__studio {
+      --studio-copy-edge: 26%;
+    }
+    .home-room-hero__studio .ai-overview-studio {
+      /* Clear the wider text column on tablets. */
+      width: 66.5%;
+      margin-left: 30%;
+    }
     .home-room-hero__content {
       width: 42%;
     }
@@ -735,6 +935,12 @@ i18n_key: home
     }
     .home-room-hero__quote--wide {
       width: min(280px, 100%);
+    }
+  }
+  @media (min-width: 992px) {
+    /* Place the launch to the right of the upper feedback card. */
+    .home-room-hero__image--mechanical-video {
+      margin-right: -13%;
     }
   }
   /* Ultra-wide / very large desktops: keep the hero copy and right quote
@@ -769,6 +975,17 @@ i18n_key: home
     }
   }
   @media (max-width: 767px) {
+    .home-room-hero__image--mechanical-video > * {
+      object-position: 43% center;
+    }
+    .home-room-hero__image.home-room-hero__studio {
+      -webkit-mask-image: linear-gradient(to bottom, transparent calc(100% - 320px), #000 calc(100% - 245px)) !important;
+      mask-image: linear-gradient(to bottom, transparent calc(100% - 320px), #000 calc(100% - 245px)) !important;
+    }
+    body.cursor-glow-page .discovery-page-footer {
+      width: calc(100% + 30px);
+      margin-inline: -15px;
+    }
     .home-room-hero {
       flex-direction: column;
       min-height: 620px;
@@ -779,7 +996,7 @@ i18n_key: home
       margin-left: -15px !important;
       margin-right: -15px !important;
     }
-    /* Fade the entire stack, including both videos, into the page below. */
+    /* Fade the entire stack into the page below. */
     .home-room-hero__media {
       -webkit-mask-image: linear-gradient(to top, transparent, rgba(0, 0, 0, .35) 32px, #000 80px);
       mask-image: linear-gradient(to top, transparent, rgba(0, 0, 0, .35) 32px, #000 80px);
@@ -796,16 +1013,14 @@ i18n_key: home
       -webkit-mask-image: none !important;
       mask-image: none !important;
     }
-    .home-room-hero__image--drone-video {
-      object-position: 50% 36%;
-    }
     .home-room-hero__image--posters {
       background-color: #ececec;
       background-size: auto max(150%, 160vw);
     }
     .home-room-hero__image--mechanical {
       object-fit: cover;
-      object-position: 50% 42%;
+      /* Keep the tall rocket in frame on portrait screens. */
+      object-position: 62% 42%;
     }
     .home-room-hero__content {
       width: 100%;
@@ -880,14 +1095,24 @@ i18n_key: home
       filter: blur(22px);
       transition: opacity 2s ease-in-out;
     }
-    .home-room-hero.is-showing-drone .home-room-hero__content::before {
+    .home-room-hero.is-showing-me .home-room-hero__content::before {
       opacity: .68;
     }
-    .home-room-hero__image--drone {
-      object-position: 72% 52%;
+    .home-drone-scene {
+      /* Leave room for the right rotor at the start of the pan. */
+      width: min(118cqw, 690px);
+      right: 0;
+      top: calc(100% - clamp(244px, 182px + 20cqw, 269px));
+      transform: translate(32%, -62%);
+      -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent),
+        linear-gradient(to right, transparent, #000 20%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent),
+        linear-gradient(to right, transparent, #000 20%);
+      mask-composite: intersect;
     }
     .home-room-hero__image--hnn {
-      object-position: 50% 40%;
+      object-position: 50% 73%;
     }
     .home-room-hero__title-line {
       white-space: normal;
@@ -1497,22 +1722,24 @@ i18n_key: home
 
     {% include navigation.html %}
 
-<section class="home-room-hero" aria-label="Hands-on engineering workshops delivered across the USA" data-i18n-aria-label="home.hero.sectionLabel">
+<section class="home-room-hero is-showing-me" aria-label="Hands-on engineering workshops delivered across the USA" data-i18n-aria-label="home.hero.sectionLabel">
     <div class="home-room-hero__media">
-    <video class="home-room-hero__image home-room-hero__image--video home-room-hero__image--drone-video" autoplay loop muted playsinline preload="auto" aria-hidden="true">
-      <source src="cad-tutorial/videos/drone-hero-flight-mobile.webm" media="(max-width: 767px)" type="video/webm">
-      <source src="cad-tutorial/videos/drone-hero-flight-mobile.mp4" media="(max-width: 767px)" type="video/mp4">
-      <source src="cad-tutorial/videos/drone-hero-flight.webm" type="video/webm">
-      <source src="cad-tutorial/videos/drone-hero-flight.mp4" type="video/mp4">
-    </video>
-    <video class="home-room-hero__image home-room-hero__image--video home-room-hero__image--mechanical-video" autoplay loop muted playsinline preload="auto" aria-hidden="true">
-      <source src="cad-tutorial/videos/mechanical-hero.webm" type="video/webm">
-      <source src="cad-tutorial/videos/mechanical-hero.mp4" type="video/mp4">
-    </video>
-    <div class="home-room-hero__image home-room-hero__image--posters" aria-hidden="true"></div>
-    <img class="home-room-hero__image home-room-hero__image--drone" src="img/Drone_Hero_BG.jpg" alt="Robotics drone workshop" data-i18n-alt="home.hero.imageAlt">
+    <div class="home-room-hero__image home-room-hero__image--mechanical-video" aria-hidden="true">
+      <video class="home-room-hero__image--video" poster="img/home-mechanical-poster.jpg" autoplay loop muted playsinline preload="auto">
+        <source src="cad-tutorial/videos/mechanical-hero.mp4?v=abc227d6" type="video/mp4">
+        <source src="cad-tutorial/videos/mechanical-hero.webm?v=138ef35d" type="video/webm">
+      </video>
+    </div>
+    {% include home-drone.html %}
+    <div class="home-room-hero__image home-room-hero__studio" aria-hidden="true">
+      {% include workshops/ai-studio-demo.html intro=true %}
+    </div>
     <img class="home-room-hero__image home-room-hero__image--mechanical" src="img/Mechanical-BG.png" alt="" aria-hidden="true">
-    <img class="home-room-hero__image home-room-hero__image--hnn" src="img/HNN_Hero_BG.jpg" alt="" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 767px)" srcset="img/home-neural-network-maple-mobile.webp">
+      <img class="home-room-hero__image home-room-hero__image--hnn" src="img/home-neural-network-maple.webp" alt="" aria-hidden="true">
+    </picture>
+    <div class="home-room-hero__image home-room-hero__image--posters" aria-hidden="true"></div>
     <div class="home-room-hero__image-overlay" aria-hidden="true"></div>
     </div>
     <div class="home-room-hero__content">
@@ -1562,67 +1789,123 @@ i18n_key: home
 <script>
 (function () {
     var hero = document.querySelector('.home-room-hero');
-    var heroVideos = hero.querySelectorAll('video');
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var mechanicalVideo = hero.querySelector('.home-room-hero__image--mechanical-video');
-    var droneVideo = hero.querySelector('.home-room-hero__image--drone-video');
-    var mobileFlight = window.matchMedia(droneVideo.querySelector('source[media]').media);
-    var activeVideo = null;
+    var opening = hero.querySelector('.home-room-hero__image--mechanical-video');
+    var mechanicalVideo = opening.querySelector('video');
+    var rocketActive = true;
+    var waitingForVideo = true;
+    var lastFrameAt = 0;
+    var motionImage;
+    hero.classList.add('is-waiting-for-video');
 
-    function resumeVideo(video) {
-        if (!video.paused) return;
-        video.muted = true;
-        var playback = video.play();
-        if (playback && playback.catch) playback.catch(function () {
-            // Loading and browser autoplay restrictions may require a retry.
+    function startRotation() {
+        if (!waitingForVideo || document.hidden || reducedMotion.matches) return;
+        waitingForVideo = false;
+        hero.classList.remove('is-waiting-for-video');
+    }
+
+    // A "playing" event alone doesn't mean the browser has drawn a moving frame.
+    function videoAdvanced(time) {
+        if (time <= 0 || mechanicalVideo.paused || !rocketActive || document.hidden || reducedMotion.matches) return;
+        lastFrameAt = performance.now();
+        startRotation();
+    }
+    if (mechanicalVideo.requestVideoFrameCallback) {
+        mechanicalVideo.requestVideoFrameCallback(function frame(now, metadata) {
+            videoAdvanced(metadata.mediaTime);
+            mechanicalVideo.requestVideoFrameCallback(frame);
+        });
+    } else {
+        mechanicalVideo.addEventListener('timeupdate', function () {
+            videoAdvanced(mechanicalVideo.currentTime);
         });
     }
 
-    function syncHeroVideos() {
-        if (document.hidden || reducedMotion.matches) {
-            heroVideos.forEach(function (video) { if (!video.paused) video.pause(); });
+    // Fetch the animated copy only when autoplay fails or the decoder stalls.
+    function showMotionImage() {
+        if (motionImage || !rocketActive || document.hidden || reducedMotion.matches) return;
+        motionImage = new Image();
+        motionImage.alt = '';
+        motionImage.onload = function () {
+            if (!rocketActive || document.hidden || reducedMotion.matches) return;
+            opening.appendChild(motionImage);
+            mechanicalVideo.pause();
+            startRotation();
+        };
+        motionImage.onerror = startRotation;
+        motionImage.src = 'img/home-mechanical-motion.webp';
+    }
+
+    function pauseOpening() {
+        lastFrameAt = 0;
+        if (!mechanicalVideo.paused) mechanicalVideo.pause();
+        if (motionImage) {
+            motionImage.onload = motionImage.onerror = null;
+            motionImage.remove();
+            motionImage = null;
+        }
+    }
+
+    function playOpening() {
+        if (motionImage) {
+            if (!mechanicalVideo.paused) mechanicalVideo.pause();
             return;
         }
-        var fade = mechanicalVideo.getAnimations && mechanicalVideo.getAnimations().find(function (animation) {
+        var now = performance.now();
+        if (!lastFrameAt) lastFrameAt = now;
+        if (mechanicalVideo.error || now - lastFrameAt > 1250) {
+            showMotionImage();
+        } else if (mechanicalVideo.paused) {
+            mechanicalVideo.muted = true;
+            var playback = mechanicalVideo.play();
+            if (playback) playback.catch(function (error) {
+                if (error.name !== 'AbortError') showMotionImage();
+            });
+        }
+    }
+
+    function syncHeroMedia() {
+        if (document.hidden || reducedMotion.matches) {
+            hero.classList.remove('is-showing-circuit');
+            pauseOpening();
+            return;
+        }
+        if (waitingForVideo) {
+            playOpening();
+            return;
+        }
+        var fade = opening.getAnimations && opening.getAnimations().find(function (animation) {
             return animation.animationName === 'homeHeroFade';
         });
         if (!fade || fade.currentTime === null) {
             // Keep native looping in browsers without an animation clock.
-            heroVideos.forEach(resumeVideo);
+            hero.classList.add('is-showing-circuit');
+            playOpening();
             return;
         }
         var duration = Number(fade.effect.getTiming().duration);
         var seconds = (fade.currentTime % duration) / 1000;
-        // Start one second before each fade-in on the shared 60s CSS clock.
-        // Stop decoding as soon as the corresponding fade-out finishes.
-        var nextVideo = null;
-        if (seconds >= 15 && seconds < 30) nextVideo = droneVideo;
-        if (seconds >= 55 || seconds < 10) nextVideo = mechanicalVideo;
-        heroVideos.forEach(function (video) {
-            if (video !== nextVideo && !video.paused) video.pause();
-        });
-        if (nextVideo !== activeVideo) {
-            activeVideo = nextVideo;
-            hero.classList.toggle('is-showing-drone', activeVideo === droneVideo);
-            // The flight loops seamlessly. Resume its buffered frames without
-            // forcing a seek on phones that have only loaded the metadata.
-            if (activeVideo === mechanicalVideo && mechanicalVideo.readyState >= 2) {
-                mechanicalVideo.currentTime = 0;
-            }
+        // The circuit photo fades in at 6s and finishes fading out at 20s.
+        hero.classList.toggle('is-showing-circuit', seconds >= 5 && seconds < 20);
+        // Start the original launch and CAD clip one second before the fade-in.
+        var remaining = duration / 1000 - seconds;
+        var showRocket = remaining <= 5 || seconds < 10;
+        if (showRocket && !rocketActive && mechanicalVideo.readyState >= 2) {
+            mechanicalVideo.currentTime = 0;
         }
-        if (activeVideo) resumeVideo(activeVideo);
+        rocketActive = showRocket;
+        hero.classList.toggle('is-showing-me', showRocket);
+        if (showRocket) playOpening();
+        else pauseOpening();
     }
-    window.setInterval(syncHeroVideos, 250);
-    // Video sources are selected at load time. Recheck the portrait cut on rotation.
-    mobileFlight.addEventListener('change', function () {
-        droneVideo.load();
-        syncHeroVideos();
-    });
-    document.addEventListener('visibilitychange', syncHeroVideos);
-    window.addEventListener('pageshow', syncHeroVideos);
-    document.addEventListener('pointerdown', syncHeroVideos);
-    document.addEventListener('keydown', syncHeroVideos);
-    syncHeroVideos();
+    mechanicalVideo.muted = true;
+    mechanicalVideo.addEventListener('error', showMotionImage);
+    window.setInterval(syncHeroMedia, 250);
+    document.addEventListener('visibilitychange', syncHeroMedia);
+    window.addEventListener('pageshow', syncHeroMedia);
+    document.addEventListener('pointerdown', syncHeroMedia);
+    document.addEventListener('keydown', syncHeroMedia);
+    syncHeroMedia();
 }());
 </script>
 {% include workshop-benefits.html %}
@@ -1666,78 +1949,6 @@ i18n_key: home
 
 
 <!-- Second Workshop Box -->
-<style>
-    @keyframes droneCodeScrollDown {
-        0% { background-position: center top; }
-        100% { background-position: center bottom; }
-    }
-    .drone-code-scroll-box {
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-        overflow: hidden;
-        border-radius: inherit;
-        background: #fff;
-        pointer-events: none;
-    }
-    .drone-code-scroll-box::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-image: url('img/drone-code.png');
-        background-size: 100% auto;
-        background-position: center top;
-        background-repeat: no-repeat;
-        animation: droneCodeScrollDown 50s linear infinite;
-        opacity: 0.5;
-        z-index: 0;
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
-        mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
-    }
-    /* Drone flight animations - 4 set paths */
-    @keyframes dronePath1 {
-        0% { transform: translate(-400%, 400%); }
-        100% { transform: translate(400%, -400%); }
-    }
-    @keyframes dronePath2 {
-        0% { transform: translate(-400%, -400%); }
-        100% { transform: translate(400%, 400%); }
-    }
-    @keyframes dronePath3 {
-        0% { transform: translate(-400%, 0); }
-        100% { transform: translate(400%, 400%); }
-    }
-    @keyframes dronePath4 {
-        0% { transform: translate(0, -600%); }
-        100% { transform: translate(-400%, 400%); }
-    }
-    @keyframes droneContainerFadeIn {
-        0% { opacity: 0; }
-        100% { opacity: 1; }
-    }
-    .drone-flight-container {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-        pointer-events: none;
-        z-index: 5;
-        opacity: 0;
-        animation: droneContainerFadeIn 0.3s ease-out 2.5s forwards;
-    }
-    .drone-flight-container img {
-        position: absolute;
-        height: auto;
-        top: 50%;
-        left: 50%;
-        animation-timing-function: linear;
-        animation-iteration-count: infinite;
-        animation-fill-mode: backwards;
-    }
-    .drone-path1 { width: 40px; margin-left: -20px; margin-top: -20px; transform: translate(-400%, 400%); animation: dronePath1 10s linear infinite; animation-delay: 0s; }
-    .drone-path2 { width: 55px; margin-left: -27.5px; margin-top: -27.5px; transform: translate(-400%, -400%); animation: dronePath2 14s linear infinite; animation-delay: 3s; }
-    .drone-path3 { width: 90px; margin-left: -45px; margin-top: -45px; transform: translate(-400%, 0); animation: dronePath3 8s linear infinite; animation-delay: 6s; }
-    .drone-path4 { width: 120px; margin-left: -60px; margin-top: -60px; transform: translate(0, -600%); animation: dronePath4 16s linear infinite; animation-delay: 2s; }
-</style>
 <div class="workshop-card-col text-center">
     <a href="robotics-workshop.html" class="workshop-main-button workshop-main-button--robotics" style="position: relative;">
 
@@ -1746,17 +1957,8 @@ i18n_key: home
         <br/>
 
         <!-- Image Section -->
-        <div class="workshop-card-visual workshop-card-visual--robotics" style="display: flex; justify-content: center; align-items: center; position: relative; z-index: 1;">
-            <div class="drone-code-scroll-box" aria-hidden="true"></div>
-            <img src="img/drone-circuit.png"
-                 alt="Drone Circuit" data-i18n-alt="home.cardRobotics.imageAlt"
-                 style="width: 200px; height: 200px; object-fit: cover; border-radius: 10px; position: relative; z-index: 1;">
-            <div class="drone-flight-container">
-                <img src="img/drone.png" alt="" class="drone-path1">
-                <img src="img/drone.png" alt="" class="drone-path2">
-                <img src="img/drone.png" alt="" class="drone-path3">
-                <img src="img/drone.png" alt="" class="drone-path4">
-            </div>
+        <div class="workshop-card-visual workshop-card-visual--robotics">
+            {% include workshops/drone-thumbnail.html prefix="card-" %}
         </div>
 
 <!-- Text Section with h3 Title added -->

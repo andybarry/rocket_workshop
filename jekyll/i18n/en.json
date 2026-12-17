@@ -284,7 +284,9 @@
       "q3": "“You guys are <strong>amazing and I had so much fun</strong>. Can't wait to do more engineering and coding!”<br><span class=\"quote-attribution\"><em>— Student, Boston, MA 2023</em></span>",
       "q4": "“It was really fun and <strong>I learned a lot</strong>. I could <strong>actually use some of this knowledge</strong> for other projects I may do.”<br><span class=\"quote-attribution\"><em>— Student, Houston, TX 2022</em></span>",
       "q5": "“This was the best workshop in the whole program”<br><span class=\"quote-attribution\"><em>— Student, Boston, MA 2024</em></span>",
-      "q6": "“Yeehaw-tastic”<br><span class=\"quote-attribution\"><em>— Student, Houston, TX 2025</em></span>"
+      "q6": "“Yeehaw-tastic”<br><span class=\"quote-attribution\"><em>— Student, Houston, TX 2025</em></span>",
+      "q7": "“Being able to <strong>create my own controller from scratch</strong> using only simple wires and buttons”<br><span class=\"quote-attribution\"><em>— Student, New Haven, CT 2026</em></span>",
+      "q8": "“<strong>Testing the drone and fixing the lines of code</strong> to make it do what we wanted it to do”<br><span class=\"quote-attribution\"><em>— Student, Atlanta, GA 2026</em></span>"
     }
   },
   "mechanical": {
@@ -304,7 +306,9 @@
       "q3": "“<strong>I loved this workshop.</strong> I’ve never used any CAD program before and I was able to learn how and <strong>finish the entire rocket within the allotted time.</strong> I’m glad I know how to use programs like this and would like to try with a little less guidance next time. :)” <em>— Student, Los Angeles, CA 2025</em>",
       "q4": "“This workshop was <strong>my favorite workshop by far</strong>. As I want to be a civil engineer it was very nice to see a potential software I would be using when I do become a civil engineer” <em>— Student, Berkeley, CA 2021</em>",
       "q5": "“The guidance coupled with creative freedom of the workshop was perfect!” <em>— Student, Berkeley, CA 2025</em>",
-      "q6": "“Great workshop, <strong>I had an awesome time</strong> while learning valuable skills that will be <strong>essential for my success</strong> later in engineering and beyond.” <em>— Student, Atlanta, GA 2025</em>"
+      "q6": "“Great workshop, <strong>I had an awesome time</strong> while learning valuable skills that will be <strong>essential for my success</strong> later in engineering and beyond.” <em>— Student, Atlanta, GA 2025</em>",
+      "q7": "“This workshop was really fun! It was <strong>easy to understand the instructions</strong> which were very helpful for someone who has never used a CAD program like this.” <em>— Student, New Haven, CT 2026</em>",
+      "q8": "“The challenge designs after making the rocket. I liked trying to figure out how to <strong>model them on my own</strong>” <em>— Student, Atlanta, GA 2026</em>"
     }
   },
   "aiWebsite": {
@@ -382,6 +386,7 @@
       "heading": "Workshop Details",
       "offered": "<strong>Workshops Offered:</strong> Robotics, AI, Mechanical Engineering",
       "length": "<strong>Length:</strong> 3 hours",
+      "sessionTimes": "<strong>Session Times:</strong> Morning, afternoon, or evening",
       "participants": "<strong>Participants:</strong> Up to ~60 per workshop (venue size determines capacity)",
       "location": "<strong>Location:</strong> We can accommodate any location",
       "venue": "<strong>Venue:</strong> Must include Wi-Fi, power outlets, tables, and chairs. larger spaces preferred",
@@ -389,9 +394,13 @@
       "instructors": "<strong>Instructors:</strong> Experienced engineering professionals who are passionate about sharing their expertise.",
       "schedule": "<strong>Schedule:</strong> We can work around your itentrary and have the capacity to host multiple or simultaneous sessions as needed"
     },
+    "fullDay": {
+      "heading": "Full Day Program",
+      "body": "Combine the Robotics and AI workshops in one day. Choose morning and afternoon sessions or afternoon and evening sessions."
+    },
     "pricing": {
       "heading": "Pricing",
-      "body": "The per participant cost is determined by factors such as the group size, the scheduling of consecutive workshop days, asset management, and the instructors provided. For a tailored quote that meets your specific needs, please get in touch with our team today. We’re here to help create the perfect engineering experience for you."
+      "body": "The price per person depends on group size, workshop schedule, equipment needs, and staffing. Contact us for a quote."
     },
     "presentations": {
       "heading": "Presentation Events",

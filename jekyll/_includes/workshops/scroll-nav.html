@@ -1,0 +1,191 @@
+{% comment %}Only the three public workshop pages use this navigation treatment.{% endcomment %}
+<style>
+  #mainNav .workshop-nav-title,
+  #mainNav .workshop-nav-media,
+  #mainNav.is-past-hero .nav-logo-link #logo {
+    display: none;
+  }
+
+  #mainNav.is-past-hero .nav-logo-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: 8px;
+    container-type: inline-size;
+    text-decoration: none;
+  }
+
+  #mainNav.is-past-hero .workshop-nav-title {
+    display: block;
+    color: white;
+    font-size: 16px;
+    font-size: clamp(14px, 6cqi, 26px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
+    text-align: left;
+    text-wrap: balance;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  }
+
+  /* Clip the moving layer independently so the dropdowns can still open. */
+  #mainNav.is-past-hero .workshop-nav-media {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    #mainNav.is-past-hero .navbar-header { flex: 1 0 136px; }
+    #mainNav.is-past-hero .navbar-collapse { flex: 0 1 auto; }
+  }
+
+  @media (min-width: 768px) and (max-width: 940px) {
+    #mainNav.is-past-hero .nav-main-links > li > a {
+      font-size: 10px;
+      letter-spacing: 0;
+      padding-inline: 4px !important;
+      margin-inline: 1px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #mainNav.is-past-hero .workshop-nav-media {
+      animation: workshop-nav-in 180ms ease-out;
+    }
+    @keyframes workshop-nav-in { from { opacity: 0; } }
+  }
+
+  {% if page.i18n_key == "robotics" %}
+  #mainNav .workshop-nav-media img {
+    position: absolute;
+    top: var(--altitude);
+    width: var(--size);
+    filter: brightness(0) invert(1);
+    opacity: var(--opacity);
+    animation: workshop-nav-flight var(--duration) linear var(--delay) infinite;
+  }
+  #mainNav .workshop-nav-media img:nth-child(even) { animation-direction: reverse; }
+  @keyframes workshop-nav-flight {
+    0%   { transform: translate(-100%, 0) rotate(-6deg); }
+    27%  { transform: translate(27vw, 7px) rotate(7deg); }
+    61%  { transform: translate(61vw, -7px) rotate(-5deg); }
+    100% { transform: translate(100vw, 0) rotate(4deg); }
+  }
+  @media (max-width: 767px) {
+    #mainNav .workshop-nav-media img:nth-child(n+4) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #mainNav .workshop-nav-media img { animation-play-state: paused; }
+  }
+  {% else %}
+  /* Let the glow follow the lettering and controls, leaving the moving background visible. */
+  #mainNav.is-past-hero {
+    --workshop-nav-glow: drop-shadow(0 0 2px rgb(0 0 0 / 80%))
+                         drop-shadow(0 0 8px rgb(0 0 0 / 65%));
+  }
+  #mainNav.is-past-hero .workshop-nav-title,
+  #mainNav.is-past-hero .nav-mobile-actions :is(.nav-lang-toggle, .navbar-toggle) {
+    filter: var(--workshop-nav-glow);
+  }
+  @media (min-width: 768px) {
+    #mainNav.is-past-hero .nav-main-links > li > a {
+      filter: var(--workshop-nav-glow);
+    }
+  }
+  #mainNav .workshop-nav-media { background: #24282e; }
+  #mainNav .workshop-nav-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, rgb(12 18 26 / 68%), rgb(12 18 26 / 42%) 38%, rgb(12 18 26 / 70%) 66%, rgb(12 18 26 / 55%));
+  }
+  {% if page.i18n_key == "ai" %}
+  #mainNav .ai-workshop-hero__sites {
+    top: 0;
+    --columns: 8;
+    --gutter: 4px;
+    animation-duration: 32s;
+  }
+  @media (max-width: 1100px) {
+    #mainNav .ai-workshop-hero__sites { --columns: 6; }
+  }
+  @media (max-width: 767px) {
+    #mainNav .ai-workshop-hero__sites { --columns: 3; animation-duration: 52s; }
+  }
+  {% else %}
+  #mainNav .workshop-nav-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  {% endif %}
+  {% endif %}
+</style>
+<script>
+  (() => {
+    const nav = document.getElementById('mainNav');
+    const divider = document.querySelector('path[fill="url(#{{ page.i18n_key }}WorkshopCurveStroke)"]');
+    if (!nav || !divider) return;
+
+    const title = document.createElement('span');
+    title.className = 'workshop-nav-title';
+    title.dataset.i18nHtml = '{{ page.i18n_key }}.title';
+    title.textContent = {{ include.title | jsonify }};
+    nav.querySelector('.nav-logo-link').append(title);
+
+    const layer = document.createElement('div');
+    layer.className = 'workshop-nav-media';
+    layer.setAttribute('aria-hidden', 'true');
+    nav.prepend(layer);
+
+    const hero = divider.closest('section');
+    {% if page.i18n_key == "robotics" %}
+    // Stagger the hero's drones so some are already in flight at the handoff.
+    hero.querySelectorAll('img.drone').forEach((drone, i) => {
+      const sprite = document.createElement('img');
+      sprite.src = drone.src;
+      sprite.alt = '';
+      sprite.style.setProperty('--altitude', (i * 19 % 55) + '%');
+      sprite.style.setProperty('--size', (24 + Math.random() * 20) + 'px');
+      sprite.style.setProperty('--opacity', 0.4 + Math.random() * 0.25);
+      const duration = 8 + Math.random() * 7;
+      sprite.style.setProperty('--duration', duration + 's');
+      sprite.style.setProperty('--delay', -duration * ((i * 0.27 + 0.16) % 1) + 's');
+      layer.append(sprite);
+    });
+    {% else %}
+    // Share the actual hero media so there is only one video or website grid.
+    const media = hero.querySelector('.ai-workshop-hero__sites, .workshop-detail-hero__media video');
+    if (!media) return;
+    const origin = media.parentNode;
+    const next = media.nextSibling;
+    {% endif %}
+
+    let active = false;
+    function updateNav() {
+      const past = divider.getBoundingClientRect().top <= nav.getBoundingClientRect().bottom;
+      if (past === active) return;
+      active = past;
+      nav.classList.toggle('is-past-hero', active);
+      {% unless page.i18n_key == "robotics" %}
+      const parent = active ? layer : origin;
+      const before = active ? null : next;
+      if (parent.moveBefore) parent.moveBefore(media, before);
+      else parent.insertBefore(media, before);
+      if (media.tagName === 'VIDEO' && media.paused) media.play().catch(() => {});
+      {% endunless %}
+    }
+
+    // On narrow screens the body itself scrolls. Capture both scroll paths.
+    document.addEventListener('scroll', updateNav, { capture: true, passive: true });
+    window.addEventListener('pageshow', updateNav);
+    const resize = new ResizeObserver(updateNav);
+    resize.observe(hero);
+    resize.observe(nav);
+    updateNav();
+  })();
+</script>

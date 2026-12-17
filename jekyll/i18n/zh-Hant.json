@@ -284,7 +284,9 @@
       "q3": "「你們<strong>太棒了，我玩得非常開心</strong>。迫不及待想做更多工程和程式設計！」<br><span class=\"quote-attribution\"><em>— 學員，Boston, MA 2023</em></span>",
       "q4": "「非常有趣，<strong>學到了很多</strong>。這些知識<strong>在我以後的其他專案裡也真的用得上</strong>。」<br><span class=\"quote-attribution\"><em>— 學員，Houston, TX 2022</em></span>",
       "q5": "「這是整個課程中最好的一場工作坊」<br><span class=\"quote-attribution\"><em>— 學員，Boston, MA 2024</em></span>",
-      "q6": "「太讚了」<br><span class=\"quote-attribution\"><em>— 學員，Houston, TX 2025</em></span>"
+      "q6": "「太讚了」<br><span class=\"quote-attribution\"><em>— 學員，Houston, TX 2025</em></span>",
+      "q7": "「只用簡單的電線和按鈕，就能<strong>從零開始做出自己的遙控器</strong>」<br><span class=\"quote-attribution\"><em>— 學員，New Haven, CT 2026</em></span>",
+      "q8": "「<strong>測試無人機，修改程式碼</strong>，讓它照我們的想法飛行」<br><span class=\"quote-attribution\"><em>— 學員，Atlanta, GA 2026</em></span>"
     }
   },
   "mechanical": {
@@ -304,7 +306,9 @@
       "q3": "「<strong>我太喜歡這個工作坊了。</strong>我從沒用過任何 CAD 軟體，但學會之後<strong>在規定時間內把整支火箭完成了。</strong>能學會這類軟體我很開心，下次想在少一點指導的情況下試試。:)」 <em>— 學員，Los Angeles, CA 2025</em>",
       "q4": "「這個工作坊是<strong>我最喜歡的一個，沒有之一</strong>。我想成為土木工程師，能提前看到將來真正會用到的軟體，感覺特別好」 <em>— 學員，Berkeley, CA 2021</em>",
       "q5": "「既有指導又有創作自由，這樣的安排太完美了！」 <em>— 學員，Berkeley, CA 2025</em>",
-      "q6": "「很棒的工作坊，<strong>過程非常愉快</strong>，同時學到了在工程以及未來道路上<strong>對我的成功至關重要</strong>的技能。」 <em>— 學員，Atlanta, GA 2025</em>"
+      "q6": "「很棒的工作坊，<strong>過程非常愉快</strong>，同時學到了在工程以及未來道路上<strong>對我的成功至關重要</strong>的技能。」 <em>— 學員，Atlanta, GA 2025</em>",
+      "q7": "「這次工作坊真的很有趣！<strong>操作說明很容易理解</strong>，對從來沒用過這類 CAD 軟體的人來說非常有幫助。」 <em>— 學員，New Haven, CT 2026</em>",
+      "q8": "「做完火箭後的設計挑戰。我喜歡思考如何<strong>靠自己完成這些模型</strong>。」 <em>— 學員，Atlanta, GA 2026</em>"
     }
   },
   "aiWebsite": {
@@ -382,6 +386,7 @@
       "heading": "工作坊詳情",
       "offered": "<strong>可選主題：</strong>機器人、人工智慧、機械工程",
       "length": "<strong>時長：</strong>3 小時",
+      "sessionTimes": "<strong>可選時段：</strong>上午、下午或晚上",
       "participants": "<strong>參加人數：</strong>每場最多約 60 人（以場地容量為準）",
       "location": "<strong>地點：</strong>任何地點我們都可以配合",
       "venue": "<strong>場地需求：</strong>需具備 Wi-Fi、電源插座、桌椅，場地越寬敞越好",
@@ -389,9 +394,13 @@
       "instructors": "<strong>講師：</strong>樂於分享專業經驗的資深第一線工程師。",
       "schedule": "<strong>時程：</strong>可配合您的行程安排，並能視需要連續或同時開設多場"
     },
+    "fullDay": {
+      "heading": "全天課程",
+      "body": "一天內即可參加機器人和人工智慧兩場工作坊。您可以選擇上午和下午各一場，或下午和晚上各一場。"
+    },
     "pricing": {
       "heading": "費用",
-      "body": "每人費用取決於團體規模、連續開課的天數安排、器材調度以及配置的講師人數等因素。如需為您量身打造的報價，歡迎立即聯絡我們的團隊。我們很樂意為您規劃最合適的工程體驗。"
+      "body": "每人費用依團體人數、工作坊時程、所需設備及講師人數而定。請聯絡我們索取報價。"
     },
     "presentations": {
       "heading": "專題講座",

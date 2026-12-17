@@ -23,10 +23,10 @@
   {% when "washington-dc" %}{% assign city_bg_image = "DC%20Pan%20BG.png" %}
   {% else %}{% assign city_bg_image = "Boston%20Pan%20BG.png" %}
   {% endcase %}
-  <div class="discovery-header__visual" aria-hidden="true"
-    style="--discovery-visual: url('/img/locations/{{ city_bg_image }}'); --discovery-visual-aspect: {{ city_bg_aspect }}; --discovery-visual-position: center bottom;"></div>
+  <div class="discovery-header__masthead">
+    <div class="discovery-header__visual" aria-hidden="true"
+      style="--discovery-visual: url('/img/locations/{{ city_bg_image }}'); --discovery-visual-aspect: {{ city_bg_aspect }};"></div>
   {% endif %}
-  {% if page.discovery_category == "city" %}<div class="discovery-header__masthead">{% endif %}
   <div class="discovery-header__hero">
     <div class="discovery-header__content">
       {% if page.discovery_category == "audience" or page.discovery_category == "group_type" %}
@@ -100,16 +100,9 @@
           </span>
         </span>
         {% elsif workshop.slug == "robotics-drone" %}
-        <span class="discovery-workshop-card__media">
-          <span class="discovery-workshop-card__media-code" aria-hidden="true"></span>
-          <img class="discovery-workshop-card__media-circuit" src="/{{ workshop.image }}" alt="" aria-hidden="true">
-          <span class="discovery-workshop-card__media-drones" aria-hidden="true">
-            <img src="/img/drone.png" alt="" class="discovery-drone--1" style="width: 18px; margin: -9px 0 0 -9px; transform: translate(-400%, 400%);">
-            <img src="/img/drone.png" alt="" class="discovery-drone--2" style="width: 24px; margin: -12px 0 0 -12px; transform: translate(-400%, -400%);">
-            <img src="/img/drone.png" alt="" class="discovery-drone--3" style="width: 38px; margin: -19px 0 0 -19px; transform: translate(-400%, 0);">
-            <img src="/img/drone.png" alt="" class="discovery-drone--4" style="width: 50px; margin: -25px 0 0 -25px; transform: translate(0, -600%);">
-          </span>
-        </span>
+        <div class="discovery-workshop-card__media">
+          {% include workshops/drone-thumbnail.html prefix="location-" %}
+        </div>
         {% elsif workshop.slug == "mechanical-engineering" %}
         <span class="discovery-workshop-card__media">
           <video class="discovery-workshop-card__media-video" autoplay loop muted playsinline aria-hidden="true">

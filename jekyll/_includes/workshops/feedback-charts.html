@@ -1,0 +1,9 @@
+<div class="scroll-container">
+    {% comment %}The second copy completes the loop without repeating chart descriptions to screen readers.{% endcomment %}
+    {% for copy in (1..2) %}
+        {% for chart in include.charts %}
+            <img src="img/{{ chart.image }}" class="scroll-image" draggable="false"
+                alt="{% if copy == 1 %}{{ chart.alt | escape }}{% endif %}">
+        {% endfor %}
+    {% endfor %}
+</div>

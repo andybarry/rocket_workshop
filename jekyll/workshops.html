@@ -273,75 +273,7 @@ description: "Explore Stage One Education's hands-on artificial intelligence, ro
         box-shadow: none;
     }
 
-    @keyframes droneCodeScrollDown {
-        0% { background-position: center top; }
-        100% { background-position: center bottom; }
-    }
-    .drone-code-scroll-box {
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-        overflow: hidden;
-        border-radius: inherit;
-        background: #fff;
-        pointer-events: none;
-    }
-    .drone-code-scroll-box::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-image: url('img/drone-code.png');
-        background-size: 100% auto;
-        background-position: center top;
-        background-repeat: no-repeat;
-        animation: droneCodeScrollDown 50s linear infinite;
-        opacity: 0.5;
-        z-index: 0;
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
-        mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
-    }
-    @keyframes dronePath1 {
-        0% { transform: translate(-400%, 400%); }
-        100% { transform: translate(400%, -400%); }
-    }
-    @keyframes dronePath2 {
-        0% { transform: translate(-400%, -400%); }
-        100% { transform: translate(400%, 400%); }
-    }
-    @keyframes dronePath3 {
-        0% { transform: translate(-400%, 0); }
-        100% { transform: translate(400%, 400%); }
-    }
-    @keyframes dronePath4 {
-        0% { transform: translate(0, -600%); }
-        100% { transform: translate(-400%, 400%); }
-    }
-    @keyframes droneContainerFadeIn {
-        0% { opacity: 0; }
-        100% { opacity: 1; }
-    }
-    .drone-flight-container {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-        pointer-events: none;
-        z-index: 5;
-        opacity: 0;
-        animation: droneContainerFadeIn 0.3s ease-out 2.5s forwards;
-    }
-    .drone-flight-container img {
-        position: absolute;
-        height: auto;
-        top: 50%;
-        left: 50%;
-        animation-timing-function: linear;
-        animation-iteration-count: infinite;
-        animation-fill-mode: backwards;
-    }
-    .drone-path1 { width: 40px; margin-left: -20px; margin-top: -20px; transform: translate(-400%, 400%); animation: dronePath1 10s linear infinite; animation-delay: 0s; }
-    .drone-path2 { width: 55px; margin-left: -27.5px; margin-top: -27.5px; transform: translate(-400%, -400%); animation: dronePath2 14s linear infinite; animation-delay: 3s; }
-    .drone-path3 { width: 90px; margin-left: -45px; margin-top: -45px; transform: translate(-400%, 0); animation: dronePath3 8s linear infinite; animation-delay: 6s; }
-    .drone-path4 { width: 120px; margin-left: -60px; margin-top: -60px; transform: translate(0, -600%); animation: dronePath4 16s linear infinite; animation-delay: 2s; }
+{% include workshops/drone-scene.css thumbnail=true %}
 
     @media (max-width: 1279px) {
         .workshops-card-grid .workshop-card-col {
@@ -356,6 +288,12 @@ description: "Explore Stage One Education's hands-on artificial intelligence, ro
 
         .workshops-page .our-workshops-shell .our-workshops-header {
             flex-wrap: wrap;
+            container-type: inline-size;
+        }
+
+        /* FitText normally enforces a 35px minimum, even on small phones. */
+        #workshop-access-heading {
+            font-size: min(35px, 12cqi) !important;
         }
 
         .workshops-page .workshops-page-intro {
@@ -368,12 +306,6 @@ description: "Explore Stage One Education's hands-on artificial intelligence, ro
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .drone-code-scroll-box::before,
-        .drone-flight-container img {
-            animation: none;
-        }
-    }
 </style>
 
 <body id="page-top" class="workshops-page">
@@ -402,15 +334,8 @@ description: "Explore Stage One Education's hands-on artificial intelligence, ro
                 <a href="/robotics-workshop-session.html" class="workshop-main-button workshop-main-button--robotics" style="position: relative;">
                     <h2 class="main-button-title-text">Robotics Drone</h2>
                     <br/>
-                    <div class="workshop-card-visual workshop-card-visual--robotics" style="display: flex; justify-content: center; align-items: center; position: relative; z-index: 1;">
-                        <div class="drone-code-scroll-box" aria-hidden="true"></div>
-                        <img src="img/drone-circuit.png" alt="Programmable drone control circuit" style="width: 200px; height: 200px; object-fit: cover; border-radius: 10px; position: relative; z-index: 1;">
-                        <div class="drone-flight-container">
-                            <img src="img/drone.png" alt="" class="drone-path1">
-                            <img src="img/drone.png" alt="" class="drone-path2">
-                            <img src="img/drone.png" alt="" class="drone-path3">
-                            <img src="img/drone.png" alt="" class="drone-path4">
-                        </div>
+                    <div class="workshop-card-visual workshop-card-visual--robotics">
+                        {% include workshops/drone-thumbnail.html prefix="card-" %}
                     </div>
                     <span class="workshop-card-link-label">Start Workshop <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
                 </a>

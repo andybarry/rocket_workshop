@@ -127,7 +127,7 @@
     - 13
     - 1
     - neon-rush
-    - 4
+    - 40
     - movie-finder
     - 15
     - 10
@@ -150,28 +150,28 @@
     - 21
   # Laptop playback order and vertical framing within each square thumbnail.
   laptop:
-    - { id: movie-finder, focus: 34 }  # MovieFinder
-    - { id: 4, focus: 31 }  # Scales reptile guide
-    - { id: carpathian-quest, focus: 49 }  # Carpathian Quest
+    - { id: 13, focus: 38 }  # Pirate Crossing
     - { id: 1, focus: 44 }  # Digital Cat Cafe
-    - { id: 13, focus: 32 }  # Pirate Crossing
+    - { id: movie-finder, focus: 31 }  # MovieFinder
     - { id: 10, focus: 40 }  # Dad Joke Die
-    - { id: 9, focus: 60 }  # Panthera Onca
-    - { id: 23, focus: 38 }  # Inventions and inspiration
-    - { id: 37, focus: 27 }  # Skyward
-    - { id: 32, focus: 48 }  # The Story of Dogs
-    - { id: neon-rush, focus: 43 }  # Neon Rush
-    - { id: 31, focus: 27 }  # Flash and Paint
+    - { id: 9, focus: 64 }  # Panthera Onca
+    - { id: neon-rush, focus: 57 }  # Neon Rush
+    - { id: 28, focus: 47 }  # Paper Trail
+    - { id: carpathian-quest, focus: 53 }  # Carpathian Quest
+    - { id: 37, focus: 37 }  # Skyward
+    - { id: 23, focus: 43 }  # Inventions and inspiration
     - { id: trivia-bowl, focus: 22 }  # Trivia Bowl
-    - { id: 15, focus: 39 }  # Jumpy Fan
-    - { id: robohop, focus: 84 }  # RoboHop
+    - { id: 15, focus: 48 }  # Jumpy Fan
+    - { id: 32, focus: 53 }  # The Story of Dogs
+    - { id: 31, focus: 27 }  # Flash and Paint
+    - { id: robohop, focus: 53 }  # RoboHop
   # Reviewed website catalog. Each ID is the thumbnail filename without .webp.
   projects:
     - { id: 13, name: "Pirate Crossing" }
     - { id: 1, name: "Digital Cat Cafe" }
     - { id: carpathian-quest, name: "Carpathian Quest" }
     - { id: movie-finder, name: "MovieFinder" }
-    - { id: 4, name: "Scales reptile guide" }
+    - { id: 40, name: "Earworm Catcher" }
     - { id: trivia-bowl, name: "Trivia Bowl" }
     - { id: 10, name: "Dad Joke Die" }
     - { id: 9, name: "Panthera Onca" }
@@ -203,4 +203,3 @@
     - { id: 21, name: "Clear View" }
     - { id: 42, name: "Albert Camus" }
     - { id: 26, name: "The Purple Box Mover" }
-    - { id: 40, name: "Earworm Catcher" }

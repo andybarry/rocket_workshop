@@ -284,7 +284,9 @@
       "q3": "“<strong>정말 대단하셨고 너무 재미있었어요</strong>. 공학과 코딩을 더 해 보고 싶어요!”<br><span class=\"quote-attribution\"><em>— 학생, Boston, MA 2023</em></span>",
       "q4": "“정말 재미있었고 <strong>많이 배웠습니다</strong>. 여기서 배운 것들을 <strong>다른 프로젝트에서도 실제로 쓸 수 있을</strong> 것 같아요.”<br><span class=\"quote-attribution\"><em>— 학생, Houston, TX 2022</em></span>",
       "q5": "“전체 프로그램 중에서 가장 좋았던 워크숍입니다”<br><span class=\"quote-attribution\"><em>— 학생, Boston, MA 2024</em></span>",
-      "q6": "“최고예요”<br><span class=\"quote-attribution\"><em>— 학생, Houston, TX 2025</em></span>"
+      "q6": "“최고예요”<br><span class=\"quote-attribution\"><em>— 학생, Houston, TX 2025</em></span>",
+      "q7": "“간단한 전선과 버튼만으로 <strong>나만의 조종기를 처음부터 직접 만들 수 있었던 것</strong>”<br><span class=\"quote-attribution\"><em>— 학생, New Haven, CT 2026</em></span>",
+      "q8": "“우리가 원하는 대로 움직이도록 <strong>드론을 테스트하고 코드를 한 줄씩 수정한 것</strong>”<br><span class=\"quote-attribution\"><em>— 학생, Atlanta, GA 2026</em></span>"
     }
   },
   "mechanical": {
@@ -304,7 +306,9 @@
       "q3": "“<strong>이 워크숍이 정말 좋았습니다.</strong> CAD 프로그램을 한 번도 써 본 적이 없었는데 사용법을 배워서 <strong>주어진 시간 안에 로켓을 전부 완성했어요.</strong> 이런 프로그램을 다룰 줄 알게 되어 기쁘고, 다음에는 조금 덜 안내받으며 해 보고 싶습니다. :)” <em>— 학생, Los Angeles, CA 2025</em>",
       "q4": "“이 워크숍이 <strong>단연 가장 마음에 들었습니다</strong>. 토목 엔지니어가 되고 싶은데, 나중에 실제로 쓰게 될 소프트웨어를 미리 볼 수 있어서 정말 좋았어요” <em>— 학생, Berkeley, CA 2021</em>",
       "q5": "“안내를 받으면서도 자유롭게 창작할 수 있어서 완벽했습니다!” <em>— 학생, Berkeley, CA 2025</em>",
-      "q6": "“훌륭한 워크숍이었어요. <strong>정말 즐거운 시간</strong>을 보내면서 앞으로 엔지니어링과 그 너머에서 <strong>제 성공에 꼭 필요할</strong> 기술을 배웠습니다.” <em>— 학생, Atlanta, GA 2025</em>"
+      "q6": "“훌륭한 워크숍이었어요. <strong>정말 즐거운 시간</strong>을 보내면서 앞으로 엔지니어링과 그 너머에서 <strong>제 성공에 꼭 필요할</strong> 기술을 배웠습니다.” <em>— 학생, Atlanta, GA 2025</em>",
+      "q7": "“정말 재미있는 워크숍이었어요! <strong>설명이 이해하기 쉬워서</strong> 이런 CAD 프로그램을 처음 써 보는 사람에게 큰 도움이 됐어요.” <em>— 학생, New Haven, CT 2026</em>",
+      "q8": "“로켓을 만든 뒤에 도전한 설계 과제요. 어떻게 하면 <strong>스스로 모델링할 수 있을지</strong> 고민하는 게 재미있었어요.” <em>— 학생, Atlanta, GA 2026</em>"
     }
   },
   "aiWebsite": {
@@ -382,6 +386,7 @@
       "heading": "워크숍 상세 정보",
       "offered": "<strong>제공 워크숍:</strong> 로보틱스, 인공지능, 기계공학",
       "length": "<strong>진행 시간:</strong> 3시간",
+      "sessionTimes": "<strong>진행 시간대:</strong> 오전, 오후 또는 저녁",
       "participants": "<strong>참가 인원:</strong> 워크숍당 최대 60명 내외 (장소 규모에 따라 결정)",
       "location": "<strong>장소:</strong> 어떤 장소에서도 진행 가능합니다",
       "venue": "<strong>공간 조건:</strong> Wi-Fi, 전원 콘센트, 테이블, 의자가 필요하며 넓은 공간일수록 좋습니다",
@@ -389,9 +394,13 @@
       "instructors": "<strong>강사진:</strong> 자신의 전문성을 나누는 데 열정적인 경험 많은 현직 엔지니어들입니다.",
       "schedule": "<strong>일정:</strong> 여러분의 일정에 맞춰 조정할 수 있으며, 필요하다면 여러 세션을 연달아 또는 동시에 진행할 수 있습니다"
     },
+    "fullDay": {
+      "heading": "종일 프로그램",
+      "body": "하루에 로보틱스와 AI 워크숍을 모두 체험할 수 있습니다. 오전과 오후 또는 오후와 저녁에 한 세션씩 진행합니다."
+    },
     "pricing": {
       "heading": "비용",
-      "body": "1인당 비용은 인원 규모, 연속 진행 일정, 장비 운영, 배정 강사 수 등에 따라 결정됩니다. 필요에 맞춘 견적을 원하시면 지금 저희 팀에 문의해 주세요. 여러분에게 꼭 맞는 엔지니어링 경험을 함께 만들어 드리겠습니다."
+      "body": "1인당 비용은 참가 인원, 워크숍 일정, 필요한 장비와 강사 수에 따라 달라집니다. 견적은 저희 팀에 문의해 주세요."
     },
     "presentations": {
       "heading": "강연 프로그램",

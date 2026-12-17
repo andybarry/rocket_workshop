@@ -2,7 +2,7 @@
 <div class="ai-overview-studio" id="ai-studio-demo"{% if include.intro %} data-studio-intro{% endif %}>
   <div class="ai-studio-display">
     <img src="/img/ai-studio-workspace.png" width="3455" height="1820" {% if include.intro %}fetchpriority="low"{% else %}loading="lazy"{% endif %} decoding="async"
-         alt="AI Website Studio demo on a laptop with Human Neural Network worksheets, pens and dice on the desk. The Studio writes CSS to turn the homepage accents purple, highlights the code behind each element, then restores the original orange in response to a second prompt.">
+         alt="{% unless include.intro %}AI Website Studio demo on a laptop with Human Neural Network worksheets, pens and dice on the desk. The Studio writes CSS to turn the homepage accents purple, highlights the code behind each element, then restores the original orange in response to a second prompt.{% endunless %}">
     <div class="ai-studio-homepage" aria-hidden="true">
       <img src="/img/ai-studio-homepage.jpg" width="1265" height="931" alt="" {% if include.intro %}fetchpriority="low"{% else %}loading="lazy"{% endif %} decoding="async">
       <!-- Match the color change to the original homepage pixels, excluding
@@ -24,6 +24,35 @@
             <feComposite in="tint" in2="warm" operator="in"/>
           </filter>
           <image id="studio-themed-page" width="1265" height="931" filter="url(#studio-violet)"/>
+          {% if include.intro %}
+          <!-- Each CSS edit applies to just the matching parts of the preview. -->
+          <clipPath id="studio-nav"><rect width="1265" height="57"/></clipPath>
+          <clipPath id="studio-h1"><rect x="67" y="161" width="515" height="55"/></clipPath>
+          <clipPath id="studio-Berkeley">
+            <rect x="689" y="86" width="38" height="29"/>
+            <rect x="775" y="195" width="132" height="20"/>
+          </clipPath>
+          <clipPath id="studio-NewHaven">
+            <rect x="978" y="242" width="36" height="31"/>
+            <rect x="1048" y="347" width="137" height="20"/>
+          </clipPath>
+          <clipPath id="studio-Benefits">
+            <rect x="102" y="456" width="64" height="160"/>
+            <rect x="467" y="456" width="64" height="160"/>
+            <rect x="830" y="456" width="64" height="160"/>
+          </clipPath>
+          <!-- Use the captured lettering as a mask so the larger color edits
+               preserve the original type, rounded corners and photographs. -->
+          <filter id="studio-ink" color-interpolation-filters="sRGB">
+            <feColorMatrix values="0 0 0 0 1
+                                   0 0 0 0 1
+                                   0 0 0 0 1
+                                   0 -1.36 0 0 1.36"/>
+          </filter>
+          <mask id="studio-lettering" maskUnits="userSpaceOnUse" x="0" y="0" width="1265" height="931">
+            <image width="1265" height="931" href="/img/ai-studio-homepage.jpg" filter="url(#studio-ink)"/>
+          </mask>
+          {% else %}
           <clipPath id="studio-nav">
             <rect width="1265" height="57"/>
           </clipPath>
@@ -42,13 +71,39 @@
             <rect x="67" y="258" width="8" height="92"/>
             <rect x="108" y="712" width="1049" height="8"/>
           </clipPath>
+          {% endif %}
         </defs>
+        {% if include.intro %}
+        <g color="#f05f40">
+          <rect data-accent="Intro" x="68" y="259" width="6" height="89" rx="3" fill="currentColor"/>
+          <g data-accent="a">
+            <rect x="70" y="361" width="220" height="41" rx="7" fill="currentColor"/>
+            <rect x="80" y="368" width="200" height="27" fill="white" mask="url(#studio-lettering)"/>
+          </g>
+          <g data-accent="Benefits" fill="currentColor">
+            <rect x="90" y="441" width="1085" height="190" rx="24" fill="none" stroke="currentColor" stroke-width="5"/>
+            <g mask="url(#studio-lettering)">
+              <rect x="172" y="454" width="992" height="27"/>
+              <rect x="172" y="552" width="992" height="25"/>
+            </g>
+          </g>
+          <g data-accent="h2" fill="currentColor">
+            <rect x="110" y="713" width="1045" height="5"/>
+            <g mask="url(#studio-lettering)">
+              <rect x="108" y="671" width="207" height="39"/>
+              <rect x="110" y="733" width="1045" height="56"/>
+            </g>
+          </g>
+        </g>
+        {% else %}
         <use href="#studio-themed-page" clip-path="url(#studio-nav)"/>
         <use href="#studio-themed-page" clip-path="url(#studio-accents)"/>
         <use href="#studio-themed-page" clip-path="url(#studio-borders)"/>
+        {% endif %}
       </svg>
     </div>
     <div class="studio-demo-layer" aria-hidden="true" hidden>
+      {% unless include.intro %}
       <template class="studio-request-template">
         <div class="studio-prompt">
           <div class="studio-typing"></div>
@@ -78,6 +133,7 @@
         </div>
       </template>
       <div class="studio-code-tab"></div>
+      {% endunless %}
       <div class="studio-editor">
         <div class="studio-collapsed-tab">
           <svg viewBox="0 0 24 24">
@@ -100,6 +156,35 @@
           <span><b>&lt;/&gt;</b> Home.jsx</span>
           <span><b>#</b> App.css</span>
         </div>
+        {% if include.intro %}
+        <div class="studio-source">
+          <div data-element="nav"><div> <b>&lt;nav&gt;</b>…<b>&lt;/nav&gt;</b></div></div>
+          <div data-element="h1"><div> <b>&lt;h1&gt;</b>Hands-On Engineering<b>&lt;/h1&gt;</b></div></div>
+          <div data-element="Intro"><div> <b>&lt;Intro /&gt;</b></div></div>
+          <div data-element="a"><div> <b>&lt;a&gt;</b>Find Your Workshop<b>&lt;/a&gt;</b></div></div>
+          <div data-element="Berkeley"><div> <b>&lt;Quote</b> <em>city</em>=<span>"Berkeley"</span> <b>/&gt;</b></div></div>
+          <div data-element="NewHaven"><div> <b>&lt;Quote</b> <em>city</em>=<span>"New Haven"</span> <b>/&gt;</b></div></div>
+          <div data-element="Benefits">
+            <div> <b>&lt;Benefits</b></div>
+            <div>   <em>items</em>={workshopBenefits}</div>
+            <div> <b>/&gt;</b></div>
+          </div>
+          <div data-element="h2"><div> <b>&lt;h2&gt;</b>Our Workshops<b>&lt;/h2&gt;</b></div></div>
+          <div data-element="AIWorkshop"><div> <b>&lt;AIWorkshop /&gt;</b></div></div>
+          <div data-element="RoboticsWorkshop"><div> <b>&lt;RoboticsWorkshop /&gt;</b></div></div>
+          <div data-element="MechanicalWorkshop"><div> <b>&lt;MechanicalWorkshop /&gt;</b></div></div>
+        </div>
+        <div class="studio-styles">
+          <div class="studio-files"><span><b>#</b> App.css</span></div>
+          <template class="studio-rule-template">
+            <div class="studio-rule">
+              <b></b> {
+              <div><em></em>: <strong class="studio-before"></strong><strong></strong>;</div>
+              }
+            </div>
+          </template>
+        </div>
+        {% else %}
         <div class="studio-source">
           <div><i>export default function</i> <b>Home</b>() {</div>
           <div> <i>return</i> (</div>
@@ -126,6 +211,7 @@
           <div> );</div>
           <div>}</div>
         </div>
+        {% endif %}
       </div>
       <div class="studio-cursor-x">
         <div class="studio-cursor-y">
@@ -139,4 +225,4 @@
     </div>
   </div>
 </div>
-<script defer src="/js/ai-studio-demo.js?v=92020140"></script>
+<script defer src="/js/ai-studio-demo.js?v={% if include.intro %}da9aef4c{% else %}92020140{% endif %}"></script>

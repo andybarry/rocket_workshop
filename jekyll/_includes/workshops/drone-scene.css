@@ -1,0 +1,103 @@
+  .home-drone-scene img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Align the square workshop photo with the 1536 × 1024 scene. Keep both
+     captions outside the crop and feather the edges into the backdrop. */
+  .home-drone-scene picture::after,
+  .drone-thumbnail__scene::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(-3 / 1024 * 100%);
+    width: calc(1064 / 1536 * 100%);
+    aspect-ratio: 1;
+    background: url("/img/home-drone-workshop.webp") center / cover no-repeat;
+    clip-path: inset(var(--photo-start, 48%) 0 12%);
+    --foreground-mask: linear-gradient(transparent var(--photo-start, 48%),
+      #000 calc(var(--photo-start, 48%) + 3.5%), #000 82%, transparent 88%),
+      linear-gradient(to left, transparent, #000 9%);
+    -webkit-mask-image: var(--foreground-mask);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--foreground-mask);
+    mask-composite: intersect;
+  }
+  .home-drone-motors,
+  :is(.home-drone-scene, .drone-thumbnail__scene) svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Centers and radii use the 1536 × 1024 photo. Leave the motor caps still. */
+  .home-drone-disc {
+    position: absolute;
+    left: calc(100% * var(--x) / 1536);
+    top: calc(100% * var(--y) / 1024);
+    width: calc(200% * var(--radius) / 1536);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) rotate(var(--tilt)) scaleY(var(--pitch));
+    -webkit-mask-image: radial-gradient(ellipse 11% 31%, transparent 76%, #000 109%);
+    mask-image: radial-gradient(ellipse 11% 31%, transparent 76%, #000 109%);
+  }
+  .home-drone-disc:first-child {
+    /* The fuselage occludes the near side of the rear propeller. */
+    clip-path: polygon(0 0, 100% 0, 100% 59%, 82% 66%, 65% 100%, 0 100%);
+  }
+  .home-drone-rotor {
+    width: 100%;
+    height: 100%;
+    /* Two broad, feathered sweeps simulate the exposure of a moving blade.
+       Let the original red reflections show through between passes. */
+    background: repeating-conic-gradient(
+      #46020b1f 0deg, #a0081012 26deg, #ee0d1a38 57deg,
+      #ff493f5c 85deg, #ff78634d 100deg, #fe241c3b 117deg,
+      #cc000c12 150deg, #46020b1f 180deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 68%, #000b 86%, transparent);
+    mask-image: radial-gradient(closest-side, #000 68%, #000b 86%, transparent);
+    animation: spinDroneRotor calc(16 * var(--period)) cubic-bezier(.33,.31,.67,.69)
+      var(--phase) infinite var(--direction, normal);
+  }
+  @keyframes spinDroneRotor {
+    to { transform: rotate(16turn); }
+  }
+  .home-drone-led {
+    animation: blinkDroneLed var(--period) ease-in-out var(--phase) infinite;
+  }
+  @keyframes blinkDroneLed {
+    0%, 32%, 100% { opacity: 0; }
+    36%, 96% { opacity: var(--dim); }
+  }
+{% if include.thumbnail %}
+  .drone-thumbnail {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+    pointer-events: none;
+  }
+  /* Crop the photo and animated parts together around the drone. */
+  .drone-thumbnail__scene {
+    --photo-start: 36.5%;
+    position: absolute;
+    width: max(178cqh, 133cqw);
+    aspect-ratio: 3 / 2;
+    background: url("/img/home-drone-circuit-wide.jpg") center / cover no-repeat;
+    left: 50%;
+    top: 60%;
+    transform: translate(-43%, -65%);
+  }
+  @container (min-aspect-ratio: 5/2) {
+    .drone-thumbnail__scene {
+      width: 116cqw;
+      top: 50%;
+      transform: translate(-44%, -67%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drone-thumbnail :is(.home-drone-led, .home-drone-rotor) {
+      animation: none;
+    }
+  }
+{% endif %}

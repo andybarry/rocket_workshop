@@ -957,32 +957,29 @@ body.discovery-page--participants .discovery-header--participants .discovery-hea
 .discovery-header--location .discovery-header__visual {
     position: absolute;
     z-index: 0;
-    inset: 0 0 auto 0;
-    /* Cover only the hero title, the scrolling feedback, and the top half of
-       the six-fact bar; fade out softly at the bottom edge. */
-    height: 770px;
-    width: auto;
+    /* Keep the skyline just below the workshop panel as the text wraps. */
+    grid-row: 1 / 2;
+    inset: -120px min(0px, 50% - 50vw) max(-22vw, -360px);
+    overflow: hidden;
     pointer-events: none;
     background-color: #fff;
-    -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+    -webkit-mask-image: linear-gradient(#000 90%, transparent);
+    mask-image: linear-gradient(#000 90%, transparent);
 }
 
-/* The artwork is zoomed 50% and bottom-anchored inside a frame matching the
-   image's natural aspect ratio, so the zoom pushes the top of the artwork
-   out of view while the bottom edge stays in place. */
+/* Extend the panorama 5% past each edge so the blur stays even at the sides.
+   Fade the sky and reflections relative to the artwork at every screen size. */
 .discovery-header--location .discovery-header__visual::before {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: auto -5% 0;
     aspect-ratio: var(--discovery-visual-aspect, 1.5);
     max-height: 100%;
-    background-image: var(--discovery-visual, none);
-    background-repeat: no-repeat;
-    background-size: 150% auto;
-    background-position: center bottom;
+    background: var(--discovery-visual, none) center bottom / 100% auto no-repeat;
+    filter: grayscale(1) blur(clamp(0.6px, 0.15vw, 2px));
+    opacity: 0.48;
+    -webkit-mask-image: linear-gradient(transparent 12%, #000 38%, #000 63%, transparent 88%);
+    mask-image: linear-gradient(transparent 12%, #000 38%, #000 63%, transparent 88%);
 }
 
 .discovery-header--location .discovery-header__visual--placeholder {
@@ -992,13 +989,6 @@ body.discovery-page--participants .discovery-header--participants .discovery-hea
 
 .discovery-header--location .discovery-header__quote--placeholder {
     display: none;
-}
-
-.discovery-header--location .discovery-header__visual::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.65);
 }
 
 .discovery-page--location .discovery-main {
@@ -1049,16 +1039,6 @@ body.discovery-page--participants .discovery-header--participants .discovery-hea
 .discovery-page--location .discovery-header--location > .discovery-section {
     margin-left: auto;
     margin-right: auto;
-}
-
-.discovery-page--location .discovery-header--location .discovery-header__visual {
-    position: absolute;
-    z-index: 0;
-    inset: 0 0 auto 0;
-}
-
-.discovery-page--location .discovery-header--location .discovery-header__visual::after {
-    background: rgba(255, 255, 255, 0.65);
 }
 
 .discovery-header--location .discovery-header__quotes,
@@ -1416,11 +1396,6 @@ body.discovery-page--location .our-workshops-shell .workshop-card-link-label {
     background: #f7f7f7;
 }
 
-@keyframes discoveryAiPosterScroll {
-    0% { background-position: center top; }
-    100% { background-position: center bottom; }
-}
-
 .discovery-workshop-card__media-overlay {
     position: absolute;
     inset: 0;
@@ -1429,63 +1404,6 @@ body.discovery-page--location .our-workshops-shell .workshop-card-link-label {
     align-items: center;
     justify-content: center;
     pointer-events: none;
-}
-
-@keyframes discoveryDronePath1 {
-    0% { transform: translate(-400%, 400%); }
-    100% { transform: translate(400%, -400%); }
-}
-
-@keyframes discoveryDronePath2 {
-    0% { transform: translate(-400%, -400%); }
-    100% { transform: translate(400%, 400%); }
-}
-
-@keyframes discoveryDronePath3 {
-    0% { transform: translate(-400%, 0); }
-    100% { transform: translate(400%, 400%); }
-}
-
-@keyframes discoveryDronePath4 {
-    0% { transform: translate(0, -600%); }
-    100% { transform: translate(-400%, 400%); }
-}
-
-.discovery-workshop-card__media-code {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    display: block;
-    background-color: #fff;
-    background-image: url("/img/drone-code.png");
-    background-size: 100% auto;
-    background-position: center top;
-    background-repeat: no-repeat;
-    animation: discoveryAiPosterScroll 50s linear infinite;
-    opacity: 0.5;
-}
-
-.discovery-header--location .discovery-workshop-card__media img.discovery-workshop-card__media-circuit {
-    position: relative;
-    z-index: 1;
-    background: transparent;
-}
-
-.discovery-workshop-card__media-drones {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.discovery-workshop-card__media-drones img,
-.discovery-header--location .discovery-workshop-card__media .discovery-workshop-card__media-drones img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    height: auto;
-    background: transparent;
 }
 
 .discovery-workshop-card__media-video {
@@ -1527,11 +1445,6 @@ body.discovery-page--location .our-workshops-shell .workshop-card-link-label {
     object-fit: contain;
     background: transparent;
 }
-
-.discovery-workshop-card__media-drones .discovery-drone--1 { animation: discoveryDronePath1 10s linear infinite; }
-.discovery-workshop-card__media-drones .discovery-drone--2 { animation: discoveryDronePath2 14s linear infinite 3s; }
-.discovery-workshop-card__media-drones .discovery-drone--3 { animation: discoveryDronePath3 8s linear infinite 6s; }
-.discovery-workshop-card__media-drones .discovery-drone--4 { animation: discoveryDronePath4 16s linear infinite 2s; }
 
 .discovery-workshop-card__media-overlay::before {
     content: "";
@@ -2002,6 +1915,15 @@ body.discovery-page--location .our-workshops-shell .workshop-card-link-label {
     line-height: 1.15;
     white-space: normal;
     text-wrap: balance;
+}
+
+@media (max-width: 374px) {
+    .discovery-header--location .discovery-header__offerings--combined .discovery-age-row--summary {
+        flex-wrap: wrap;
+    }
+    .discovery-header--location .discovery-header__offerings--combined .discovery-age-card--summary {
+        flex-basis: 30%;
+    }
 }
 
 .discovery-age-card--summary {
@@ -4838,12 +4760,9 @@ iframe.discovery-location-explore__map {
     display: flex;
     flex-direction: column;
     flex: 0 0 auto;
-    width: 100vw;
-    max-width: 100vw;
+    width: 100%;
     margin: 0;
     margin-top: auto;
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
     padding: 0;
     border: 0;
     border-top: 1px solid rgba(67, 67, 67, 0.14);
@@ -5742,11 +5661,16 @@ body.discovery-page--participants .discovery-plan .discovery-plan__icon {
 
     .discovery-header--location .discovery-header__masthead {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto;
+        grid-template-rows: auto auto;
         width: calc(100% + 36px);
         margin: 0 -18px 0;
         padding: 4px 18px 0;
         gap: var(--discovery-header-stack-gap);
+    }
+
+    .discovery-header--location .discovery-header__visual {
+        grid-row: 1 / 3;
+        bottom: calc(-22vw - var(--discovery-header-stack-gap));
     }
 
     .discovery-header--location .discovery-header__hero {
@@ -5849,11 +5773,6 @@ body.discovery-page--participants .discovery-plan .discovery-plan__icon {
     .discovery-header--location .discovery-workshop-card--visual.is-current .discovery-workshop-card__explore::after {
         border-top-color: #fff;
         border-right-color: #fff;
-    }
-
-    .discovery-workshop-card__media-drones {
-        transform: scale(0.55);
-        transform-origin: center;
     }
 
     .discovery-header--location .discovery-workshop-card--summary {
@@ -6122,13 +6041,6 @@ body.discovery-page--participants .discovery-plan .discovery-plan__icon {
     .discovery-header--location .discovery-age-row,
     .discovery-age-row--summary {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .discovery-header--location .discovery-header__offerings--combined .discovery-age-row,
-    .discovery-header--location .discovery-header__offerings--combined .discovery-age-row--summary {
-        display: flex;
-        flex-wrap: nowrap;
-        gap: 3px;
     }
 
     .discovery-workshop-cards {
