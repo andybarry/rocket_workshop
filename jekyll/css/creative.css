@@ -4329,13 +4329,17 @@ html.has-workshop-plan-modal #tab-section {
 }
 
 #mainNav .nav-explore-menu {
-    position: fixed;
-    top: 56px;
-    left: 196px;
+    /* Start at Explore's natural position and fit the remaining nav row. */
+    position: absolute;
+    top: 100%;
+    left: auto;
     right: auto;
-    width: max-content;
-    max-width: min(720px, calc(100vw - 212px));
+    width: auto;
+    max-width: 720px;
     min-width: 0;
+    max-height: calc(100vh - 76px);
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
     margin-top: 8px;
     padding: 18px 18px 14px;
 }
@@ -4344,25 +4348,15 @@ html.has-workshop-plan-modal #tab-section {
     display: block;
 }
 
-@media (min-width: 1921px) {
-    #mainNav .nav-desktop-explore {
-        position: relative;
-    }
-
-    #mainNav .nav-explore-menu {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: auto;
-        width: max-content;
-        max-width: min(720px, calc(100vw - 48px));
-    }
-}
-
 #mainNav .nav-explore-menu__cols {
     display: grid;
-    grid-template-columns: repeat(4, max-content);
-    gap: 8px 28px;
+    grid-template-columns: repeat(4, minmax(0, max-content));
+    gap: 8px 12px;
+    overflow-wrap: anywhere;
+}
+
+#mainNav .nav-main-links:not(:has(.nav-language)) .nav-explore-menu__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 #mainNav .nav-explore-menu__col ul {
@@ -4385,7 +4379,7 @@ html.has-workshop-plan-modal #tab-section {
 #mainNav .nav-explore-menu__link {
     display: block;
     margin: 1px 0;
-    padding: 6px 8px;
+    padding: 6px 4px;
     border-radius: 7px;
     color: #434343;
     font-family: "Roboto", sans-serif;
@@ -4393,7 +4387,7 @@ html.has-workshop-plan-modal #tab-section {
     font-weight: 400;
     line-height: 1.25;
     text-decoration: none;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 #mainNav .nav-explore-menu__link:hover,
@@ -4588,15 +4582,8 @@ html.has-workshop-plan-modal #tab-section {
         font-size: 11px;
     }
 
-    #mainNav .nav-explore-menu {
-        left: 16px;
-        right: 16px;
-        width: auto;
-        min-width: 0;
-    }
-
     #mainNav .nav-explore-menu__cols {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 

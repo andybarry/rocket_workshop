@@ -15,7 +15,7 @@
     <div class="discovery-venue-collage__media">
       <div class="discovery-venue-collage__frame" data-venue-carousel role="region" aria-label="Workshop venue photos">
         {% for photo in venue_photos %}
-        <img class="discovery-venue-collage__slide{% if forloop.first %} is-active{% endif %}" src="/img/Venues/{{ photo }}" alt="" aria-hidden="true" draggable="false"{% unless forloop.first %} loading="lazy"{% endunless %}>
+        <img class="discovery-venue-collage__slide{% if forloop.first %} is-active{% endif %}" src="/img/Venues/{{ photo }}?v=4" alt="" aria-hidden="true" draggable="false"{% unless forloop.first %} loading="lazy"{% endunless %}>
         {% endfor %}
         <button type="button" class="discovery-venue-collage__arrow discovery-venue-collage__arrow--prev" data-venue-prev aria-label="Previous photo" data-i18n-aria-label="discovery.ui.venuePrev">
           <i class="fa fa-chevron-left" aria-hidden="true"></i>
