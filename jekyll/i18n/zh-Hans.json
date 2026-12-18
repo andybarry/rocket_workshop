@@ -270,6 +270,7 @@
     }
   },
   "robotics": {
+    "experience": "体验工作坊",
     "title": "机器人无人机工作坊",
     "overview": {
       "intro": "在机器人工作坊里，学生会拿到一架无人机，但<strong>没有遥控器！</strong><br> 通过亲手制作四旋翼的遥控器来学习工程：",

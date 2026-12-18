@@ -270,6 +270,7 @@
     }
   },
   "robotics": {
+    "experience": "體驗工作坊",
     "title": "機器人無人機工作坊",
     "overview": {
       "intro": "在機器人工作坊裡，學生會拿到一架無人機，但<strong>沒有遙控器！</strong><br> 透過親手打造四軸飛行器的遙控器來學工程：",

@@ -1,0 +1,63 @@
+<div id="tour-fly" class="tour-panel hover-demo" role="tabpanel" aria-labelledby="tab-fly" hidden>
+    <div class="tour-intro">
+        <h3>Take Flight</h3>
+        <p id="flight-prompt">Press the green button on the breadboard to take off.</p>
+    </div>
+    <div class="hover-scene">
+        <div class="hover-workbench">
+            <img src="/img/robotics-experience/flight-green-controller.jpg" alt="The green takeoff button and LED wired to an ESP32 on a breadboard." width="1254" height="1254">
+            <button type="button" class="takeoff-button" aria-label="Press the green button on the breadboard" aria-describedby="flight-response"></button>
+            <span id="flight-response" class="sr-only">The green LED and NeoPixel light up. The simulated drone climbs vertically for one second, cuts power and bounces on landing.</span>
+            <svg viewBox="0 0 1254 1254" aria-hidden="true" focusable="false">
+                <defs>
+                    <radialGradient id="flight-shadow">
+                        <stop stop-opacity=".88"/><stop offset=".55" stop-opacity=".46"/><stop offset="1" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="flight-spill">
+                        <stop stop-color="#91ff82"/><stop offset=".4" stop-color="#21ff48" stop-opacity=".62"/>
+                        <stop offset="1" stop-color="#08e52c" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="flight-lens">
+                        <stop stop-color="#fff"/><stop offset=".26" stop-color="#e0ffba"/>
+                        <stop offset=".8" stop-color="#38ff47"/><stop offset="1" stop-color="#0aef3e" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="prop-guard">
+                        <stop stop-color="#1b1115"/><stop offset=".82" stop-color="#231c1c"/>
+                        <stop offset="1" stop-color="#170f13" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="blade-red" x2=".2" y2="1">
+                        <stop stop-color="#fa675e"/><stop offset=".35" stop-color="#e02e25"/>
+                        <stop offset=".8" stop-color="#c1191a"/><stop offset="1" stop-color="#ff574b"/>
+                    </linearGradient>
+                    <g id="flight-rotor">
+                        <circle r="158" fill="url(#prop-guard)" opacity="var(--guard-opacity, .88)"/>
+                        <path fill="url(#blade-red)" opacity="var(--blade-opacity, 1)" d="M-8 -22 Q-110 -74 -147 -37 Q-140 -7 -9 12 Z M8 22 Q110 74 147 37 Q140 7 9 -12 Z"/>
+                        <circle r="21" fill="url(#blade-red)"/>
+                    </g>
+                </defs>
+                <ellipse class="hover-shadow" cx="906" cy="680" rx="246" ry="87" fill="url(#flight-shadow)"/>
+                <g class="landing-shadows" fill="url(#flight-shadow)">
+                    <ellipse cx="746" cy="656" rx="68" ry="15"/>
+                    <ellipse cx="981" cy="726" rx="76" ry="17"/>
+                </g>
+                <g class="hover-drone" transform="translate(906 605)">
+                    <g transform="scale(.49) translate(-1308 -1323)" clip-path="url(#flight-airframe)">
+                        <use href="#flight-photo"/>
+                        <g transform="translate(1175 1106) rotate(-3) scale(.85 .26) rotate(74)"><use href="#flight-rotor" class="hover-blades"/></g>
+                        <g transform="translate(986 1230) rotate(-4) scale(1 .36) rotate(-32)"><use href="#flight-rotor" class="hover-blades reverse"/></g>
+                        <g transform="translate(1621 1198) rotate(6) scale(1 .35) rotate(-54)"><use href="#flight-rotor" class="hover-blades reverse"/></g>
+                        <g transform="translate(1486 1351) rotate(10) scale(1.17 .47) rotate(9)"><use href="#flight-rotor" class="hover-blades"/></g>
+                    </g>
+                </g>
+                <g class="hover-light" opacity="0">
+                    <ellipse cx="700" cy="1015" rx="70" ry="80" fill="url(#flight-spill)"/>
+                    <ellipse cx="700" cy="1064" rx="58" ry="22" fill="url(#flight-spill)" opacity=".55"/>
+                    <ellipse cx="700" cy="1012" rx="19" ry="27" fill="url(#flight-lens)"/>
+                    <circle cx="352" cy="935" r="54" fill="url(#flight-spill)"/>
+                    <rect x="343" y="928" width="18" height="14" rx="2" fill="#dfffd8"/>
+                </g>
+                <ellipse class="takeoff-press" cx="627" cy="1015" rx="18" ry="16" opacity="0" fill="#003b20"/>
+            </svg>
+        </div>
+    </div>
+</div>

@@ -53,6 +53,7 @@ i18n_key: robotics
                 background: radial-gradient(circle, #494846 .45%, #101011 .9%, transparent 1.5%),
                     linear-gradient(95deg, #1f1e1a, #161516 45%, #2c2825);
                 box-shadow: 0 0 1px #181616;
+                filter: blur(calc(4px * var(--scene-scale, 0)));
             }
             .robotics-overview-media__ide {
                 /* Project the IDE into the four corners of the photographed
@@ -70,7 +71,8 @@ i18n_key: robotics
                     .028110512, .569237869, 0, .000144004,
                     0, 0, 1, 0,
                     0, 0, 0, 1);
-                filter: brightness(.97) contrast(.96);
+                /* The screen is projected at roughly half the photo's scale. */
+                filter: blur(9px) brightness(.97) contrast(.96);
             }
             .robotics-overview-media :is(.home-drone-motors, svg) {
                 pointer-events: none;
@@ -240,6 +242,8 @@ i18n_key: robotics
         }());
         </script>
 
+
+        {% include workshops/robotics-experience.html %}
 
         <div class="workshop-section-card" id="robotics-workshop-feedback" style="scroll-margin-top: 75px;">
             <div class="workshop-section-card__header">

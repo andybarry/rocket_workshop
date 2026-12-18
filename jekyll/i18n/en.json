@@ -270,6 +270,7 @@
     }
   },
   "robotics": {
+    "experience": "Experience the Workshop",
     "title": "<span>Robotics</span> <span>Drone</span> <span>Workshop</span>",
     "overview": {
       "intro": "In the Robotics Workshop, students get a drone, but <strong>no controller!</strong><br> Learn engineering by building your own RC controller for a quadrotor:",

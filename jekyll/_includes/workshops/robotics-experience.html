@@ -1,0 +1,63 @@
+<link rel="stylesheet" href="/css/robotics-experience.css">
+<section class="workshop-section-card" id="robotics-experience" aria-labelledby="experience-title" dir="ltr">
+    <div class="workshop-section-card__header tour-heading">
+        <h2 class="workshop-section-card__title" id="experience-title" data-i18n="robotics.experience">Experience the Workshop</h2>
+        <img class="tour-safety" src="/img/robotics-experience/safety-glasses.png"
+             width="1964" height="185" alt="Safety glasses required">
+    </div>
+    <p class="tour-subtitle">From zero to flight.</p>
+    {% include workshops/robotics-part-icons.svg %}
+    <div class="tour-content">
+        <div class="tour-tabs" role="tablist" aria-label="Workshop steps">
+            <button type="button" id="tab-parts" role="tab" aria-selected="true" aria-controls="tour-parts">
+                <svg class="step-thumb" viewBox="0 0 300 108" aria-hidden="true">
+                    <use href="#part-led" x="0" width="78" height="108"/>
+                    <use href="#part-button" x="75" width="105" height="108"/>
+                    <use href="#part-wires" x="181" width="118" height="108"/>
+                </svg>
+                <span>Parts</span>
+            </button>
+            <button type="button" id="tab-build" role="tab" aria-selected="false" aria-controls="tour-build" tabindex="-1">
+                <img class="step-thumb board-thumb" src="/img/robotics-experience/breadboard.svg" alt="">
+                <span>Build</span>
+            </button>
+            <button type="button" id="tab-code" role="tab" aria-selected="false" aria-controls="tour-code" tabindex="-1">
+                <img class="step-thumb code-thumb" src="/img/drone-IDE.png" alt="">
+                <span>Code</span>
+            </button>
+            <button type="button" id="tab-fly" role="tab" aria-selected="false" aria-controls="tour-fly" tabindex="-1">
+                <svg class="step-thumb" viewBox="0 70 1254 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <image href="/img/robotics-experience/flight-green-controller.jpg" width="1254" height="1254"/>
+                    <use href="#flight-photo" transform="translate(842 315) scale(.65) translate(-1308 -1323)" clip-path="url(#flight-airframe)"/>
+                </svg>
+                <span>Fly</span>
+            </button>
+        </div>
+        <div class="tour-preview">
+            <span class="tour-count" aria-live="polite" aria-atomic="true">1 of 4</span>
+            {% include workshops/robotics-parts.html %}
+            <div id="tour-build" role="tabpanel" aria-labelledby="tab-build" class="tour-panel drone-demo" data-view="0" hidden>
+                <div class="tour-intro">
+                    <h3>Build the Circuit</h3>
+                    <p>Connect the green button and LED to the ESP32. Choose a view to follow the wiring.</p>
+                </div>
+                {% include workshops/robotics-circuit.svg %}
+                <div class="circuit-view">
+                    <label class="circuit-prompt" for="circuit-guidance">Adjust for your skill level</label>
+                    <div class="circuit-track">
+                        <input id="circuit-guidance" type="range" min="0" max="2" step="1" value="0"
+                               aria-valuetext="Wiring Diagram">
+                        <div class="circuit-options" aria-hidden="true">
+                            <span>Wiring Diagram</span>
+                            <span>Labels</span>
+                            <span>Physical Assembly</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% include workshops/robotics-code.html %}
+            {% include workshops/robotics-hover.html %}
+        </div>
+    </div>
+</section>
+<script type="module" src="/js/robotics-experience.js"></script>

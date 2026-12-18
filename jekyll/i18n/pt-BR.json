@@ -270,6 +270,7 @@
     }
   },
   "robotics": {
+    "experience": "Vivencie a oficina",
     "title": "Workshop de Robótica e Drones",
     "overview": {
       "intro": "No Workshop de Robótica, os estudantes recebem um drone, mas <strong>sem controle!</strong><br> Aprenda engenharia construindo seu próprio controle remoto para um quadricóptero:",

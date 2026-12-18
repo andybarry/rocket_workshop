@@ -270,6 +270,7 @@
     }
   },
   "robotics": {
+    "experience": "Den Workshop erleben",
     "title": "Workshop Robotik & Drohnen",
     "overview": {
       "intro": "Im Robotik-Workshop bekommen die Teilnehmenden eine Drohne – aber <strong>keine Fernsteuerung!</strong><br> Technik lernen, indem Sie Ihre eigene Funkfernsteuerung für einen Quadrocopter bauen:",

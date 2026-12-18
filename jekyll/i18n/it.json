@@ -270,6 +270,7 @@
     }
   },
   "robotics": {
+    "experience": "Vivi il laboratorio",
     "title": "Workshop di Robotica e Droni",
     "overview": {
       "intro": "Nel workshop di Robotica gli studenti ricevono un drone, ma <strong>senza radiocomando!</strong><br> Impara l'ingegneria costruendo il tuo radiocomando per un quadricottero:",

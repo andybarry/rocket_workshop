@@ -270,6 +270,7 @@
     }
   },
   "robotics": {
+    "experience": "Découvrez l’atelier",
     "title": "Atelier Robotique et drones",
     "overview": {
       "intro": "Dans l'atelier Robotique, les élèves reçoivent un drone, mais <strong>pas de télécommande !</strong><br> Apprenez l'ingénierie en fabriquant votre propre radiocommande pour un quadricoptère :",

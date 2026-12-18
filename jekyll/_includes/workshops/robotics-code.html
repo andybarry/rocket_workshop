@@ -1,0 +1,39 @@
+<div id="tour-code" class="tour-panel code-demo" role="tabpanel" aria-labelledby="tab-code" hidden>
+    <div class="tour-intro">
+        <h3>Program the Drone</h3>
+        <p>Press the green button to see the message it sends to the Serial Monitor.</p>
+    </div>
+    <div class="ide-editor">
+        <div class="ide-brand" aria-hidden="true">
+            <span><b>Robotics Workshop</b> <span>Drone IDE</span></span>
+            <b>STAGE ONE EDUCATION</b>
+        </div>
+        <div class="ide-toolbar">
+            <span class="ide-connected" aria-hidden="true">Connected</span>
+            <button class="ide-upload" type="button" aria-label="Upload in the Drone IDE simulation">Upload</button>
+            <button class="ide-replay" type="button" aria-label="Replay the drone ID edit">Replay edit</button>
+        </div>
+        <div class="ide-window" role="img" aria-label="The drone ID goes on line 2. When pin 4 reads a button press, line 664 prints Green button pressed.">
+            <!-- Excerpts from the workshop editor, with its original line numbers. -->
+            <div class="ide-lines" aria-hidden="true">
+                <code data-line="2"><b>const</b> char* quadcopter_id = <i>"<span data-drone-id></span>"</i>;</code>
+                <code data-line="…" class="ide-gap"></code>
+                <code data-line="47"><b>#define</b> GREEN_BUTTON_PIN <em>4</em></code>
+                <code data-line="…" class="ide-gap"></code>
+                <code data-line="661"><span class="ide-comment">// Read take-off (green) button</span></code>
+                <code data-line="662"><b>if</b> (digitalRead(GREEN_BUTTON_PIN) == LOW) {</code>
+                <code data-line="663">  <b>if</b> (!last_green_button) {</code>
+                <code data-line="664">    Serial.println(<i>"Green button pressed"</i>);</code>
+                <code data-line="…" class="ide-gap"></code>
+            </div>
+        </div>
+    </div>
+    <div class="ide-monitor" role="group" aria-labelledby="serial-heading">
+        <strong id="serial-heading">Serial Monitor</strong>
+        <button type="button" class="ide-button" aria-controls="serial-output">
+            Green Button
+            <svg viewBox="0 0 35 62" aria-hidden="true"><use href="#part-button" width="35" height="62"/></svg>
+        </button>
+        <div class="serial-log" id="serial-output" role="log" aria-label="Serial output"></div>
+    </div>
+</div>

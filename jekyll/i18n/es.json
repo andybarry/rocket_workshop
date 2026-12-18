@@ -270,6 +270,7 @@
     }
   },
   "robotics": {
+    "experience": "Vive el taller",
     "title": "Taller de Robótica y Drones",
     "overview": {
       "intro": "En el Taller de Robótica, los estudiantes reciben un dron, ¡pero <strong>sin control!</strong><br> Aprende ingeniería construyendo tu propio control remoto para un cuadricóptero:",

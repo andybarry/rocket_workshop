@@ -1,0 +1,25 @@
+<div id="tour-parts" role="tabpanel" aria-labelledby="tab-parts" class="tour-panel parts-demo">
+    <div class="tour-intro">
+        <h3>Get the Parts</h3>
+        <p>Select a part to see what it does.</p>
+    </div>
+    <div class="part-tiles" role="group" aria-label="Explore the parts">
+        <button type="button" aria-pressed="false" aria-controls="part-details"
+                data-description="It lights up when the controller receives the takeoff signal.">
+            <svg viewBox="0 0 80 80" aria-hidden="true"><use href="#part-led" width="80" height="80"/></svg>
+            <span>Green LED</span>
+        </button>
+        <button type="button" aria-pressed="true" aria-controls="part-details">
+            <svg viewBox="0 0 80 80" aria-hidden="true"><use href="#part-button" width="80" height="80"/></svg>
+            <span>Green Push Button</span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="part-details"
+                data-description="White carries the button signal, green powers the LED, and brown connects to ground.">
+            <svg viewBox="0 0 80 80" aria-hidden="true"><use href="#part-wires" width="80" height="80"/></svg>
+            <span>Jumper Wires</span>
+        </button>
+    </div>
+    <p id="part-details" aria-live="polite" aria-atomic="true">
+        <strong>Green Push Button</strong> · <span>Students press it to send the controller a takeoff signal.</span>
+    </p>
+</div>

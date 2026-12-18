@@ -1,0 +1,85 @@
+<svg class="demo-circuit" viewBox="91 551 397 300" role="img" aria-label="Green Button and LED, Wiring Diagram" aria-describedby="circuit-instructions" xmlns="http://www.w3.org/2000/svg">
+    <desc id="circuit-instructions">Wire the green button to pin 4 with white, the green LED to pin 5 with green, and G to the negative rail with brown. Pressing the button lights both the LED and the ESP32 NeoPixel.</desc>
+    <defs>
+        <filter id="demo-glow" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="6"/>
+        </filter>
+        <linearGradient id="demo-highlight" x2=".22" y2="1">
+            <stop stop-color="white" stop-opacity=".5"/>
+            <stop offset=".45" stop-color="white" stop-opacity=".08"/>
+            <stop offset="1" stop-color="#15171a" stop-opacity=".24"/>
+        </linearGradient>
+        <g id="demo-switch">
+            <rect x="-9.25" y="-9.25" width="18.5" height="18.5" rx="3" fill="#343639" stroke="#121414"/>
+            <circle r="8" fill="currentColor"/>
+            <circle cy="-.6" r="7" fill="url(#demo-highlight)" stroke="#111" stroke-opacity=".25" stroke-width=".4"/>
+        </g>
+        <g id="demo-leg" stroke="#24262c" stroke-width=".9" fill="#aaa">
+            <rect x="-1.5" y="-24" width="3" height="48"/>
+        </g>
+        <g id="demo-lamp">
+            <circle r="21" fill="currentColor" opacity=".9" filter="url(#demo-glow)"/>
+            <circle r="9" fill="currentColor"/>
+            <circle r="5.9" fill="#fff" opacity=".95"/>
+        </g>
+        <g id="demo-ground" stroke="#55585b" stroke-width="4" stroke-linecap="round">
+            <path d="M-10 0H10M-7 6H7M-4 12H4"/>
+        </g>
+        <g id="demo-contact" stroke="#54575a" stroke-width="4.2" stroke-linecap="round" fill="white">
+            <path d="M0 0V9M0 38V53"/>
+            <path data-contact="" d="M0 9L10 38" stroke="currentColor"/>
+            <circle cy="9" r="3.6"/><circle cy="38" r="3.6"/>
+        </g>
+        <g id="demo-diode" stroke="#54575a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M0 0V12M0 34V53M-9 34H9"/>
+            <path d="M-9 12H9L0 34Z" fill="currentColor"/>
+        </g>
+        <!-- The first breadboard hole is 5.5 units past each ESP32 contact. -->
+        <marker id="demo-socket" markerUnits="userSpaceOnUse" orient="auto" markerWidth="6.5" markerHeight="6.5" refX="-2.25" refY="3.25">
+            <rect width="6.5" height="6.5" rx=".7" fill="#111"/>
+        </marker>
+        <marker id="demo-pin" markerUnits="userSpaceOnUse" markerWidth="6.5" markerHeight="6.5" refX="3.25" refY="3.25">
+            <rect width="6.5" height="6.5" rx=".7" fill="#111"/>
+        </marker>
+    </defs>
+    <image class="physical" href="/img/robotics-experience/breadboard.svg" x="140" y="612" width="590" height="206"/>
+    <image href="/img/robotics-experience/esp32.svg" x="116" y="660" width="263" height="103"/>
+    <g class="schematic">
+        <g data-ground="" stroke="#55585b" stroke-width="4.6" stroke-linecap="round">
+            <path d="M345.7 787V809"/><use href="#demo-ground" x="345.7" y="809"/>
+            <path d="M345.7 787H444"/>
+            <path stroke="#a2dae1" stroke-width="1.15" d="M345.7 787H444"/>
+        </g>
+        <use data-button-symbol="" href="#demo-contact" x="408.5" y="734" color="#299657"/>
+        <use data-led-symbol="" href="#demo-diode" x="444" y="734" color="#299657"/>
+    </g>
+    <g class="physical">
+        <g transform="translate(408.5 765.5)">
+            <use href="#demo-leg"/>
+            <rect x="-9.5" y="-9" width="19" height="21" rx="3" fill="#14191b"/>
+            <use data-button-cap="" href="#demo-switch" color="#11b873"/>
+        </g>
+        <g transform="translate(444 774)">
+            <path d="M-1.5-32H1.5V15H-1.5Z" stroke="#232629" fill="#aaa"/>
+            <circle r="7.5" fill="#07834b" stroke="#0cb16a"/>
+        </g>
+    </g>
+    <g class="leads main-leads">
+        <path data-wire="brown" stroke="#763d0b" d="M345.7 755.5V787.5"/>
+        <path data-wire="white" stroke="#b9bcc2" d="M319.3 667.5V600.5H408.5V734"/>
+        <path data-wire="green" stroke="#15954b" d="M310.4 667.5V590.6H444V734"/>
+    </g>
+    <g class="circuit-labels" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="white">
+        <rect x="386" y="690" width="45" height="19" rx="3" fill="#207840"/>
+        <text x="408.5" y="704" textLength="41" lengthAdjust="spacingAndGlyphs">Button</text>
+        <rect x="433" y="690" width="22" height="19" rx="3" fill="#207840"/>
+        <text x="444" y="704" textLength="19" lengthAdjust="spacingAndGlyphs">LED</text>
+        <rect x="278" y="787" width="58" height="19" rx="3" stroke="#54565a"/>
+        <text x="307" y="801" fill="#444">Ground</text>
+    </g>
+    <g data-takeoff-lights="" color="#10fb52" opacity="0" pointer-events="none">
+        <use href="#demo-lamp" transform="translate(235 694) scale(.78)"/>
+        <use class="physical" href="#demo-lamp" x="444" y="774"/>
+        <use class="schematic" href="#demo-lamp" transform="translate(444 754) scale(.65)"/>
+    </g>
+</svg>
