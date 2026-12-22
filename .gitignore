@@ -5,6 +5,7 @@ jekyll/.jekyll-cache
 *.mp4
 !jekyll/cad-tutorial/videos/drone-hero-flight-mobile.mp4
 !jekyll/cad-tutorial/videos/mechanical-hero.mp4
+!jekyll/img/mechanical-experience/cad-*.mp4
 
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 

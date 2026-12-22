@@ -1,4 +1,4 @@
-<svg class="demo-circuit" viewBox="91 551 397 300" role="img" aria-label="Green Button and LED, Wiring Diagram" aria-describedby="circuit-instructions" xmlns="http://www.w3.org/2000/svg">
+<svg class="demo-circuit" viewBox="106 574 630 264" role="img" aria-label="Green Button and LED, Wiring Diagram" aria-describedby="circuit-instructions" xmlns="http://www.w3.org/2000/svg">
     <desc id="circuit-instructions">Wire the green button to pin 4 with white, the green LED to pin 5 with green, and G to the negative rail with brown. Pressing the button lights both the LED and the ESP32 NeoPixel.</desc>
     <defs>
         <filter id="demo-glow" x="-100%" y="-100%" width="300%" height="300%">
@@ -45,10 +45,18 @@
     <image class="physical" href="/img/robotics-experience/breadboard.svg" x="140" y="612" width="590" height="206"/>
     <image href="/img/robotics-experience/esp32.svg" x="116" y="660" width="263" height="103"/>
     <g class="schematic">
-        <g data-ground="" stroke="#55585b" stroke-width="4.6" stroke-linecap="round">
-            <path d="M345.7 787V809"/><use href="#demo-ground" x="345.7" y="809"/>
-            <path d="M345.7 787H444"/>
-            <path stroke="#a2dae1" stroke-width="1.15" d="M345.7 787H444"/>
+        <g stroke="#55585b" stroke-width="4.6" stroke-linecap="round">
+            <g data-ground="">
+                <path d="M345.7 787V809"/><use href="#demo-ground" x="345.7" y="809"/>
+            </g>
+            <g data-wire="button-ground">
+                <path pathLength="1" d="M345.7 787H408.5"/>
+                <path pathLength="1" stroke="#a2dae1" stroke-width="1.15" d="M345.7 787H408.5"/>
+            </g>
+            <g data-wire="led-ground">
+                <path pathLength="1" d="M444 787H408.5"/>
+                <path pathLength="1" stroke="#a2dae1" stroke-width="1.15" d="M444 787H408.5"/>
+            </g>
         </g>
         <use data-button-symbol="" href="#demo-contact" x="408.5" y="734" color="#299657"/>
         <use data-led-symbol="" href="#demo-diode" x="444" y="734" color="#299657"/>
@@ -65,9 +73,9 @@
         </g>
     </g>
     <g class="leads main-leads">
-        <path data-wire="brown" stroke="#763d0b" d="M345.7 755.5V787.5"/>
-        <path data-wire="white" stroke="#b9bcc2" d="M319.3 667.5V600.5H408.5V734"/>
-        <path data-wire="green" stroke="#15954b" d="M310.4 667.5V590.6H444V734"/>
+        <path data-wire="brown" pathLength="1" stroke="#763d0b" d="M345.7 755.5V787.5"/>
+        <path data-wire="white" pathLength="1" stroke="#b9bcc2" d="M319.3 667.5V600.5H408.5V734"/>
+        <path data-wire="green" pathLength="1" stroke="#15954b" d="M310.4 667.5V590.6H444V734"/>
     </g>
     <g class="circuit-labels" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="white">
         <rect x="386" y="690" width="45" height="19" rx="3" fill="#207840"/>

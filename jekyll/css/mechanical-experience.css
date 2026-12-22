@@ -1,0 +1,110 @@
+#mechanical-experience {
+  --me-orange: #f05f40ff;
+  max-width: 94%;
+  margin-inline: auto;
+  container-type: inline-size;
+  scroll-margin-top: 85px;
+  color: #263646;
+  text-align: left;
+  font-family: Roboto, Arial, sans-serif;
+}
+#mechanical-experience [hidden] { display: none !important; }
+#mechanical-experience .workshop-section-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.me-tour {
+  display: grid;
+  grid-template-columns: min(48%, 450px) 1fr;
+  align-items: center;
+  gap: 4%;
+  padding-right: 2%;
+}
+.me-stage {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #edf2f5;
+  border: 1px solid #c8d3dd;
+}
+.me-stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 0 0;
+}
+.me-clip { opacity: 0; outline: 3px solid var(--me-orange); }
+.me-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border: clamp(2px, .32cqi, 3px) solid var(--me-orange);
+  pointer-events: none;
+}
+.me-lesson { min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
+.me-captions { display: grid; }
+.me-captions > div {
+  grid-area: 1/1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .5s, visibility .5s;
+}
+.me-captions .me-current { visibility: visible; opacity: 1; transition-delay: .18s; }
+.me-captions h3 {
+  color: #243442;
+  font: 800 clamp(26px, 4.1cqi, 41px)/1.1 Roboto, Arial, sans-serif;
+  letter-spacing: -.025em;
+  margin: 0 0 12px;
+  text-transform: none;
+}
+.me-captions h3::after {
+  content: "";
+  display: block;
+  height: 2px;
+  background: var(--me-orange);
+  margin-top: 12px;
+}
+@container (max-width: 720px) {
+  .me-tour { grid-template-columns: 1fr; gap: 18px; padding: 0; }
+  .me-stage { width: min(88%, 356px); justify-self: center; }
+  .me-lesson { width: min(100%, 470px); justify-self: center; }
+  .me-captions h3 { margin-bottom: 7px; }
+  #mechanical-experience .workshop-section-card__title { font-size: clamp(21px, 8.6cqi, 28px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .me-captions > div { transition: none; }
+}
+
+.me-rocket {
+  display: block;
+  width: 100%;
+  height: auto;
+  flex: 1 0 0;
+  min-height: 174px;
+  margin-top: 6px;
+}
+.me-shaded use { opacity: .4; filter: grayscale(1); }
+.me-shaded .me-lit { opacity: 1; filter: url(#me-accent); }
+.me-leaders { color: #85929c; }
+.me-leaders text { fill: currentColor; stroke: none; font: 600 30px Roboto,Arial,sans-serif; }
+.me-leaders g, .me-ready, .me-plate, .me-draft, .me-print { opacity: 0; }
+.me-leaders .me-lit { opacity: 1; color: #444; }
+.me-rocket[data-phase="assembly"] .me-shaded use { opacity: 1; filter: url(#me-accent); }
+.me-rocket:is([data-phase="drawing"],[data-phase="launch"]) .me-shaded { opacity: 0; }
+.me-rocket[data-phase="launch"] .me-ready { opacity: 1; filter: grayscale(1); }
+.me-rocket[data-phase="drawing"] .me-draft,
+.me-rocket[data-phase="print"] :is(.me-plate,.me-print) { opacity: 1; }
+.me-rocket[data-phase="print"] .me-shaded { opacity: .48; }
+@media (prefers-reduced-motion: no-preference) {
+  .me-rocket > g, .me-shaded use, .me-leaders g { transition: opacity .45s, color .45s; }
+}
+@container (max-width: 720px) {
+  .me-rocket { flex: none; height: clamp(185px, 68cqi, 290px); }
+}

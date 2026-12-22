@@ -1,0 +1,36 @@
+<svg viewBox="0 0 1254 1254" role="img" aria-label="Simulated flight above the workshop table" preserveAspectRatio="xMidYMid slice">
+  <defs><filter id="sg-blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="18"/></filter></defs>
+  <image href="/img/robotics-experience/flight-table.jpg" width="1254" height="1254"/>
+  <ellipse id="sg-shade" fill="#030308" filter="url(#sg-blur)" cx="899" cy="687" rx="224" ry="54"/>
+  <g id="sg-aircraft" transform="translate(872 591)">
+    <g transform="scale(.46) translate(-1308 -1323)" clip-path="url(#flight-airframe)"><use href="#flight-photo"/></g>
+  </g>
+  <g id="sg-overhead" display="none">
+    <defs>
+      <linearGradient id="sg-body"><stop stop-color="#b0050c"/><stop offset=".22" stop-color="#ff3228"/><stop offset=".68" stop-color="#ed1815"/><stop offset="1" stop-color="#8f0512"/></linearGradient>
+      <linearGradient id="sg-ring" x2=".42" y2="1"><stop stop-color="#545961"/><stop offset=".23" stop-color="#14171b"/><stop offset=".8" stop-color="#222831"/><stop offset="1" stop-color="#080b0e"/></linearGradient>
+      <radialGradient id="sg-blur-disc"><stop stop-color="#ea2020"/><stop offset=".19" stop-color="#fa2820" stop-opacity=".27"/><stop offset=".8" stop-color="#e42425" stop-opacity=".4"/><stop offset="1" stop-color="#cf2126" stop-opacity=".18"/></radialGradient>
+      <path id="sg-blade" fill="#ef3128" d="M-13 -10Q-32 -27 -114 -5Q-126 -1 -124 12Q-59 19 -13 10L13 10Q32 27 114 5Q126 1 124 -12Q59 -19 13 -10Z"/>
+    </defs>
+    <rect width="1254" height="1254" fill="white"/>
+    <g transform="translate(627 627)">
+      <circle r="495" fill="#f4f6f9" stroke="#cbd2da" stroke-width="9" stroke-dasharray="5 35" stroke-linecap="round"/>
+      <path id="sg-turn-path" fill="none" stroke="#ed5729" stroke-width="20" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" d="M0 -494A494 494 0 1 1 -1 -494"/>
+      <g id="sg-over-shadow" filter="url(#sg-blur)" fill="#232934">
+        <circle cx="-161" cy="-148" r="140"/><circle cx="161" cy="-148" r="140"/>
+        <circle cx="-161" cy="148" r="140"/><circle cx="161" cy="148" r="140"/>
+        <rect x="-70" y="-200" width="140" height="400" rx="70"/>
+      </g>
+      <g id="sg-quad">
+        <path d="M-161 -148L161 148M-161 148L161 -148" stroke="#292b31" stroke-width="39"/>
+        <g id="sg-rotors"></g>
+        <path d="M0 -201Q-64 -199 -78 -97L-59 121Q-48 185 0 195Q48 185 59 121L78 -97Q64 -199 0 -201" fill="url(#sg-body)" stroke="#b51b20" stroke-width="6"/>
+        <path d="M-61 -76Q0 -108 61 -76L39 64Q0 43 -39 64Z" fill="#171a20"/>
+        <path d="M-52 -131L0 -154L52 -131M-44 94L0 78L44 94" stroke="#f2eee5" stroke-width="11" fill="none"/>
+        <path d="M-36 -17L0 -48L36 -17M-28 6L0 -18L28 6" fill="none" stroke="#fff" stroke-width="10"/>
+        <path d="M-32 -203H32" stroke="#ff8277" stroke-width="16" stroke-linecap="round"/>
+      </g>
+      <path id="sg-heading" d="M0 -564L-55 -449L0 -465L55 -449Z" fill="#e6532e"/>
+    </g>
+  </g>
+</svg>

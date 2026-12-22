@@ -1,0 +1,63 @@
+<svg class="me-rocket" viewBox="-172 0 780 552" aria-hidden="true" data-phase="body">
+  <defs>
+    <image id="me-solid" href="{{ previews }}/assembly.webp" width="420" height="544"/>
+    <!-- Align the real part renders on a shared 43-unit outside diameter. -->
+    <clipPath id="me-plug"><path d="M0 0H420V135H240A22 12 0 0 1 196 135H0Z"/></clipPath>
+    <clipPath id="me-coupler"><path d="M0 0H420V267H240A22 12 0 0 1 196 267H0Z"/></clipPath>
+    <g id="me-nose-part" clip-path="url(#me-plug)">
+      <image href="{{ previews }}/nosecone.webp" width="300" height="388" transform="translate(218 39) scale(.361) translate(-151.5 -16)"/>
+    </g>
+    <g id="me-body-part" clip-path="url(#me-coupler)">
+      <image href="{{ previews }}/fuselage.webp" width="300" height="388" transform="translate(218 135) scale(.544) translate(-146 -48)"/>
+    </g>
+    <image id="me-fin-part" href="{{ previews }}/booster.webp" width="300" height="388" transform="translate(218 267) scale(.729) translate(-158.5 -39)"/>
+    <filter id="me-accent" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <!-- Dark gray with the original CAD shading. -->
+        <feFuncR type="table" tableValues=".06 .16 .28 .43 .74"/>
+        <feFuncG type="table" tableValues=".06 .16 .28 .43 .74"/>
+        <feFuncB type="table" tableValues=".06 .16 .28 .43 .74"/>
+      </feComponentTransfer>
+    </filter>
+    <mask id="me-outline"><use href="#me-solid" style="filter:brightness(0) invert(1)"/></mask>
+    <pattern id="me-layers" patternUnits="userSpaceOnUse" width="8" height="7">
+      <rect width="8" height="2" fill="#191919" opacity=".65"/>
+    </pattern>
+    <clipPath id="me-slice"><rect class="me-slice-window" width="420" height="520" y="515"/></clipPath>
+    <clipPath id="me-photo-shape">
+      <path d="M125 21Q127 20 128 22C156 99 167 144 167 222L166 407Q172 410 165 444L165 460Q180 458 178 475L177 504C205 541 219 549 213 576Q211 577 165 536C151 526 143 536 118 522Q111 518 46 536Q33 517 56 504L105 477Q117 470 115 449L102 218Q91 133 125 21Z"/>
+    </clipPath>
+  </defs>
+  <g class="me-plate" fill="#edf4f7" stroke="#94aab5" stroke-width="2">
+    <path d="M-14 445 190 381 450 453 244 547Z"/>
+    <path d="M51 462 252 398M112 491 320 418M178 518 386 435M43 428 306 519M98 412 356 497M145 396 403 475" fill="none"/>
+  </g>
+  <g class="me-shaded">
+    <use href="#me-fin-part" data-model="fins"/>
+    <use href="#me-body-part" data-model="body"/>
+    <use href="#me-nose-part" data-model="nose"/>
+  </g>
+  <g class="me-draft" fill="none" stroke="#444444" stroke-width="3" stroke-linejoin="round">
+    <path d="M196 391V136Q196 80 208 43Q218 29 228 43Q240 82 240 136V385L281 383Q291 383 291 398V417L241 447 248 488V510L240 512 222 477Q217 465 202 471L190 470V454L120 442V421Q120 407 136 404L184 394Z"/>
+    <path d="M196 136C196 153 239 153 240 136M196 274C197 290 239 290 240 274M196 391L190 413V454M240 385V445M211 394L241 510M211 394L226 420 241 447M211 394Q226 401 235 390L230 422M211 394V468M192 413V471M210 413V467"/>
+    <ellipse cx="201" cy="413" rx="9" ry="6"/><ellipse cx="218" cy="43" rx="10" ry="6"/>
+    <path d="M218 16V528" stroke-dasharray="15 7 3 7" stroke-width="1.5"/>
+  </g>
+  <g class="me-print" clip-path="url(#me-slice)">
+    <use href="#me-solid" filter="url(#me-accent)"/>
+    <rect width="420" height="544" fill="url(#me-layers)" mask="url(#me-outline)"/>
+    <path class="me-layer-edge" d="M110 0H300" stroke="#cecece" stroke-width="9" mask="url(#me-outline)"/>
+  </g>
+  <g class="me-leaders" fill="none" stroke="currentColor" stroke-width="2.5">
+    <g data-model="nose"><path d="M238 91H304L334 61H362"/><circle cx="238" cy="91" r="5"/><text x="376" y="70" data-i18n="mechanical.experience.nose">Nose cone</text></g>
+    <g data-model="body"><path d="M195 207H133L103 177H75"/><circle cx="195" cy="207" r="5"/><text x="61" y="186" text-anchor="end" data-i18n="mechanical.experience.body">Fuselage</text></g>
+    <g data-model="fins"><path d="M275 399H311L341 369H362"/><circle cx="275" cy="399" r="5"/><text x="376" y="378" data-i18n="mechanical.experience.fins">Booster</text></g>
+  </g>
+  <g class="me-ready">
+    <image href="/cad-tutorial/img/tutorial/launch-pad-t.png" x="114" y="2" width="264" height="548"/>
+    <g transform="translate(131 46) scale(.68)">
+      <image href="/cad-tutorial/img/tutorial/rocket_assembled.jpg" width="243" height="600" preserveAspectRatio="none" clip-path="url(#me-photo-shape)"/>
+    </g>
+  </g>
+</svg>

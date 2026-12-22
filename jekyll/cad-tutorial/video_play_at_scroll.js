@@ -8,7 +8,7 @@ function checkScroll() {
 
         // Hero videos keep looping through the opacity transitions. Scrolling
         // must not pause them or reset their playback position.
-        if (video.classList.contains("home-room-hero__image--video")) {
+        if (video.classList.contains("home-room-hero__image--video") || video.hasAttribute("data-managed-playback")) {
             continue;
         }
         
@@ -72,6 +72,7 @@ if (typeof document.hidden !== "undefined") { // Opera 12.10 and Firefox 18 and 
 function handleVisibilityChange() {
     for(var i = 0; i < videos.length; i++) {
         var video = videos[i];
+        if (video.hasAttribute("data-managed-playback")) continue;
         
         if (document[hidden]) {
             video.pause()

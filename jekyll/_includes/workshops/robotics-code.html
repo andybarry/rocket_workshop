@@ -1,39 +1,39 @@
 <div id="tour-code" class="tour-panel code-demo" role="tabpanel" aria-labelledby="tab-code" hidden>
     <div class="tour-intro">
-        <h3>Program the Drone</h3>
-        <p>Press the green button to see the message it sends to the Serial Monitor.</p>
+        <span class="tour-subtitle">From zero to flight.</span>
+        <h3>Code the button</h3>
+        <p>Write code to activate the green button and connect the controller to your drone’s Wi-Fi.</p>
+        <div class="code-controller">
+            <svg viewBox="0 770 1254 390" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <image href="/img/robotics-experience/flight-green-controller.jpg" width="1254" height="1254"/>
+                <g class="code-lights" opacity="0">
+                    <use href="#controller-lights"/>
+                    <ellipse cx="627" cy="1015" rx="18" ry="16" fill="#003b20" opacity=".45"/>
+                </g>
+            </svg>
+            <button type="button" class="code-press" aria-label="Press the green button on the breadboard" aria-controls="code-output"></button>
+        </div>
     </div>
     <div class="ide-editor">
-        <div class="ide-brand" aria-hidden="true">
-            <span><b>Robotics Workshop</b> <span>Drone IDE</span></span>
-            <b>STAGE ONE EDUCATION</b>
-        </div>
-        <div class="ide-toolbar">
-            <span class="ide-connected" aria-hidden="true">Connected</span>
-            <button class="ide-upload" type="button" aria-label="Upload in the Drone IDE simulation">Upload</button>
-            <button class="ide-replay" type="button" aria-label="Replay the drone ID edit">Replay edit</button>
-        </div>
-        <div class="ide-window" role="img" aria-label="The drone ID goes on line 2. When pin 4 reads a button press, line 664 prints Green button pressed.">
-            <!-- Excerpts from the workshop editor, with its original line numbers. -->
-            <div class="ide-lines" aria-hidden="true">
-                <code data-line="2"><b>const</b> char* quadcopter_id = <i>"<span data-drone-id></span>"</i>;</code>
-                <code data-line="…" class="ide-gap"></code>
+        <div class="ide-brand"><b>Robotics Workshop</b> Drone IDE</div>
+        <div class="ide-source">
+            <div class="ide-toolbar">
+                <button class="ide-upload" type="button" aria-label="Upload in the Drone IDE simulation">Upload</button>
+                <button class="ide-replay" type="button">Replay edit</button>
+            </div>
+            <div class="ide-lines" role="group" aria-label="Excerpts from the workshop code">
+                <code data-line="2"><b>const</b> char* <wbr>quadcopter_id = <i>"<span data-drone-id></span>"</i>;</code>
                 <code data-line="47"><b>#define</b> GREEN_BUTTON_PIN <em>4</em></code>
-                <code data-line="…" class="ide-gap"></code>
-                <code data-line="661"><span class="ide-comment">// Read take-off (green) button</span></code>
-                <code data-line="662"><b>if</b> (digitalRead(GREEN_BUTTON_PIN) == LOW) {</code>
-                <code data-line="663">  <b>if</b> (!last_green_button) {</code>
-                <code data-line="664">    Serial.println(<i>"Green button pressed"</i>);</code>
-                <code data-line="…" class="ide-gap"></code>
+                <code data-line="662"><b>if</b> (digitalRead(<wbr>GREEN_BUTTON_PIN) == LOW) {</code>
+                <code data-line="664">  Serial.println(<wbr><i>"Green button pressed"</i>);</code>
+                <code data-line="670">  takeOffPressed();</code>
+                <code data-line="671">}</code>
             </div>
         </div>
-    </div>
-    <div class="ide-monitor" role="group" aria-labelledby="serial-heading">
-        <strong id="serial-heading">Serial Monitor</strong>
-        <button type="button" class="ide-button" aria-controls="serial-output">
-            Green Button
-            <svg viewBox="0 0 35 62" aria-hidden="true"><use href="#part-button" width="35" height="62"/></svg>
-        </button>
-        <div class="serial-log" id="serial-output" role="log" aria-label="Serial output"></div>
+        <div class="ide-serial">
+            <strong id="code-monitor-title">Serial Monitor</strong>
+            <div id="code-output" role="log" aria-labelledby="code-monitor-title" aria-live="off" tabindex="0"></div>
+            <span class="sr-only" role="status"></span>
+        </div>
     </div>
 </div>

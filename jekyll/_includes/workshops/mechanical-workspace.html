@@ -1,0 +1,36 @@
+<div class="me-model" aria-hidden="true">
+  <svg viewBox="0 0 640 240">
+    <defs>
+      <filter id="me-orange" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0 .63 .98 1 1"/>
+          <feFuncG type="table" tableValues=".02 .16 .39 .7 .96"/>
+          <feFuncB type="table" tableValues="0 .06 .19 .5 .93"/>
+        </feComponentTransfer>
+      </filter>
+      <!-- Clip the plugs at the curved rims once the parts are seated. -->
+      <clipPath id="me-nose-joint"><path d="M0 -180H300V281H210A58.5 33 0 0 1 93 281H0Z"/></clipPath>
+      <clipPath id="me-body-joint"><path d="M0 -180H300V291H185A39 22 0 0 1 107 291H0Z"/></clipPath>
+    </defs>
+    <path d="M12 108H628" stroke="#93a5b6" stroke-dasharray="10 4 2 4"/>
+    <!-- Match all three CAD renders at a common 41-unit outside diameter. -->
+    <g class="me-booster">
+      <image transform="translate(321.4 108) rotate(90) scale(.7193) translate(-158.5 -39)" width="300" height="388" href="{{ previews }}/booster.webp"/>
+    </g>
+    <image class="me-body" transform="translate(449.1 108) rotate(90) scale(.52564) translate(-146 -48)" width="300" height="388" href="{{ previews }}/fuselage.webp" clip-path="url(#me-body-joint)"/>
+    <g class="me-nose">
+      <image transform="translate(542 108) rotate(90) scale(.35043) translate(-151.5 -16)" width="300" height="388" href="{{ previews }}/nosecone.webp" clip-path="url(#me-nose-joint)"/>
+    </g>
+    <g class="me-leaders" stroke="currentColor" fill="none" stroke-width="1.6">
+      <g class="me-fins-line"><path d="M165 146V185L107 215V237"/><circle cx="165" cy="146" r="4"/></g>
+      <g class="me-body-line"><path d="M370 139V184L320 214V237"/><circle cx="370" cy="139" r="4"/></g>
+      <g class="me-nose-line"><path d="M525 139V186L533 215V237"/><circle cx="525" cy="139" r="4"/></g>
+    </g>
+  </svg>
+  <div class="me-names">
+    <span class="me-fins-line" data-i18n="mechanical.experience.fins">Fins &amp; booster</span>
+    <span class="me-body-line" data-i18n="mechanical.experience.body">Fuselage</span>
+    <span class="me-nose-line" data-i18n="mechanical.experience.nose">Nose cone</span>
+  </div>
+</div>

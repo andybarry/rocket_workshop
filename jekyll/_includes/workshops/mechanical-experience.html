@@ -1,0 +1,35 @@
+<link rel="stylesheet" href="/css/mechanical-experience.css?v=gray-rocket">
+<section class="workshop-section-card" id="mechanical-experience" aria-labelledby="me-tour-title">
+  <h2 class="sr-only" id="me-tour-title" data-i18n="mechanical.experience.title">Experience the Workshop</h2>
+  {% assign previews = "/img/mechanical-experience" %}
+  <div class="me-tour">
+    <div class="me-stage" aria-hidden="true">
+      <video class="me-grid" data-managed-playback muted playsinline loop preload="none" poster="{{ previews }}/cad-grid.jpg?v=cura-finale" src="{{ previews }}/cad-grid.mp4?v=cura-finale"></video>
+      <video class="me-clip" data-managed-playback muted playsinline preload="none"></video>
+    </div>
+    <div class="me-lesson">
+      <div class="me-captions">
+        <div data-scene="body" class="me-current">
+          <h3 data-i18n="mechanical.experience.bodyTitle">Build the fuselage</h3>
+        </div>
+        <div data-scene="fins">
+          <h3 data-i18n="mechanical.experience.finTitle">Add fins to the booster</h3>
+        </div>
+        <div data-scene="nose">
+          <h3 data-i18n="mechanical.experience.noseTitle">Shape the nose cone</h3>
+        </div>
+        <div data-scene="assembly">
+          <h3 data-i18n="mechanical.experience.assemblyTitle">Assemble the rocket</h3>
+        </div>
+        <div data-scene="drawing">
+          <h3 data-i18n="mechanical.experience.drawingTitle">Make a technical drawing</h3>
+        </div>
+        <div data-scene="print">
+          <h3 data-i18n="mechanical.experience.printTitle">3D printing</h3>
+        </div>
+      </div>
+      {% include workshops/mechanical-rocket.svg %}
+    </div>
+  </div>
+</section>
+<script type="module" src="/js/mechanical-experience.js?v=cura-sweep"></script>

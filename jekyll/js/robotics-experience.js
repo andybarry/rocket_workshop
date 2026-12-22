@@ -4,25 +4,27 @@ import { createFlight } from './robotics-hover.js';
 function createParts(demo) {
     const buttons = [...demo.querySelectorAll('.part-tiles button')];
     const details = demo.querySelector('#part-details');
-    const label = details.querySelector('strong');
-    const description = details.querySelector('span');
-    const initial = demo.querySelector('[aria-pressed="true"]');
-    initial.dataset.description = description.textContent;
+    const descriptions = buttons.map(button => button.dataset.description || details.textContent);
+    const interval = 3.2;
+    let selected = 0;
 
-    function select(button) {
-        for (const part of buttons) part.setAttribute('aria-pressed', String(part === button));
-        label.textContent = button.querySelector('span').textContent;
-        description.textContent = button.dataset.description;
+    function draw(t) {
+        const index = Math.min(buttons.length - 1, Math.floor(t / interval));
+        if (selected === index) return;
+        buttons[selected].setAttribute('aria-pressed', 'false');
+        buttons[index].setAttribute('aria-pressed', 'true');
+        details.textContent = descriptions[index];
+        selected = index;
     }
-    for (const part of buttons) part.addEventListener('click', () => select(part));
-    return { duration: 8, preview: 0 };
+
+    return { draw, buttons, interval, duration: interval * buttons.length, preview: 0 };
 }
 
 function createBuild(demo, reduced) {
     const find = selector => demo.querySelector(selector);
     const circuit = find('.demo-circuit');
-    const control = find('input[type="range"]');
-    const options = demo.querySelectorAll('.circuit-options span');
+    const options = demo.querySelectorAll('.circuit-view button');
+    const caption = find('.tour-intro p');
     const button = find('[data-button-symbol]');
     const diode = find('[data-led-symbol]');
     const ground = find('[data-ground]');
@@ -30,17 +32,35 @@ function createBuild(demo, reduced) {
     const contact = find('[data-contact]');
     const cap = find('[data-button-cap]');
 
-    const labelsAt = 7.6;
-    const assemblyAt = labelsAt + 5;
-    const returnAt = assemblyAt + 7;
-    const previewTimes = [labelsAt - .1, labelsAt, assemblyAt + 1.2];
+    // Give each connection its own wire, component and ground sequence.
+    const buttonAt = 2.8;
+    const groundAt = 5.1;
+    const greenAt = 8;
+    const ledAt = greenAt + buttonAt;
+    const ledGroundAt = greenAt + groundAt;
+    const testAt = 15.5;
+    const labelsAt = 18.5;
+    const assemblyAt = 23;
+    const previewTimes = [testAt + .8, labelsAt + 1, assemblyAt + .5];
+    const captions = [
+        [0, caption.textContent],
+        [buttonAt, 'Connect the white wire to the green button.'],
+        [groundAt, 'The brown wire connects the circuit to ground.'],
+        [greenAt, 'Pin 5 controls the LED through the green wire.'],
+        [ledAt, 'Add the green LED so you can see each button press.'],
+        [ledGroundAt, 'The LED and button share a path back to ground.'],
+        [testAt, 'One press lights the LED and the controller’s built-in light.'],
+        [labelsAt, 'The labels help students match each symbol to a part.'],
+        [assemblyAt, 'Plug the parts into the breadboard to complete your takeoff circuit.']
+    ];
     const leads = [
-        { node: find('[data-wire="brown"]'), start: .5, length: .55 },
-        { node: find('[data-wire="white"]'), start: 1.65, length: 1.35 },
-        { node: find('[data-wire="green"]'), start: 3.65, length: 1.35 }
+        { node: find('[data-wire="white"]'), start: .2, length: 2 },
+        { node: find('[data-wire="brown"]'), start: groundAt, length: .8 },
+        { node: find('[data-wire="button-ground"]'), start: groundAt + .8, length: 1 },
+        { node: find('[data-wire="green"]'), start: greenAt + .2, length: 2 },
+        { node: find('[data-wire="led-ground"]'), start: ledGroundAt, length: 1.1 }
     ];
     for (const { node } of leads) {
-        node.setAttribute('pathLength', '1');
         node.setAttribute('stroke-dasharray', '1 1');
     }
 
@@ -60,17 +80,16 @@ function createBuild(demo, reduced) {
         if (reduced.matches) t = previewTimes[mode];
         if (demo.dataset.view !== String(mode)) {
             demo.dataset.view = mode;
-            control.value = mode;
-            const option = options[mode];
-            control.setAttribute('aria-valuetext', option.textContent);
-            circuit.setAttribute('aria-label', 'Green Button and LED, ' + option.textContent);
-            // Show the entire long breadboard only in the physical view.
-            circuit.setAttribute('viewBox', mode === 2 ? '92 555 665 290' : '91 551 397 300');
+            options.forEach((option, i) => option.setAttribute('aria-pressed', i === mode));
+            circuit.setAttribute('aria-label', 'Green button and LED, ' + options[mode].textContent);
         }
 
-        set(ground, 'opacity', ease(t, .85, .3));
-        set(button, 'opacity', ease(t, 1.3, .35));
-        set(diode, 'opacity', ease(t, 3.3, .35));
+        const [, note] = captions.findLast(([start]) => t >= start);
+        if (caption.textContent !== note) caption.textContent = note;
+
+        set(button, 'opacity', ease(t, buttonAt, .6));
+        set(ground, 'opacity', ease(t, groundAt + .8, .55));
+        set(diode, 'opacity', ease(t, ledAt, .6));
         for (const { node, start, length } of leads) {
             const drawn = ease(t, start, length);
             set(node, 'stroke-dashoffset', 1 - drawn);
@@ -78,21 +97,21 @@ function createBuild(demo, reduced) {
         }
 
         // Test the completed circuit, closing the switch as both lights come on.
-        const test = mode === 2 ? (t - assemblyAt) % 3.5 : t - 5.1;
-        const pressed = ease(test, .45, .14) - ease(test, 1.9, .14);
+        const test = t - (mode === 2 ? assemblyAt + 1.4 : testAt);
+        const pressed = ease(test, 0, .2) - ease(test, 1.8, .2);
         set(contact, 'd', 'M0 9L' + (10 * (1 - pressed)).toFixed(2) + ' 38');
         set(cap, 'transform', 'translate(0 ' + (pressed * 2.4).toFixed(2) + ')');
         set(lights, 'opacity', pressed);
     }
 
-    return { draw, control, duration: returnAt, views: previewTimes, preview: previewTimes[0] };
+    return { draw, duration: assemblyAt + 5, options, views: previewTimes, preview: previewTimes[0] };
 }
 
 const tour = document.getElementById('robotics-experience');
 const tabs = [...tour.querySelectorAll('[role="tab"]')];
 const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
 const preview = tour.querySelector('.tour-preview');
-const count = tour.querySelector('.tour-count');
+const rail = tour.querySelector('.tour-tabs');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const parts = createParts(panels[0]);
 const build = createBuild(panels[1], reduced);
@@ -104,6 +123,7 @@ let current = 0;
 let elapsed = 0;
 const heldPointers = new Set();
 let idleTimer;
+let landingTimer;
 let manualDemo = false;
 let frame;
 let previous;
@@ -120,13 +140,13 @@ function sync() {
     const rect = preview.getBoundingClientRect();
     const heightInView = Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top);
     const visible = heightInView > 0 && (manualDemo || heightInView >= rect.height * .35);
-    const finished = current === steps.length - 1 && elapsed >= flight.duration;
-    const run = !finished && visible && !document.hidden && (manualDemo || canAdvance());
+    const run = visible && !document.hidden && (manualDemo || canAdvance());
     tour.toggleAttribute('data-paused', !run);
     if (run) frame = requestAnimationFrame(tick);
 }
 
 function showStep(index, seconds) {
+    clearTimeout(landingTimer);
     tabs.forEach((tab, i) => {
         const selected = index === i;
         tab.setAttribute('aria-selected', String(selected));
@@ -135,22 +155,30 @@ function showStep(index, seconds) {
     });
     current = index;
     elapsed = seconds;
-    count.textContent = (index + 1) + ' of ' + tabs.length;
-    steps[current].draw?.(elapsed);
+    draw();
+}
+
+function draw() {
+    const step = steps[current];
+    step.draw(elapsed);
+    const progress = Math.round(100 * elapsed / step.duration) + '%';
+    if (rail.style.getPropertyValue('--step-progress') !== progress) {
+        rail.style.setProperty('--step-progress', progress);
+    }
 }
 
 function tick(now) {
     if (previous !== undefined) elapsed += Math.min(.1, (now - previous) / 1000);
     previous = now;
-    const step = steps[current];
-    step.draw?.(elapsed);
-    if (elapsed >= step.duration) {
+    if (elapsed >= steps[current].duration) {
         manualDemo = false;
-        if (!canAdvance() || current === steps.length - 1) {
+        if (!canAdvance()) {
             sync();
             return;
         }
-        showStep(current + 1, 0);
+        showStep((current + 1) % steps.length, 0);
+    } else {
+        draw();
     }
     frame = requestAnimationFrame(tick);
 }
@@ -184,7 +212,12 @@ for (const event of ['focusin', 'keydown', 'click', 'input']) {
 
 tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => {
-        if (current !== index) showStep(index, steps[index].preview);
+        const step = steps[index];
+        showStep(index, reduced.matches ? step.preview : 0);
+        if (step === build || step === code) {
+            manualDemo = !reduced.matches;
+            sync();
+        }
     });
     tab.addEventListener('keydown', event => {
         const targets = {
@@ -200,28 +233,51 @@ tabs.forEach((tab, index) => {
     });
 });
 
-build.control.addEventListener('input', () => {
-    elapsed = build.views[build.control.valueAsNumber];
-    build.draw(elapsed);
+parts.buttons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+        elapsed = (index + .5) * parts.interval;
+        draw();
+    });
 });
 
-function replay(from) {
-    const step = steps[current];
-    manualDemo = true;
+build.options.forEach((button, index) => {
+    button.addEventListener('click', () => {
+        elapsed = build.views[index];
+        draw();
+    });
+});
+
+function playAction(from) {
+    manualDemo = !reduced.matches;
     elapsed = from;
-    step.draw(elapsed);
+    draw();
     sync();
 }
 
-tour.querySelector('.ide-replay').addEventListener('click', () => replay(0));
-tour.querySelector('.ide-upload').addEventListener('click', () => replay(code.uploadAt));
-tour.querySelector('.takeoff-button').addEventListener('click', () => replay(flight.launchAt));
+tour.querySelector('.ide-replay').addEventListener('click', () => playAction(reduced.matches ? 2 : 0));
+tour.querySelector('.ide-upload').addEventListener('click', () => playAction(reduced.matches ? code.preview : code.uploadAt));
+tour.querySelector('.code-press').addEventListener('click', () => playAction(code.press()));
+tour.querySelector('.takeoff-button').addEventListener('click', () => {
+    const flying = elapsed >= flight.launchAt && elapsed < flight.landedAt;
+    playAction(flying ? elapsed : flight.launchAt);
+    if (reduced.matches && !flying) {
+        // A requested flight still ends on the table, without animating the motion.
+        landingTimer = setTimeout(() => playAction(flight.landedAt), (flight.landedAt - flight.launchAt) * 1000);
+    }
+});
 
 reduced.addEventListener('change', () => {
-    if (reduced.matches) manualDemo = false;
-    steps[current].draw?.(elapsed);
+    clearTimeout(landingTimer);
+    if (reduced.matches) {
+        manualDemo = false;
+        elapsed = steps[current].preview;
+    }
+    draw();
     sync();
 });
 document.addEventListener('visibilitychange', sync);
 new IntersectionObserver(sync, { threshold: [0, .35] }).observe(preview);
+new IntersectionObserver(([entry]) => {
+    rail.toggleAttribute('data-visible', entry.isIntersecting);
+}).observe(rail);
 sync();

@@ -1,0 +1,31 @@
+<svg viewBox="0 0 660 435" role="img" aria-label="Electronics box and parts from page 3 of the Drone IDE">
+  <defs>
+    <clipPath id="sg-top"><path d="M0 0H176V68L109 101L0 49Z"/></clipPath>
+    <clipPath id="sg-base"><path d="M0 48L109 100L176 67V124H0Z"/></clipPath>
+  </defs>
+  <rect id="sg-frame" x="7" y="4" width="646" height="427" rx="26" fill="white" stroke="#ef6044" stroke-width="3"/>
+  <g id="sg-box" transform="translate(330 192) scale(2)">
+    <g transform="translate(-88 -62)">
+      <path d="M5 51 65 21 170 69 109 101Z" fill="#c4634a"/>
+      <path d="M11 51 65 24 164 69 109 97Z" fill="#713627"/>
+      <path d="M22 56 65 35 152 75 109 97Z" fill="#914934"/>
+      <image href="{{ ide }}/ide-box.webp" width="176" height="124" clip-path="url(#sg-base)"/>
+      <g id="sg-lid">
+        <image href="{{ ide }}/ide-box.webp" width="176" height="124" clip-path="url(#sg-top)"/>
+        <g id="sg-inside" opacity="0" stroke-linejoin="round">
+          <path d="M65 21 170 69 109 100 5 51Z" fill="#d57555" stroke="#9b4836" stroke-width="2"/>
+          <path d="M65 25 161 69 109 95 14 51Z" fill="#ae5038" stroke="#f19570" stroke-width="2"/>
+        </g>
+      </g>
+    </g>
+  </g>
+  <text id="sg-box-name" x="89" y="132" fill="#c84829">Electronics box</text>
+  {% assign items = "workshop-drone|Drone,ide-esp|ESP32,ide-sensor|GY-521,ide-wires|Wires,ide-small|Small board,ide-large|Large board,ide-leds|LEDs,ide-button|Buttons,ide-slider|Slider,ide-charger|Battery cable,ide-usb|USB cable" | split: "," %}
+  {% for item in items %}
+    {% assign pair = item | split: "|" %}
+    <g class="sg-kit-item" opacity="0">
+      <image href="{{ ide }}/{{ pair[0] }}.{% if forloop.first %}png{% else %}webp{% endif %}" x="-66" y="-48" width="132" height="89" preserveAspectRatio="xMidYMid meet"/>
+      <text y="65">{{ pair[1] }}</text>
+    </g>
+  {% endfor %}
+</svg>

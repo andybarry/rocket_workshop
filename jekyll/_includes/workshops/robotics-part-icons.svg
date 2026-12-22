@@ -1,5 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
     <defs>
+        <!-- The same breadboard indicators appear in both Code and Fly. -->
+        <radialGradient id="flight-spill">
+            <stop stop-color="#91ff82"/><stop offset=".4" stop-color="#21ff48" stop-opacity=".62"/>
+            <stop offset="1" stop-color="#08e52c" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="flight-lens">
+            <stop stop-color="#fff"/><stop offset=".26" stop-color="#e0ffba"/>
+            <stop offset=".8" stop-color="#38ff47"/><stop offset="1" stop-color="#0aef3e" stop-opacity="0"/>
+        </radialGradient>
+        <g id="controller-lights">
+            <ellipse cx="700" cy="1015" rx="70" ry="80" fill="url(#flight-spill)"/>
+            <ellipse cx="700" cy="1064" rx="58" ry="22" fill="url(#flight-spill)" opacity=".55"/>
+            <ellipse cx="700" cy="1012" rx="19" ry="27" fill="url(#flight-lens)"/>
+            <circle cx="352" cy="935" r="54" fill="url(#flight-spill)"/>
+            <rect x="343" y="928" width="18" height="14" rx="2" fill="#dfffd8"/>
+        </g>
         <!-- Outline of the aircraft in the original square workshop photograph. -->
         <clipPath id="flight-airframe">
             <path d="M801 1247 C798 1200 891 1168 1026 1173 L1020 1127
