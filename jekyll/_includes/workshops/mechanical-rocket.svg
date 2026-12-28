@@ -1,4 +1,4 @@
-<svg class="me-rocket" viewBox="-172 0 780 552" aria-hidden="true" data-phase="body">
+<svg class="me-rocket" viewBox="94 0 248 552" aria-hidden="true" data-phase="body">
   <defs>
     <image id="me-solid" href="{{ previews }}/assembly.webp" width="420" height="544"/>
     <!-- Align the real part renders on a shared 43-unit outside diameter. -->
@@ -49,10 +49,10 @@
     <rect width="420" height="544" fill="url(#me-layers)" mask="url(#me-outline)"/>
     <path class="me-layer-edge" d="M110 0H300" stroke="#cecece" stroke-width="9" mask="url(#me-outline)"/>
   </g>
-  <g class="me-leaders" fill="none" stroke="currentColor" stroke-width="2.5">
-    <g data-model="nose"><path d="M238 91H304L334 61H362"/><circle cx="238" cy="91" r="5"/><text x="376" y="70" data-i18n="mechanical.experience.nose">Nose cone</text></g>
-    <g data-model="body"><path d="M195 207H133L103 177H75"/><circle cx="195" cy="207" r="5"/><text x="61" y="186" text-anchor="end" data-i18n="mechanical.experience.body">Fuselage</text></g>
-    <g data-model="fins"><path d="M275 399H311L341 369H362"/><circle cx="275" cy="399" r="5"/><text x="376" y="378" data-i18n="mechanical.experience.fins">Booster</text></g>
+  <g class="me-leaders" fill="none" stroke-width="2.5">
+    <g data-model="nose"><path/><circle cx="204" cy="91" r="6"/></g>
+    <g data-model="body"><path/><circle cx="200" cy="207" r="6"/></g>
+    <g data-model="fins"><path/><circle cx="164" cy="399" r="6"/></g>
   </g>
   <g class="me-ready">
     <image href="/cad-tutorial/img/tutorial/launch-pad-t.png" x="114" y="2" width="264" height="548"/>

@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/css/mechanical-experience.css?v=gray-rocket">
+<link rel="stylesheet" href="/css/mechanical-experience.css?v=rocket-steps">
 <section class="workshop-section-card" id="mechanical-experience" aria-labelledby="me-tour-title">
   <h2 class="sr-only" id="me-tour-title" data-i18n="mechanical.experience.title">Experience the Workshop</h2>
   {% assign previews = "/img/mechanical-experience" %}
@@ -28,8 +28,18 @@
           <h3 data-i18n="mechanical.experience.printTitle">3D printing</h3>
         </div>
       </div>
-      {% include workshops/mechanical-rocket.svg %}
+      <div class="me-chapter-view">
+        <div class="me-chapters" role="group" aria-label="Workshop steps" data-i18n-aria-label="mechanical.experience.steps" hidden>
+          <button type="button" value="body" aria-pressed="true"><span data-i18n="mechanical.experience.body">Fuselage</span></button>
+          <button type="button" value="fins" aria-pressed="false"><span data-i18n="mechanical.experience.fins">Fins &amp; booster</span></button>
+          <button type="button" value="nose" aria-pressed="false"><span data-i18n="mechanical.experience.nose">Nose cone</span></button>
+          <button type="button" value="assembly" aria-pressed="false"><span data-i18n="mechanical.experience.assembly">Assembly</span></button>
+          <button type="button" value="drawing" aria-pressed="false"><span data-i18n="mechanical.experience.drawing">Drawing</span></button>
+          <button type="button" value="print" aria-pressed="false"><span data-i18n="mechanical.experience.print">3D printing</span></button>
+        </div>
+        {% include workshops/mechanical-rocket.svg %}
+      </div>
     </div>
   </div>
 </section>
-<script type="module" src="/js/mechanical-experience.js?v=cura-sweep"></script>
+<script type="module" src="/js/mechanical-experience.js?v=rocket-steps"></script>

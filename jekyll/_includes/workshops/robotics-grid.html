@@ -1,14 +1,16 @@
-<link rel="stylesheet" href="/css/robotics-grid.css?v=part-summary">
+<link rel="stylesheet" href="/css/robotics-grid.css?v=ide-toolbar">
 <section class="workshop-section-card" id="robotics-experience" aria-labelledby="experience-title" dir="ltr">
   <div class="workshop-section-card__header">
     <h2 class="workshop-section-card__title" id="experience-title" data-i18n="robotics.experience">Experience the Workshop</h2>
     <img src="/img/robotics-experience/safety-glasses.png" width="1964" height="185" alt="Safety glasses required">
   </div>
-  <p class="sg-intro" data-i18n-html="robotics.demo.intro"><strong>From zero to flight.</strong> Students build a controller, write the code and fly a real drone.</p>
   {% assign ide = "/img/robotics-experience" %}
   <div class="sg-panels">
     <section class="sg-parts" aria-labelledby="sg-parts-heading">
-      <h3 id="sg-parts-heading" data-i18n="robotics.demo.parts">Parts</h3>
+      <div class="sg-panel-heading">
+        <h3 id="sg-parts-heading" data-i18n="robotics.demo.parts">Parts</h3>
+        <p class="sg-summary" data-i18n="robotics.demo.partsSummary">Use real engineering prototyping components</p>
+      </div>
       <div class="sg-display sg-carousel" tabindex="0" role="group" aria-label="Workshop parts">
         <div class="sg-tray">
           {% assign items = "workshop-drone|Drone,ide-esp|ESP32,ide-large|Large breadboard,ide-button|Push buttons,ide-leds|LEDs,ide-slider|Altitude slider,ide-small|Small breadboard,ide-sensor|Motion sensor,ide-wires|Jumper wires,ide-usb|USB cable,ide-charger|Battery cable" | split: "," %}
@@ -22,13 +24,15 @@
       </div>
     </section>
     <section class="sg-build" aria-labelledby="sg-build-heading">
-      <h3 id="sg-build-heading" data-i18n="robotics.demo.build">Build</h3>
+      <div class="sg-panel-heading">
+        <h3 id="sg-build-heading" data-i18n="robotics.demo.build">Build</h3>
+        <p class="sg-summary" data-i18n="robotics.demo.buildSummary">Assemble and wire your own flight controller</p>
+      </div>
       <div class="sg-display">
         <svg viewBox="0 0 728 412" role="img" aria-label="The ESP32 ground controller and the smaller tilt controller wired as in the Drone IDE.">
           <g transform="translate(-2 -393)" fill="none" stroke-linejoin="round">
             <image class="sg-physical" href="{{ ide }}/ide-board.webp" x="124" y="564" width="585" height="200"/>
             <image href="{{ ide }}/ide-esp.webp" x="103" y="615" width="254" height="93"/>
-            <g id="sg-outline" opacity=".085"></g>
             <g id="sg-nets"></g>
             <g id="sg-remote-step" opacity="0">
               <g class="sg-diagram">
@@ -46,33 +50,45 @@
       </div>
       <div class="sg-views">
         <div class="sg-options" aria-hidden="true">
-          <span data-i18n="robotics.demo.diagram">Wiring diagram</span>
-          <span data-i18n="robotics.demo.labels">Labels</span>
-          <span data-i18n="robotics.demo.physical">Physical assembly</span>
+          <span><b data-i18n="robotics.demo.diagram">Wiring diagram</b> <small data-i18n="robotics.demo.diagramLevel">Advanced</small></span>
+          <span><b data-i18n="robotics.demo.labels">Labels</b> <small data-i18n="robotics.demo.labelsLevel">Intermediate</small></span>
+          <span><b data-i18n="robotics.demo.physical">Physical assembly</b> <small data-i18n="robotics.demo.physicalLevel">Beginner</small></span>
         </div>
         <input type="range" min="0" max="2" step="1" value="0" aria-label="Wiring guidance" data-i18n-aria-label="robotics.demo.guidance">
       </div>
       <p class="sr-only">Wire the green takeoff button.</p>
     </section>
     <section class="sg-code" aria-labelledby="sg-code-heading">
-      <h3 id="sg-code-heading" data-i18n="robotics.demo.code">Code</h3>
+      <div class="sg-panel-heading">
+        <h3 id="sg-code-heading" data-i18n="robotics.demo.code">Code</h3>
+        <p class="sg-summary" data-i18n="robotics.demo.codeSummary">Program your controller and create flight paths</p>
+      </div>
       <div class="sg-display">
         <div class="sg-bar">Robotics Workshop <span> | Drone IDE</span></div>
         <div class="sg-editor">
           <div class="sg-source-panel">
-            <div class="sg-tools"><span>Connected ✓</span><b>Upload</b></div>
+            <div class="sg-tools">
+              <span class="sg-connected">Connected ✅</span>
+              <span class="sg-command-label" hidden>Autonomous Flight Commands</span>
+              <button type="button" id="sg-upload" aria-controls="sg-log">Upload</button>
+            </div>
             <div class="sg-source" dir="ltr"></div>
           </div>
           <div class="sg-monitor">
-            <strong>Serial Monitor</strong>
-            <div class="sg-log" dir="ltr"></div>
+            <div class="sg-tools">
+              <strong>Serial Monitor</strong>
+              <button type="button" id="sg-clear" aria-controls="sg-log">Clear</button>
+            </div>
+            <div class="sg-log" id="sg-log" dir="ltr"></div>
+            <span class="sr-only" role="status"></span>
           </div>
         </div>
       </div>
     </section>
     <section class="sg-fly" aria-labelledby="sg-fly-heading">
-      <div class="sg-fly-title">
+      <div class="sg-panel-heading">
         <h3 id="sg-fly-heading" data-i18n="robotics.demo.fly">Fly</h3>
+        <p class="sg-summary" data-i18n="robotics.demo.flySummary">Pilot a drone using your controller and code</p>
         <div class="sg-modes" role="group" aria-label="Flight mode">
           <button type="button" data-i18n="robotics.demo.manual" aria-pressed="true">Manual</button>
           <button type="button" data-i18n="robotics.demo.auto" aria-pressed="false">Autonomous</button>
@@ -81,7 +97,7 @@
       <div class="sg-display">
         <svg class="sg-sky" viewBox="0 0 640 240" role="img" aria-label="Drone responding to its controllers">
           <ellipse class="sg-shadow" cy="222" rx="48" ry="5" fill="#dfe4ea"/>
-          <g class="sg-route" fill="none" stroke-linecap="round" stroke-width="4">
+          <g class="sg-route" display="none" fill="none" stroke-linecap="round" stroke-width="4">
             <path d="M132 200V130"/>
             <path d="M132 130L440 53"/>
             <path d="M440 53C570 20 570 151 440 151"/>
@@ -100,9 +116,16 @@
               <image href="{{ ide }}/ide-board.webp" x="124" y="564" width="585" height="200"/>
               <image href="{{ ide }}/ide-esp.webp" x="103" y="615" width="254" height="93"/>
               <g class="sg-wiring" fill="none"/>
-              <rect x="648" y="615" width="48" height="122" rx="5" fill="#525660" stroke="#232831" stroke-width="4"/>
-              <path d="M672 624V729" stroke="#cfd3da" stroke-width="13"/>
-              <g class="sg-knob"><rect x="634" y="-15" width="76" height="30" rx="4" fill="#15191f"/><path d="M636 0H708" stroke="white" stroke-width="6"/></g>
+              <!-- Match the IDE physical slider footprint and pin spacing. -->
+              <path d="M667.8 622V634M677 622V634M667.8 734V740" stroke="#555" stroke-width="5"/>
+              <rect x="659.9" y="633.6" width="24.9" height="100.8" rx="1" fill="#666" stroke="#434343"/>
+              <rect x="666.7" y="644.2" width="11.3" height="78.5" fill="#999" stroke="#434343"/>
+              <circle cx="672.3" cy="639" r="2.8" fill="#331f15"/>
+              <circle cx="672.3" cy="728.4" r="2.8" fill="#331f15"/>
+              <g class="sg-knob" transform="translate(0 711)">
+                <rect x="663.1" y="-11.5" width="18.5" height="23" fill="#111"/>
+                <path d="M663.1 0h18.5" stroke="white" stroke-width="6.7"/>
+              </g>
             </svg>
             <strong data-i18n="robotics.demo.ground">Ground controller</strong>
           </div>
@@ -122,4 +145,4 @@
     </section>
   </div>
 </section>
-<script type="module" src="/js/robotics-grid.js?v=part-summary"></script>
+<script type="module" src="/js/robotics-grid.js?v=ide-toolbar"></script>

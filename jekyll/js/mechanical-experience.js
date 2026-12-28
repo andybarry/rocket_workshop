@@ -8,6 +8,8 @@ marker.className = 'me-marker';
 marker.style.width = marker.style.height = (100 / columns) + '%';
 grid.parentElement.appendChild(marker);
 const captions = [...card.querySelectorAll('[data-scene]')];
+const chapters = card.querySelector('.me-chapters');
+const steps = [...chapters.querySelectorAll('button')];
 const rocket = card.querySelector('.me-rocket');
 const sliceWindow = rocket.querySelector('.me-slice-window');
 const layerEdge = rocket.querySelector('.me-layer-edge');
@@ -16,7 +18,6 @@ const models = [...card.querySelectorAll('[data-model]')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = reduced.matches;
 let inView = false;
-let queue = [];
 let current;
 let x, y;
 let frame;
@@ -42,12 +43,31 @@ function separateParts(amount) {
 }
 separateParts(1);
 
-function selectHighlight() {
-  if (!queue.length) queue = captions.filter(el => !el.dataset.failed);
-  if (!queue.length) return;
-  current = queue.shift();
-  const part = current.dataset.scene;
-  for (const el of captions) el.classList.toggle('me-current', el === current);
+// Use the selected chapter as the label for the corresponding rocket part.
+function connectChapter() {
+  const leader = rocket.querySelector('.me-leaders .me-lit');
+  if (!leader || !current) return;
+  const label = current.querySelector('span').getBoundingClientRect();
+  const start = new DOMPoint(label.right + 10, label.top + label.height / 2)
+    .matrixTransform(leader.getScreenCTM().inverse());
+  const dot = leader.querySelector('circle');
+  const x = dot.cx.baseVal.value, y = dot.cy.baseVal.value;
+  // Keep the diagonal clear of adjacent labels, even after translation.
+  const bend = Math.max(start.x, 65);
+  leader.querySelector('path').setAttribute('d', `M${start.x} ${start.y} H${bend} L${x - 28} ${y} H${x}`);
+}
+const layout = new ResizeObserver(connectChapter);
+layout.observe(rocket);
+for (const step of steps) layout.observe(step.querySelector('span'));
+
+function selectHighlight(chosen) {
+  // Continue in workshop order from the last chapter, including after a jump.
+  const next = steps.indexOf(current) + 1;
+  current = chosen || steps.slice(next).concat(steps.slice(0, next)).find(step => !step.disabled);
+  if (!current) return;
+  const part = current.value;
+  for (const step of steps) step.setAttribute('aria-pressed', String(step === current));
+  for (const el of captions) el.classList.toggle('me-current', el.dataset.scene === part);
 
   rocket.dataset.phase = part;
   separateParts(['body','fins','nose','assembly'].includes(part) ? 1 : 0);
@@ -55,13 +75,14 @@ function selectHighlight() {
   for (const model of models) {
     model.classList.toggle('me-lit', model.dataset.model === part);
   }
+  connectChapter();
   const cell = positions[part];
   scanStart = previous === columns * columns - 1 ? 0 : previous;
   scanSteps = (cell - scanStart + columns * columns) % (columns * columns);
-  scanDuration = Math.min(1800, 240 + scanSteps * 22);
+  scanDuration = chosen ? 0 : Math.min(1800, 240 + scanSteps * 22);
   scanTime = 0;
   previous = cell;
-  mark(scanStart);
+  mark(chosen ? cell : scanStart);
   marker.hidden = false;
   x = cell % columns;
   y = Math.floor(cell / columns);
@@ -69,6 +90,8 @@ function selectHighlight() {
   clip.style.opacity = 0;
   grid.style.transform = 'none';
   clip.src = new URL('cad-' + part + '.mp4?v=sequence4', grid.src).href;
+  // The clips have a 2.8-second lead-in for the automatic zoom.
+  if (chosen) clip.currentTime = 2.8;
   play();
 }
 
@@ -96,12 +119,12 @@ function animate(now) {
   // Follow the media clock so buffering and pausing also stop the camera.
   const time = clip.currentTime;
   const remaining = clip.duration - time;
-  if (current.dataset.scene === 'assembly') {
+  if (current.value === 'assembly') {
     const ease = v => .5 - .5*Math.cos(Math.PI*Math.min(1,Math.max(0,v)));
     separateParts(1 - ease((time-1)/2) + ease((time-4)/1.7) - ease((time-6)/2));
   }
-  if (current.dataset.scene === 'print') printLayers((time - 2.8) / 4.3);
-  const t = Math.max(0, Math.min(1, (time - .85) / 1.95, (remaining - .45) / 2.05));
+  if (current.value === 'print') printLayers((time - 2.8) / 4.3);
+  const t = reduced.matches ? 1 : Math.max(0, Math.min(1, (time - .85) / 1.95, (remaining - .45) / 2.05));
   if (fullSize && t === 1) return;
   fullSize = t === 1;
   marker.hidden = t > 0;
@@ -112,7 +135,7 @@ function animate(now) {
   grid.style.transform = fullSize ? 'none' : transform(pan, scale);
   clip.style.transform = transform((1 + pan) / columns, scale / columns);
   clip.style.outlineWidth = (t > 0 ? 2.5 * columns / scale : 0) + 'px';
-  clip.style.opacity = Math.min(1, time * 5, remaining * 5);
+  clip.style.opacity = reduced.matches ? 1 : Math.min(1, time * 5, remaining * 5);
 }
 
 function startVideo(video) {
@@ -133,14 +156,28 @@ function play() {
     return;
   }
   if (!current) return selectHighlight();
-  startVideo(grid);
+  if (!reduced.matches) startVideo(grid);
   if (scanTime >= scanDuration) startVideo(clip);
   frame = requestAnimationFrame(animate);
 }
 
-clip.addEventListener('ended', selectHighlight);
+for (const step of steps) {
+  step.addEventListener('click', () => {
+    paused = false;
+    selectHighlight(step);
+  });
+}
+chapters.hidden = false;
+clip.addEventListener('ended', () => {
+  if (reduced.matches) {
+    paused = true;
+    play();
+  } else {
+    selectHighlight();
+  }
+});
 clip.addEventListener('error', () => {
-  current.dataset.failed = 'true';
+  current.disabled = true;
   clip.style.opacity = 0;
   grid.style.transform = 'none';
   selectHighlight();

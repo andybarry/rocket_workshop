@@ -18,7 +18,11 @@ const ease = x => {
   return a * a * (3 - 2 * a);
 };
 const opacity = (node, value) => attr(node, 'opacity', value.toFixed(3));
-const captions = Object.fromEntries(['parts', 'build', 'fly'].map(key => [key, q('.sg-' + key + ' p')]));
+const captions = {
+  parts: q('.sg-part-summary'),
+  build: q('.sg-build .sr-only'),
+  fly: q('.sg-fly .sr-only')
+};
 const cap = (where, index, fallback) => {
   const label = window.SOI18n?.list('robotics.demo.' + where + 'Steps')?.[index] || fallback;
   const p = captions[where];
@@ -42,7 +46,7 @@ const descriptions = [
   'Connects the ESP32 to a laptop for programming.',
   'Recharges the drone’s battery between flights.'
 ];
-const partInterval = 6;
+const partInterval = 5;
 let activePart = 0, nextPart = partInterval, swipeStart = null;
 function displayPart(step) {
   const count = pieces.length;
@@ -76,14 +80,17 @@ tray.addEventListener('pointerup',e=>{
   if (swipeStart === null) return;
   const dx = e.clientX - swipeStart;
   swipeStart = null;
-  const pos = (e.clientX - tray.getBoundingClientRect().left) / tray.clientWidth;
-  movePart(Math.abs(dx) > 24 ? -Math.sign(dx) : pos < .25 ? -1 : pos > .75 ? 1 : 0);
+  if (Math.abs(dx) > 24) return movePart(-Math.sign(dx));
+  // Tapping either neighbor brings that part to the center.
+  const pos = (e.clientX - tray.getBoundingClientRect().left) / tray.clientWidth - .5;
+  const distance = Math.abs(pos);
+  movePart(Math.sign(pos) * (distance > .36 ? 2 : distance > .18 ? 1 : 0));
 });
 displayPart(0);
 
 // Page 24 shares the same ESP32 pin locations in the schematic and breadboard views.
 // Each step traces its signal path, places the IDE component, then shows its return.
-const nets = q('#sg-nets'), remote = q('#sg-remote-step'), guide = q('#sg-outline');
+const nets = q('#sg-nets'), remote = q('#sg-remote-step');
 const sprite = '/img/robotics-experience/ide-components.svg#';
 const buildOps = [];
 function wire(parent, d, stroke, start, duration, width = 4.6) {
@@ -122,7 +129,20 @@ channels.forEach(([pin, y, x, color, name, fill],i) => {
   for (const type of ['diagram','physical']) {
     svg(component,'use',{href:sprite+type+'-'+i,class:'sg-'+type});
   }
-  buildOps.push(t=>opacity(component,ease((t-start-1.12)/.35)));
+  // Place the IDE part at the wire end before switching to its symbol.
+  const part = svg(nets,'use',{href:sprite+'physical-'+i,class:'sg-diagram'});
+  const cx = slider ? 672 : x, cy = slider ? 684 : 715;
+  buildOps.push(t=>{
+    const local = t - start;
+    const placing = view === 0 && local >= 1.14 && local < 1.63;
+    opacity(component, view === 0 ? ease((local-1.53)/.1) : 1);
+    opacity(part, placing ? ease((local-1.14)/.09)*ease((1.63-local)/.09) : 0);
+    if (placing) {
+      const drop = 1 - ease((local-1.14)/.2);
+      const scale = 1 + (slider ? .32 : 1.05)*ease((1.57-local)/.16);
+      attr(part,'transform',`translate(${cx} ${cy-39*drop}) scale(${scale}) translate(${-cx} ${-cy})`);
+    }
+  });
   label([379,423,470,514,677,612,568][i],slider?598:661,name,fill,start+1.12);
   if (i === 0) {
     wire(nets,'M328.2 708V738','#783f04',1.48,.32);
@@ -140,7 +160,6 @@ channels.forEach(([pin, y, x, color, name, fill],i) => {
     wire(bus,`M${from} 738H${to}`,'#97cfd8',start+1.64,.7,1.35);
   }
 });
-for (const child of nets.children) guide.appendChild(child.cloneNode(true));
 
 // Page 21. The four returns use ground symbols on the schematic and the
 // negative rail on the physical board. The ten ribbon conductors arrive together.
@@ -225,7 +244,9 @@ input.addEventListener('input', ()=>chooseView(input.valueAsNumber));
 
 // Show excerpts from the student sketch and the IDE's sample flight, with
 // simulated Serial output in the same format as the ESP32 sketch.
-const editor = q('.sg-source'), log = q('.sg-log'), tools = q('.sg-tools');
+const editor = q('.sg-source'), log = q('.sg-log');
+const connected = q('.sg-connected'), commandLabel = q('.sg-command-label');
+const upload = q('#sg-upload'), serialStatus = q('.sg-monitor [role="status"]');
 const pilot = q('.sg-pilot'), commands = q('.sg-auto'), modes = qa('.sg-modes button');
 // Illustrative route using the IDE's roll, pitch, throttle, yaw, time and LED arguments.
 const flight = [
@@ -279,7 +300,8 @@ function code(index,p) {
   if (editing !== index) {
     activeRow?.classList.remove('active');
     if (editor.firstChild !== rows) editor.replaceChildren(rows);
-    tools.firstElementChild.textContent = auto ? 'Autonomous Flight Commands' : 'Connected ✓';
+    connected.hidden = auto;
+    commandLabel.hidden = !auto;
     edits.forEach(([n,initial,final],i)=>{
       if ((i>=6)===auto) write(n,i<index ? final : initial,i===4 ? final : initial);
     });
@@ -297,7 +319,7 @@ function code(index,p) {
   activeRow.classList.toggle('active',p>=.26);
   const target = Math.max(0,activeRow.offsetTop - editor.clientHeight*.36);
   editor.scrollTop = scrollFrom + (target-scrollFrom)*ease(p/.26);
-  tools.lastElementChild.classList.toggle('sg-upload',p>.8 && p<.95);
+  upload.classList.toggle('sg-upload',p>.8 && p<.95);
 }
 
 // Reproduce the ESP32's Serial.printf output with illustrative flight readings.
@@ -320,20 +342,55 @@ function serialMessage(tick) {
   const altitude = flying ? 130+Math.round(18*Math.sin(tick/3)) : 0;
   return `${String(tick*10).padStart(4)}: Pitch: ${pitch} Roll: ${roll}, Yaw:128, Altitude: ${String(altitude).padStart(3)}`;
 }
-let lastTick = -1;
+function appendSerial(message) {
+  const item = document.createElement('div');
+  item.textContent = message;
+  log.appendChild(item);
+  while (log.childElementCount > 14) log.firstChild.remove();
+}
+
+// Only the monitor pauses for a replay. Keep the code and flight in sync.
+let lastTick = -1, serialTimer = 0;
+function clearSerial() {
+  clearTimeout(serialTimer);
+  log.replaceChildren();
+  upload.removeAttribute('aria-busy');
+  serialStatus.textContent = 'Serial monitor cleared.';
+  serialTimer = setTimeout(() => { serialTimer = 0; }, 1600);
+}
+q('#sg-clear').addEventListener('click', clearSerial);
+upload.addEventListener('click', () => {
+  clearTimeout(serialTimer);
+  log.replaceChildren();
+  upload.setAttribute('aria-busy', 'true');
+  const messages = ['Uploading to ESP32...', 'Upload complete.', serialMessage(0), serialMessage(1), serialMessage(2)];
+  let step = 0;
+  function showNext() {
+    const message = messages[step++];
+    appendSerial(message);
+    log.scrollTop = log.scrollHeight;
+    serialStatus.textContent = message;
+    if (step < messages.length) {
+      serialTimer = setTimeout(showNext, 800);
+    } else {
+      upload.removeAttribute('aria-busy');
+      serialTimer = setTimeout(() => { serialTimer = 0; }, 1600);
+    }
+  }
+  showNext();
+});
 function serial(index,p) {
   const tick = index*6 + Math.floor(p*6);
   if (tick === lastTick) return;
   const next = tick === (lastTick+1)%(cycleSeconds*2) && lastTick>=0;
+  // Skip readings during a user action instead of restoring them after Clear.
+  lastTick = tick;
+  if (serialTimer) return;
   if (!next) log.replaceChildren();
   for(let i = next ? tick : Math.max(0,tick-10); i<=tick; i++){
-    const item = document.createElement('div');
-    item.textContent = serialMessage(i);
-    log.appendChild(item);
+    appendSerial(serialMessage(i));
   }
-  while(log.childElementCount>14) log.firstChild.remove();
   log.scrollTo({top:log.scrollHeight,behavior:next && !reduced.matches ? 'smooth' : 'instant'});
-  lastTick = tick;
 }
 // Use a static copy so changing Build's guidance cannot hide the flight controls.
 const diagram = nets.cloneNode(true);
@@ -342,7 +399,6 @@ diagram.querySelectorAll('.sg-diagram, use[href$="physical-4"]').forEach(node=>n
 diagram.querySelectorAll('[opacity]').forEach(node=>node.removeAttribute('opacity'));
 diagram.querySelectorAll('path').forEach(node=>node.removeAttribute('stroke-dasharray'));
 q('.sg-wiring').appendChild(diagram);
-svg(q('.sg-wiring'),'path',{d:'M672 615V738',stroke:'#555','stroke-width':5});
 pinOrder.forEach((pin,i)=>{
   const x = pilotPins[pin]-15;
   svg(q('.sg-tilt-wires'),'path',{d:`M${x} 113V${122+i*4.6}H-6`,stroke:ribbon[pin],'stroke-width':3.2});
@@ -354,7 +410,8 @@ function fly(t) {
   const auto = t >= 18;
   pilot.hidden = auto;
   commands.hidden = !auto;
-  attr(route,'visibility',auto?'visible':'hidden');
+  // Individual segments set their own visibility, so hide the whole route in Manual.
+  attr(route,'display',auto?'inline':'none');
   modes.forEach((button,i)=>attr(button,'aria-pressed',auto === (i === 1)));
   let x,y,angle,label,color;
   let heading = 1;
@@ -384,7 +441,7 @@ function fly(t) {
     y=200-143*height;
     angle=bank*12;
     color='red';
-    attr(knob,'transform',`translate(0 ${719-height*87})`);
+    attr(knob,'transform',`translate(0 ${711-height*55})`);
     attr(tilt,'transform',`rotate(${bank*12} 96 76)`);
     pilot.classList.toggle('steer',u>=2.4 && u<6.8);
     label=u<2.4?'Slider up':u<4.6?'Tilt right':u<6.8?'Tilt left':'Slider down';
@@ -416,7 +473,10 @@ modes.forEach((button,i)=>button.addEventListener('click',()=>{
 }));
 function render() {
   if (elapsed >= nextPart && swipeStart === null) { displayPart(1); nextPart = elapsed + partInterval; }
-  build(elapsed % 30);
+  // Hold each part for one second before continuing to the ground connection.
+  const cycle = elapsed % 37;
+  const step = Math.floor(cycle / 3.55);
+  build(cycle - Math.min(7, step + limit(cycle - step * 3.55 - 1.38)));
   showFlight((elapsed + offset) % cycleSeconds);
 }
 function tick(now) {
