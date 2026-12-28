@@ -49,9 +49,8 @@
     );
 
     // Fit Text Plugin for Main Header
-    // Skip the home hero headline — it uses CSS clamp/media queries (and
-    // i18n.js shrinks translations). FitText's 35px floor locked it on mobile.
-    $("h1").not(".home-room-hero__title, .workshop-session-title").fitText(
+    // These titles use responsive CSS instead of FitText's 35px minimum.
+    $("h1").not(".home-room-hero__title, .workshop-session-title, .privacy-page__card h1").fitText(
         1.2, {
             minFontSize: '35px',
             maxFontSize: '65px'

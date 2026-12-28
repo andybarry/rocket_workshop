@@ -5014,6 +5014,12 @@ iframe.discovery-location-explore__map {
     text-align: left;
 }
 
+.discovery-page-footer__bar-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: inherit;
+}
+
 .discovery-page-footer__copyright,
 .discovery-page-footer__bar-link,
 .discovery-page-footer__bar-right {
@@ -6246,7 +6252,6 @@ body.discovery-page--participants .discovery-plan .discovery-plan__icon {
     }
 
     .discovery-page-footer__bar-left {
-        flex-wrap: nowrap;
         flex: 0 1 auto;
         gap: 4px 8px;
     }
