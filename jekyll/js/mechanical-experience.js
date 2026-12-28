@@ -1,4 +1,4 @@
-import { columns, positions } from './mechanical-grid.js?v=cura-sweep';
+import { columns, positions } from './mechanical-grid.js?v=rocket-corner';
 // The mosaic is one video. Only its featured tile needs a second, full-resolution stream.
 const card = document.querySelector('#mechanical-experience');
 const grid = card.querySelector('.me-grid');

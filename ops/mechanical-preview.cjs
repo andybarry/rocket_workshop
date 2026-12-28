@@ -58,7 +58,7 @@ const stages = [
   ['assembly'], ['drawing'], ['printing']
 ];
 for (const group of stages) {
-  const finale = group.includes('printing') ? ['assembly/launch', 'printing/slicer-preview'] : [];
+  const finale = group.includes('printing') ? ['printing/slicer-preview', 'assembly/launch'] : [];
   const ids = [...lessons].filter(id => group.includes(id.split('/')[0]) && id !== 'assembly/launch' && !finale.includes(id));
   const slots = Math.ceil((ids.length + finale.length) / side) * side - finale.length;
   for (let i = 0; i < slots; i++) tiles.push(ids[Math.floor(i * ids.length / slots)]);

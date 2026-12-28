@@ -129,20 +129,8 @@ channels.forEach(([pin, y, x, color, name, fill],i) => {
   for (const type of ['diagram','physical']) {
     svg(component,'use',{href:sprite+type+'-'+i,class:'sg-'+type});
   }
-  // Place the IDE part at the wire end before switching to its symbol.
-  const part = svg(nets,'use',{href:sprite+'physical-'+i,class:'sg-diagram'});
-  const cx = slider ? 672 : x, cy = slider ? 684 : 715;
-  buildOps.push(t=>{
-    const local = t - start;
-    const placing = view === 0 && local >= 1.14 && local < 1.63;
-    opacity(component, view === 0 ? ease((local-1.53)/.1) : 1);
-    opacity(part, placing ? ease((local-1.14)/.09)*ease((1.63-local)/.09) : 0);
-    if (placing) {
-      const drop = 1 - ease((local-1.14)/.2);
-      const scale = 1 + (slider ? .32 : 1.05)*ease((1.57-local)/.16);
-      attr(part,'transform',`translate(${cx} ${cy-39*drop}) scale(${scale}) translate(${-cx} ${-cy})`);
-    }
-  });
+  // Reveal the symbol in place between the signal wire and the ground return.
+  buildOps.push(t => opacity(component, ease((t - start - 1.14) / .2)));
   label([379,423,470,514,677,612,568][i],slider?598:661,name,fill,start+1.12);
   if (i === 0) {
     wire(nets,'M328.2 708V738','#783f04',1.48,.32);
@@ -251,14 +239,14 @@ const pilot = q('.sg-pilot'), commands = q('.sg-auto'), modes = qa('.sg-modes bu
 // Illustrative route using the IDE's roll, pitch, throttle, yaw, time and LED arguments.
 const flight = [
   ['Take off',50,55,50,500,'blue'],
-  ['Forward',65,50,50,1500,'green'],
-  ['Right turn · 180°',65,50,100,1500,'purple'],
-  ['Return',65,50,50,1500,'orange'],
+  ['Fly forward',65,50,50,1500,'green'],
+  ['Turn right 180°',65,50,100,1500,'purple'],
+  ['Fly back',65,50,50,1500,'orange'],
   ['Land',50,25,50,750,'yellow']
 ].map(([label,pitch,throttle,yaw,ms,color])=>{
   const command = `holdCommand(50, ${pitch}, ${throttle}, ${yaw}, ${ms}, "${color}");`;
   const line = document.createElement('div');
-  line.innerHTML = syntax(command);
+  line.innerHTML = `<span>${syntax(command)}</span> <span class="sg-comment">// ${label}</span>`;
   commands.appendChild(line);
   return {command,label,pitch,throttle,yaw,ms,color,line};
 });

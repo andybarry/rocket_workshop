@@ -37,21 +37,32 @@
 .sg-panels {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    background: var(--edge);
-    border: 1px solid var(--edge);
-    border-radius: 12px;
-    overflow: hidden;
+    grid-auto-rows: 1fr;
+    gap: 8px;
 }
 .sg-panels > section {
+    position: relative;
     container-type: inline-size;
     padding: 0;
     margin: 0;
     min-width: 0;
+    border: 1px solid var(--edge);
+    border-radius: 12px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     background: white;
+}
+/* Paint a softer version of the homepage glow over each animation layer. */
+.sg-panels > section::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+        inset 0 0 16px rgba(67, 67, 67, 0.038),
+        inset 0 0 6px rgba(67, 67, 67, 0.047);
 }
 .sg-panel-heading {
     display: grid;
@@ -306,16 +317,30 @@
 .sg-pilot > div + div { border-left:1px solid var(--edge); }
 .sg-pilot svg { width:100%; height:100%; min-height:0; }
 .sg-pilot strong { font:600 clamp(11px,3.5cqi,16px)/1.3 Roboto,Arial,sans-serif; padding-bottom:1.4cqi; color:#586677; }
-.sg-pilot:not(.steer) > div:first-child strong, .sg-pilot.steer > div:last-child strong { color:#195fc9; }
-.sg-pilot:not(.steer) > div:first-child, .sg-pilot.steer > div:last-child { background:#f4f8ff; }
+.sg-pilot:not(.steer) > div:first-child strong, .sg-pilot.steer > div:last-child strong { color:var(--ink); }
+.sg-pilot:not(.steer) > div:first-child, .sg-pilot.steer > div:last-child { background:#f0f0f0; }
 .sg-auto {
     display: grid;
+    grid-template-columns: max-content 1fr;
     grid-template-rows: repeat(5,1fr);
-    font: 400 clamp(9px,3cqi,15px)/1.15 Consolas, "Courier New", monospace;
+    font: 400 min(2.4cqi, 13px)/1.15 Consolas, Menlo, Monaco, "Lucida Console", "Liberation Mono", "DejaVu Sans Mono", "Bitstream Vera Sans Mono", "Courier New", monospace;
     padding: .6cqi 1.4cqi;
     background: #fafbfc;
 }
-.sg-auto > div { align-content: center; padding-left: .46em; border-left: 3px solid transparent; white-space: pre; }
+.sg-auto > div {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: 1ch;
+    align-items: center;
+    padding-inline: .46em;
+    border-left: 3px solid transparent;
+    white-space: nowrap;
+}
+.sg-auto .sg-comment {
+    color: #808080;
+    text-transform: lowercase;
+}
 .sg-auto .current { background: #fff5c9; border-color: #f05f40; }
 
 @media (prefers-reduced-motion: reduce) { .sg-options::before { transition: none; } }
@@ -375,7 +400,6 @@
     .evo-label h3 { font-size: clamp(18px, 5.7cqi, 23px); }
 }
 @container (max-width: 300px) {
-    .sg-auto { font-size: 3.22cqi; }
     .sg-modes button { padding: .35em .42em; }
 }
 @media (max-width: 500px) {
