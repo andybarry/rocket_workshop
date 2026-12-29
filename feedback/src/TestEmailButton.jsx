@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Mail, X } from 'lucide-react'
 
 const messages = {
-  ACCEPTED: 'Resend accepted the test. Check rkipp@stageoneeducation.com.',
+  ACCEPTED: 'Gmail accepted the test. Check rkipp@stageoneeducation.com.',
   COOLDOWN: 'A test was just requested. Please wait one minute before trying again.',
-  NOT_CONFIGURED: 'Test email is not configured yet. Check the sender and server settings.',
+  NOT_CONFIGURED: 'Gmail setup is incomplete. Connect the reporting account to enable test emails.',
   UNAUTHORIZED: 'Please sign in again as an administrator.',
-  SEND_FAILED: 'Resend did not accept this test. Check the sender and email quota.',
+  SEND_FAILED: 'The message could not be sent. Check Gmail authorization and sending limits.',
   UNCONFIRMED: 'Delivery could not be confirmed. Check your inbox before trying again.'
 }
 

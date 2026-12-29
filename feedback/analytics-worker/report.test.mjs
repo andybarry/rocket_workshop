@@ -12,6 +12,7 @@ import { sampleReport } from '../src/analytics/sample.js'
 import { finishDays, reportingClock } from './audience.js'
 import { checkStorage } from './storage.js'
 import { deliver, weeklyReport } from './mail.js'
+import { inbox, sendEmail, sendScope, tokenEndpoint } from './gmail.js'
 
 function database() {
   const sqlite = new Database(':memory:')
@@ -336,15 +337,45 @@ test('Concurrent checks cannot move a second month and the open month is never s
   assert.deepEqual(DB.sqlite.prepare('SELECT day FROM website_days').pluck().all(),['2026-06-01'])
 })
 
-const sending={MAIL_ENABLED:'true',RESEND_FROM:'analytics@reports.stageoneeducation.com',RESEND_API_KEY:'test-key'}
-test('Weekly report uses Feedback numbers, incomplete coverage and a stable send key across retries',async t=>{
+const auth={account:inbox,clientId:'demo.apps.googleusercontent.com',clientSecret:'test-key',refreshToken:'mock-refresh'}
+const sending={MAIL_ENABLED:'true',GMAIL_OAUTH:JSON.stringify(auth)}
+function grant(init) {
+  assert.equal(init.method,'POST')
+  assert.equal(init.redirect,'manual')
+  assert.deepEqual(Object.fromEntries(init.body),{
+    grant_type:'refresh_token',client_id:auth.clientId,client_secret:auth.clientSecret,refresh_token:auth.refreshToken
+  })
+  return Response.json({access_token:'temporary',token_type:'Bearer',scope:sendScope})
+}
+function submitted(url,init) {
+  assert.equal(url,'https://gmail.googleapis.com/gmail/v1/users/me/messages/send')
+  assert.equal(init.headers.Authorization,'Bearer temporary')
+  assert.equal(init.redirect,'manual')
+  assert.equal(init.method,'POST')
+  const {raw}=JSON.parse(init.body)
+  assert.match(raw,/^[a-zA-Z0-9_-]+$/)
+  const mail=Buffer.from(raw,'base64url').toString()
+  const id=mail.match(/Message-ID: <([a-z0-9-]+)@stageoneeducation.com>/)[1]
+  const [head,plain,html]=mail.split('--stageone_'+id)
+  assert.match(head,/From: Stage One Education <rkipp@stageoneeducation\.com>/)
+  assert.doesNotMatch(head,/^(?:Bcc|Cc|Reply-To):/im)
+  const to=Array.from(head.matchAll(/^To: (.+)$/gm),m=>m[1])
+  const subject=Array.from(head.matchAll(/=\?UTF-8\?B\?([^?]+)\?=/g),m=>Buffer.from(m[1],'base64').toString()).join('')
+  const decode=s=>Buffer.from(s.split('\r\n\r\n')[1],'base64').toString()
+  assert.match(plain,/text\/plain/)
+  assert.match(html,/text\/html/)
+  return {id,body:{to,subject,text:decode(plain),html:decode(html)}}
+}
+test('Weekly report uses Feedback numbers, incomplete coverage and a consistent Gmail message ID on quota retries',async t=>{
   const env={...setup(t),...sending,COLLECTION_ENABLED:'true'}
   const original=globalThis.fetch
   t.after(()=>{globalThis.fetch=original})
   const calls=[]
   globalThis.fetch=async(url,init)=>{
-    calls.push([url,init.headers['Idempotency-Key'],JSON.parse(init.body)])
-    if(calls.length===1)throw Error('ambiguous timeout')
+    if(url===tokenEndpoint)return grant(init)
+    const {id,body}=submitted(url,init)
+    calls.push([url,id,body])
+    if(calls.length===1)return new Response(null,{status:429})
     return Response.json({id:'stub'})
   }
   await view(env,undefined,'/','2026-06-08T03:59:00Z')
@@ -360,7 +391,7 @@ test('Weekly report uses Feedback numbers, incomplete coverage and a stable send
   assert.equal(calls.length,2)
   assert.deepEqual(calls[1],calls[0])
   const [url,key,payload]=calls[0]
-  assert.equal(url,'https://api.resend.com/emails')
+  assert.equal(url,'https://gmail.googleapis.com/gmail/v1/users/me/messages/send')
   assert.equal(key,'weekly-2026-06-01')
   assert.deepEqual(payload.to,['rkipp@stageoneeducation.com'])
   assert.equal(payload.text,weeklyReport(prepared).text)
@@ -424,7 +455,7 @@ test('Missing and stale health readings cannot produce an all-clear or zero stor
   assert.match(old.text,/Last archive check  Jun 7, 2:17 AM ET · Stale/)
 })
 
-test('Failed delivery is independent of archiving. Retries end before the provider deduplication window closes',async t=>{
+test('Failed token exchange is independent of archiving. Older notices expire without being sent',async t=>{
   const {env,run,months,mail}=storageFixture(t)
   await run(450,392)
   const send=async()=>new Response(null,{status:503})
@@ -484,10 +515,9 @@ function surveyJob(t,counts) {
       if(state.unavailable)return new Response(null,{status:state.unavailable})
       return Response.json({date:state.date,counts:state.counts})
     }
-    assert.equal(url,'https://api.resend.com/emails')
-    assert.equal(options.redirect,'manual')
-    state.mail.push({id:options.headers['Idempotency-Key'],body:JSON.parse(options.body)})
-    if(state.retry)throw Error('ambiguous timeout')
+    if(url===tokenEndpoint)return grant(options)
+    state.mail.push(submitted(url,options))
+    if(state.retry)return new Response(null,{status:429})
     return Response.json({id:'stub'})
   }
   state.run=at=>worker.scheduled({scheduledTime:Date.parse(at),cron:'0 * * * *'},env)
@@ -581,9 +611,9 @@ function testButtons(t) {
   const calls=[]
   t.after(()=>{globalThis.fetch=original})
   globalThis.fetch=async(url,init)=>{
-    assert.equal(url,'https://api.resend.com/emails')
-    assert.equal(init.redirect,'manual')
-    calls.push({body:JSON.parse(init.body),key:init.headers['Idempotency-Key']})
+    if(url===tokenEndpoint)return grant(init)
+    const {id,body}=submitted(url,init)
+    calls.push({body,key:id})
     return Response.json({id:'mock-id'})
   }
   const request=(kind,token=env.TEST_EMAIL_TOKEN,props={})=>worker.fetch(
@@ -624,7 +654,7 @@ test('Manual mail rejects website credentials, custom content, unknown reports a
   assert.equal((await request('analytics?to=other')).status,404)
   assert.equal((await request('analytics',undefined,{method:'GET'})).status,404)
   assert.equal((await request('feedback',undefined,{body:'{"to":"other@example.test"}'})).status,400)
-  env.RESEND_API_KEY=''
+  env.GMAIL_OAUTH=''
   assert.equal((await request('analytics')).status,503)
   env.TEST_EMAIL_TOKEN=env.REPORT_TOKEN
   assert.equal((await request('analytics')).status,401)
@@ -637,9 +667,47 @@ test('A failed test is not retried on the next schedule, and provider errors sta
   const failed=await request('feedback')
   assert.equal(failed.status,502)
   assert.deepEqual(await failed.json(),{code:'SEND_FAILED'})
-  globalThis.fetch=async()=>{throw Error('timeout')}
+  globalThis.fetch=async(url,init)=>{if(url===tokenEndpoint)return grant(init);throw Error('timeout')}
   const timeout=await request('analytics')
   assert.deepEqual(await timeout.json(),{code:'UNCONFIRMED'})
   assert.equal((await request('feedback')).status,429)
   assert.equal(env.DB.sqlite.prepare('SELECT count(*) FROM website_mail').pluck().get(),0)
+})
+
+test('Gmail uses a fixed recipient, requires matching credentials and rejects header injection',async()=>{
+  const payload={subject:'Stage One • Health – June ☀',text:'ü'.repeat(9000),html:'<p>OK</p>',to:['other@example.com']}
+  let requests=0
+  const send=async(url,init)=>{
+    requests++
+    if(url===tokenEndpoint)return grant(init)
+    const {body}=submitted(url,init)
+    assert.deepEqual(body,{...payload,to:['rkipp@stageoneeducation.com']})
+    return Response.json({id:'accepted'})
+  }
+  for (const secret of ['','invalid',JSON.stringify({...auth,account:'unrelated@example.com'})]) {
+    assert.equal(await sendEmail({GMAIL_OAUTH:secret},'demo',payload,send),false)
+  }
+  await assert.rejects(sendEmail(sending,'demo',{...payload,subject:'ok\r\nBcc: third@example.com'},send))
+  assert.equal(requests,0)
+  assert.equal(await sendEmail(sending,'demo',payload,send),true)
+  assert.equal(requests,2)
+})
+
+test('Ambiguous Gmail deliveries stop for review even with overlapping schedulers',async t=>{
+  const {env,run,mail}=storageFixture(t)
+  await run(450,392)
+  const workerEnv={...env,...sending}
+  let submittedCount=0
+  const send=async(url,init)=>{
+    if(url===tokenEndpoint)return grant(init)
+    submitted(url,init)
+    submittedCount++
+    throw Error('Timeout after POST')
+  }
+  const before=mail().length
+  assert.ok(before>0)
+  await Promise.all([deliver(workerEnv,new Date(time),send),deliver(workerEnv,new Date(time),send)])
+  await deliver(workerEnv,new Date(Date.parse(time)+3600000),send)
+  assert.equal(submittedCount,before)
+  assert.ok(mail().every(row=>row.attempts===8 && !row.sent))
 })

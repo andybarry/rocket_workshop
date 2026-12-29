@@ -1,6 +1,6 @@
 import { dailyAudience, dailyQuotas, dateLabel, estimateNote, fmt, pageAudience, pct, storageLimitMB, totals } from '../src/analytics/report.js'
+import { inbox, sendEmail, senderReady } from './gmail.js'
 
-const inbox='rkipp@stageoneeducation.com'
 const dashboard='https://input.stageoneeducation.com/feedback?view=analytics'
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 
@@ -133,40 +133,34 @@ export function storageMessage(level,state) {
   ],state.paused||'The current month remains intact. Monthly totals are available in Feedback.')
 }
 
-export const senderReady=env=>!!env.RESEND_API_KEY &&
-  /^[a-z0-9._+-]+@[a-z0-9-]+\.stageoneeducation\.com$/i.test(env.RESEND_FROM||'')
 export const mailReady=env=>env.MAIL_ENABLED==='true' && senderReady(env)
-
-// Always use the configured sender and a single fixed recipient. Neither
-// scheduled messages nor manual tests can override these through the payload.
-export async function sendEmail(env,id,{html,text,subject},send=fetch) {
-  const response=await send('https://api.resend.com/emails',{
-    method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),
-    headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':id},
-    body:JSON.stringify({from:env.RESEND_FROM,to:[inbox],subject,html,text})
-  })
-  return response.ok && !!(await response.json()).id
-}
 
 export function enqueue(db,id,now,content) {
   return db.prepare('INSERT OR IGNORE INTO website_mail(id,created,payload) VALUES(?,?,?)')
     .bind(id,now.toISOString(),JSON.stringify(content))
 }
 
-// Keep the exact payload and the same provider key across retries. Bound retries
-// to less than Resend's 24-hour idempotency window, including ambiguous timeouts.
+// Gmail has no idempotency key. Atomically move an item to the review state
+// before attempting it. Reopen it only on a definite rejection. This also
+// prevents overlapping hourly runs from submitting the same report twice.
 export async function deliver(env,now,send=fetch) {
   if (!mailReady(env)) return
   const {DB}=env
   const cutoff=new Date(+now-23*3600000).toISOString()
-  const {results}=await DB.prepare(`SELECT id,payload FROM website_mail
+  const {results}=await DB.prepare(`SELECT id,payload,attempts FROM website_mail
     WHERE sent IS NULL AND created>=? AND attempts<8 ORDER BY created LIMIT 4`).bind(cutoff).all()
-  for (const {id,payload} of results) {
-    await DB.prepare('UPDATE website_mail SET attempts=attempts+1 WHERE id=? AND sent IS NULL').bind(id).run()
+  for (const {id,payload,attempts} of results) {
+    const claim=await DB.prepare('UPDATE website_mail SET attempts=8 WHERE id=? AND attempts=? AND sent IS NULL')
+      .bind(id,attempts).run()
+    if ((claim.meta?.changes??claim.changes)!==1) continue
     try {
       if(await sendEmail(env,id,JSON.parse(payload),send)) {
-        await DB.prepare('UPDATE website_mail SET sent=?,payload=NULL WHERE id=?').bind(now.toISOString(),id).run()
+        await DB.prepare('UPDATE website_mail SET sent=?,payload=NULL,attempts=? WHERE id=?')
+          .bind(now.toISOString(),attempts+1,id).run()
+      } else {
+        await DB.prepare('UPDATE website_mail SET attempts=? WHERE id=? AND sent IS NULL')
+          .bind(attempts+1,id).run()
       }
-    } catch { /* Leave queued. Never log credentials or provider responses. */ }
+    } catch { /* Keep it flagged for review. No provider responses or tokens in logs. */ }
   }
 }

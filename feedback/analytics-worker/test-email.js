@@ -1,5 +1,6 @@
 import { easternDay, shift } from '../src/analytics/report.js'
-import { feedbackSummary, weeklyReport, senderReady, sendEmail } from './mail.js'
+import { feedbackSummary, weeklyReport } from './mail.js'
+import { senderReady, sendEmail } from './gmail.js'
 
 // Use the same templates as scheduled mail, with synthetic data only.
 function sampleWeek(now,today) {

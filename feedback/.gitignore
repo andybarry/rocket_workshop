@@ -20,6 +20,8 @@ analytics-worker/wrangler.jsonc
 analytics-worker/.dev.vars*
 analytics-worker/.env*
 analytics-worker/.wrangler-logs/
+client_secret*.json
+credentials.json
 
 # Editor directories and files
 .vscode/*
