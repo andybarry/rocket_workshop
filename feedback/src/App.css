@@ -610,6 +610,67 @@ html, body {
   opacity: 0.7;
 }
 
+.feedback-dashboard .analytics-entry {
+  color: white;
+  background: rgb(255 255 255 / 20%);
+  border: 1px solid rgb(255 255 255 / 30%);
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  border-radius: 4px;
+  margin-right: 10px;
+  padding: 4px 8px;
+  font: 500 12px Roboto, sans-serif;
+}
+.feedback-dashboard .analytics-entry:hover { background: rgb(255 255 255 / 32%); }
+.feedback-dashboard .analytics-entry:focus-visible { outline: 2px solid white; }
+.feedback-dashboard .header-right button {
+  transition-property: background-color, border-color, transform;
+}
+@media screen and (max-width: 990px) {
+  .feedback-dashboard .header-bar:has(.analytics-entry) {
+    height: auto;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-block: 6px;
+  }
+  .feedback-dashboard .header-bar:has(.analytics-entry) .header-center { display: none; }
+  .feedback-dashboard .header-bar:has(.analytics-entry) .header-right {
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .feedback-dashboard .analytics-entry { margin: 0; }
+}
+/* Keep the two dashboard titles together when the admin actions need a second row. */
+@media screen and (max-width: 950px) {
+  .feedback-dashboard .header-bar:has(.analytics-entry) .header-left {
+    flex: 1 0 100%;
+    justify-content: flex-start;
+  }
+  .feedback-dashboard .header-bar:has(.analytics-entry) .header-left > span {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+  .feedback-dashboard .header-bar:has(.analytics-entry) .header-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .feedback-dashboard .header-bar:has(.analytics-entry) .logout-btn { margin-left: auto !important; }
+}
+@media screen and (max-width: 600px) {
+  .feedback-dashboard .analytics-entry,
+  .feedback-dashboard .header-bar:has(.analytics-entry) .instructor-feedback-btn {
+    padding-inline: 5px;
+    font-size: 11px;
+    margin-right: 0;
+  }
+}
+
 .instructor-feedback-btn {
   background: rgba(255, 255, 255, 0.2);
   color: white;

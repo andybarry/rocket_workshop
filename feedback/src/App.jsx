@@ -1,7 +1,11 @@
-import { useState, useEffect, useRef } from 'react'
+import { lazy, Suspense, useState, useEffect, useRef } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import './App.css'
+import FeedbackHeader from './FeedbackHeader'
 import Login from './Login'
 import { SITE_CONFIG } from './config'
+
+const WebsiteAnalytics = lazy(() => import('./analytics/Dashboard'))
 
 // Print-safe primitives.
 //
@@ -141,6 +145,13 @@ function FitSelect({ id, value, onChange, disabled, options, selected }) {
 }
 
 function App() {
+  const [params, setParams] = useSearchParams()
+  function showAnalytics(open) {
+    const next = new URLSearchParams(params)
+    if (open) next.set('view', 'analytics')
+    else next.delete('view')
+    setParams(next, { replace: !open })
+  }
   // Authentication state
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [sessionId, setSessionId] = useState(null)
@@ -1241,14 +1252,18 @@ function App() {
     return <Login onLogin={handleLogin} />
   }
 
+  if (isAdmin && params.get('view') === 'analytics') {
+    return (
+      <Suspense fallback={<div role="status">Loading Website Analytics…</div>}>
+        <WebsiteAnalytics sessionId={sessionId} onBack={() => showAnalytics(false)}
+          onLogout={handleLogout} />
+      </Suspense>
+    )
+  }
+
   return (
     <div className="app feedback-dashboard">
-      <header className="header-bar">
-        <div className="header-left">
-          <span><strong>STAGE ONE EDUCATION</strong> <span className="header-separator">|</span> <span className="header-page-name">Workshop Feedback</span></span>
-        </div>
-        <div className="header-center"></div>
-        <div className="header-right">
+      <FeedbackHeader title="Workshop Feedback" onLogout={handleLogout}>
           {isAdmin && (
             <>
               <button 
@@ -1294,6 +1309,14 @@ function App() {
             </>
           )}
           {isAdmin && (
+            <button type="button" className="analytics-entry" onClick={() => showAnalytics(true)}>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                <path d="M2 2v12h12M5 10V7m4 3V3m4 7V5" />
+              </svg>
+              Website Analytics
+            </button>
+          )}
+          {isAdmin && (
             <button
               className="instructor-feedback-btn"
               onClick={() => window.open('/instructor-feedback-survey.html', '_blank')}
@@ -1301,15 +1324,7 @@ function App() {
               Instructor Feedback Survey
             </button>
           )}
-          <button 
-            className="logout-btn"
-            onClick={handleLogout}
-            title="Logout"
-          >
-            Logout
-          </button>
-        </div>
-      </header>
+      </FeedbackHeader>
       <main className="feedback-scroll-area">
       <div className="specific-feedback-title">
         <div className="dropdown-and-button-wrapper">

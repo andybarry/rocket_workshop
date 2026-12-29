@@ -204,6 +204,9 @@
                 if (window.StageOneState) {
                     window.StageOneState.track("plan_workshop_form_submitted", window.StageOneState.eventParams(state, source));
                 }
+                if (document.querySelector('script[data-public-page]')) {
+                    document.dispatchEvent(new Event("stageone:plan-accepted"));
+                }
                 window.location.assign("/plan-a-workshop/thank-you/");
             }).catch(showFailure);
         });

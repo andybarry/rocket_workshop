@@ -439,6 +439,40 @@ app.get('/api/stats', authenticate, requireAdmin, (req, res) => {
   }
 });
 
+// The reporting token stays on this server. Feedback never receives public
+// measurement events and no analytics data is written to the survey database.
+app.get('/api/website-analytics', authenticate, requireAdmin, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const { from, to } = req.query;
+  const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  if (!date(from) || !date(to) || from < '2000-01-01' || from > to || to > new Date().toISOString().slice(0,10)
+      || Date.parse(to) - Date.parse(from) > 1826 * 86400000) {
+    return res.status(400).json({ code: 'INVALID_RANGE' });
+  }
+  const endpoint = process.env.WEBSITE_ANALYTICS_URL;
+  const token = process.env.WEBSITE_ANALYTICS_TOKEN;
+  if (!endpoint || !token) return res.status(503).json({ code: 'NOT_CONFIGURED' });
+  try {
+    const url = new URL('/report', endpoint);
+    const local = !IS_PRODUCTION && ['localhost','127.0.0.1'].includes(url.hostname);
+    if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) throw new Error('HTTPS required');
+    url.search = new URLSearchParams({ from, to });
+    const response = await fetch(url, {
+      headers: { Authorization: 'Bearer ' + token },
+      redirect: 'error', signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) throw new Error('Unavailable');
+    const report = await response.json();
+    if (!Array.isArray(report.series) || report.sample || report.from !== from || report.to !== to) {
+      throw new Error('Invalid response');
+    }
+    return res.json(report);
+  } catch {
+    return res.status(503).json({ code: 'REPORT_UNAVAILABLE' });
+  }
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ 

@@ -110,7 +110,8 @@
     <script src="/js/workshop-page-context.js"></script>
     <script src="/js/plan-workshop-form.js?v=20260914b"></script>
     <script src="/js/plan-workshop-modal.js"></script>
-    <script src="/js/contact-email-modal.js?v=20260914b"></script>
+    <script src="/js/contact-email-modal.js?v=20260914b"></script>{% if site.website_analytics_enabled == true and site.data.analytics_pages[page.url] %}
+    <script async src="/js/site-usage.js" referrerpolicy="no-referrer" data-public-page="{{ page.url | escape }}"></script>{% endif %}
 </body>
 
 </html>
