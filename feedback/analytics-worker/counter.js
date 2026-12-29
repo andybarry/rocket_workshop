@@ -154,9 +154,12 @@ export function increment(db,counts,now) {
 }
 
 export async function collect(request,env) {
-  const skip=()=>new Response(null,{status:204,headers:{'Cache-Control':'no-store'}})
-  if(!origins.includes(request.headers.get('Origin')) ||
-     request.headers.get('DNT')==='1' || request.headers.get('Sec-GPC')==='1' ||
+  const origin=request.headers.get('Origin')
+  const headers={'Cache-Control':'no-store',Vary:'Origin'}
+  const skip=()=>new Response(null,{status:204,headers})
+  if(!origins.includes(origin))return skip()
+  headers['Access-Control-Allow-Origin']=origin
+  if(request.headers.get('DNT')==='1' || request.headers.get('Sec-GPC')==='1' ||
      request.headers.get('Content-Type')?.split(';')[0]!=='text/plain' ||
      !/^\d{1,3}$/.test(request.headers.get('Content-Length')||'') ||
      /bot\b|spider|crawler|headless/i.test(request.headers.get('User-Agent')||'')) return skip()

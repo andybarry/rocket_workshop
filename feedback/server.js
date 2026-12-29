@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import FeedbackDB from './database/db.js';
 import crypto from 'crypto';
+import { lstatSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -441,6 +443,23 @@ app.get('/api/stats', authenticate, requireAdmin, (req, res) => {
 
 // The reporting token stays on this server. Feedback never receives public
 // measurement events and no analytics data is written to the survey database.
+function reportConfiguration() {
+  const endpoint = process.env.WEBSITE_ANALYTICS_URL;
+  const token = process.env.WEBSITE_ANALYTICS_TOKEN;
+  if (endpoint || token || !IS_PRODUCTION) return { endpoint, token };
+  // Optional owner-only config outside the release and the web root.
+  try {
+    const path = join(homedir(), '.config', 'stageone-feedback', 'reports.json');
+    const info = lstatSync(path);
+    if (!info.isFile() || info.uid !== process.getuid() || (info.mode & 0o077) || info.size > 1024) return {};
+    const report = JSON.parse(readFileSync(path, 'utf8'));
+    if (report.endpoint === 'https://stageone-analytics.rkipp.workers.dev' &&
+        typeof report.token === 'string' && /^[0-9a-f]{64}$/i.test(report.token)) return report;
+  } catch { /* Missing configuration must not affect surveys. */ }
+  return {};
+}
+const reportConfig = reportConfiguration();
+
 app.get('/api/website-analytics', authenticate, requireAdmin, async (req, res) => {
   res.set('Cache-Control', 'private, no-store');
   const { from, to } = req.query;
@@ -450,8 +469,7 @@ app.get('/api/website-analytics', authenticate, requireAdmin, async (req, res) =
       || Date.parse(to) - Date.parse(from) > 1826 * 86400000) {
     return res.status(400).json({ code: 'INVALID_RANGE' });
   }
-  const endpoint = process.env.WEBSITE_ANALYTICS_URL;
-  const token = process.env.WEBSITE_ANALYTICS_TOKEN;
+  const { endpoint, token } = reportConfig;
   if (!endpoint || !token) return res.status(503).json({ code: 'NOT_CONFIGURED' });
   try {
     const url = new URL('/report', endpoint);

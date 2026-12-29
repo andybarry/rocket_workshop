@@ -4,6 +4,8 @@
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
   "preview_urls": false,
+  "vars": { "COLLECTION_ENABLED": "false" },
+  "triggers": { "crons": ["17 2 * * *"] },
   "d1_databases": [
     {
       "binding": "DB",

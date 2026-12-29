@@ -4,6 +4,7 @@ import test from 'node:test'
 import Database from 'better-sqlite3'
 import worker, {readReport} from './worker.js'
 import {increment, summarize} from './counter.js'
+import {archiveDays,retentionCutoff} from './archive.js'
 import { csvText, previousRange, rangeFor, totals, validateReport } from '../src/analytics/report.js'
 import { sampleReport } from '../src/analytics/sample.js'
 
@@ -22,6 +23,38 @@ function database() {
     }
   }
 }
+
+test('Archive keeps five calendar years, rolls up by month and safely retries',async t=>{
+  const db=database()
+  t.after(()=>db.sqlite.close())
+  assert.equal(retentionCutoff(new Date('2032-02-29T02:17:00Z')),'2027-02-28')
+  const insert=db.sqlite.prepare('INSERT INTO website_days VALUES(?,?,2,1,1,?,?)')
+  for (const [day,views] of [['2024-02-29',8],['2024-03-01',5],['2024-03-02',7],['2024-03-03',4]]) {
+    insert.run(day,views,'{"pages":{"Home":1}}',views===5?1:0)
+  }
+  const now=new Date('2029-03-03T02:17:00Z')
+  const daily=()=>db.sqlite.prepare('SELECT day FROM website_days ORDER BY day').pluck().all()
+  const months=()=>db.sqlite.prepare('SELECT * FROM website_months ORDER BY month').all()
+  db.sqlite.exec("CREATE TRIGGER fail BEFORE INSERT ON website_archive_status BEGIN SELECT RAISE(ABORT,'failed'); END")
+  await assert.rejects(archiveDays(db,now),/failed/)
+  assert.equal(daily().length,4)
+  assert.deepEqual(months(),[])
+  db.sqlite.exec('DROP TRIGGER fail')
+  await worker.scheduled({scheduledTime:+now},{DB:db})
+  await archiveDays(db,now)
+  assert.deepEqual(daily(),['2024-03-03'])
+  assert.deepEqual(months(),[
+    {month:'2024-02',days:1,incomplete:0,views:8,clicks:2,engaged:1,inquiries:1},
+    {month:'2024-03',days:2,incomplete:1,views:12,clicks:4,engaged:2,inquiries:2}
+  ])
+  await archiveDays(db,new Date('2029-03-04T02:17:00Z'))
+  const result=await readReport(db,{from:'2029-03-04',to:'2029-03-04'},now)
+  assert.equal(result.archive.cutoff,'2024-03-04')
+  assert.equal(result.archive.months[0].views,16)
+  assert.equal(result.archive.months[0].days,3)
+  assert.match(csvText(result),/2024-03.*16/)
+  assert.deepEqual(daily(),[])
+})
 
 test('Counting is disabled by default and limited to approved public pages',async t=>{
   const DB=database()
@@ -42,7 +75,10 @@ test('Counting is disabled by default and limited to approved public pages',asyn
   for(const headers of [{Origin:'https://ai.stageoneeducation.com'},{DNT:'1'},{'Sec-GPC':'1'},{'Content-Length':'1300'}])await post(view,headers)
   await post({kind:'click',page:'/',place:'Header',action:'PRIVATE'})
   assert.equal(DB.sqlite.prepare('SELECT COUNT(*) AS n FROM website_days').get().n,0)
-  assert.equal((await post({...view,extra:'PRIVATE',language:'PRIVATE',source:'PRIVATE'})).status,204)
+  assert.equal((await post(view,{Origin:'null'})).headers.get('Access-Control-Allow-Origin'),null)
+  const accepted=await post({...view,extra:'PRIVATE',language:'PRIVATE',source:'PRIVATE'})
+  assert.equal(accepted.status,204)
+  assert.equal(accepted.headers.get('Access-Control-Allow-Origin'),'https://stageoneeducation.com')
   const result=DB.sqlite.prepare('SELECT * FROM website_days').get()
   assert.equal(result.views,1)
   assert.equal(JSON.parse(result.breakdowns).devices.Mobile,1)

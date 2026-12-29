@@ -103,6 +103,18 @@ function ReportPanels({data,section,go,metric,setMetric}){
       ...['mobileLoad','desktopLoad','response','stability'].map((key,i)=>rank(key,{ordered:true,color:i%2?green:blue})),
       ...list('errors','failures'))
     case 'System health':return report(
+      <Card title="Five-year archive" className="wa-wide" sub="Older days are combined into monthly totals. This archive covers all dates.">
+        <div className="wa-info">
+          <div>Last archive check<b>{data.archive?.checked?stamp(data.archive.checked):'Awaiting first check'}</b></div>
+          <div>Months archived<b>{fmt(data.archive?.months.length)}</b></div>
+        </div>
+        {!!data.archive?.months.length&&<div className="wa-table"><table>
+          <thead><tr><th>Month</th><th>Days</th><th>Incomplete days</th><th>Views</th><th>Clicks</th><th>Views of 30s+</th><th>Inquiries</th></tr></thead>
+          <tbody>{data.archive.months.map(row=><tr key={row.month}><td>{row.month}</td>
+            {['days','incomplete','views','clicks','engaged','inquiries'].map(k=><td key={k}>{fmt(row[k])}</td>)}
+          </tr>)}</tbody>
+        </table></div>}
+      </Card>,
       <Card title="Daily usage" sub="Account estimates · resets at midnight UTC">
         <Quota usage={data.usage} items={[['requests','Worker requests',100000],['reads','Rows read',5000000],['writes','Rows written',100000]]}/>
       </Card>,

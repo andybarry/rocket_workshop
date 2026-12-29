@@ -15,7 +15,7 @@ layout: null
     try {
       fetch('https://stageone-analytics.rkipp.workers.dev/events', {
         method:'POST', credentials:'omit', referrerPolicy:'no-referrer', keepalive:true,
-        mode:'no-cors', body:JSON.stringify({page, kind, ...fields})
+        mode:'cors', priority:'low', body:JSON.stringify({page, kind, ...fields})
       }).catch(() => {})
     } catch { /* A blocked counter must never interrupt the website. */ }
   }
@@ -36,8 +36,11 @@ layout: null
     const started = performance.now()
     const language = () => document.documentElement.lang.split('-')[0].toLowerCase()
     send('view',{source:source(),language:language(),screen:innerWidth<600?0:innerWidth<1000?1:innerWidth<1440?2:3})
-    let deepest = 0, finished = false
+    let deepest = 0, finished = false, nextSample = 0
     function depth() {
+      const now = performance.now()
+      if (now < nextSample || deepest === 4) return
+      nextSample = now + 200
       const height = document.documentElement.scrollHeight
       if (height) deepest=Math.max(deepest,Math.min(4,Math.floor(4*(scrollY+innerHeight+1)/height)))
     }
@@ -55,7 +58,7 @@ layout: null
 
     const startedForms=new Set()
     document.addEventListener('input',event=>{
-      const form=event.target.closest('form')
+      const form=event.target.closest?.('form')
       if (!form || startedForms.has(form)) return
       const which=form.matches('[data-plan-workshop-form]')?'plan':form.matches('[data-contact-email-form]')?'contact':null
       if (which) {
@@ -66,7 +69,7 @@ layout: null
     document.addEventListener('stageone:plan-accepted',()=>send('form',{which:'plan',action:'Accepted'}))
 
     document.addEventListener('click',event=>{
-      const el=event.target.closest('a,button,[data-contact-email-open],[data-plan-workshop-open]')
+      const el=event.target.closest?.('a,button,[data-contact-email-open],[data-plan-workshop-open]')
       if (!el || el.closest('form')) return
       const place=el.closest('[role="dialog"]')?'Dialog':el.closest('footer')?'Footer':el.closest('header,nav')?'Header':'Page body'
       let action
@@ -74,7 +77,8 @@ layout: null
       else if(el.matches('[data-plan-workshop-open]')) action='Plan a Workshop'
       else if(el.matches('[data-contact-email-copy]')) action='Copy email'
       else if(el.matches('a[href]')) {
-        const url=new URL(el.href,location.href)
+        let url
+        try { url=new URL(el.href,location.href) } catch { return }
         if(url.origin===location.origin && Object.hasOwn(pages,url.pathname)) {
           send('click',{place,target:url.pathname})
           return

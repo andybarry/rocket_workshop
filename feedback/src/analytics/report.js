@@ -55,6 +55,9 @@ export function validateReport(data, range) {
     (Object.keys(metrics).every(k => isCount(row[k])) && (!row.groups || groups(row.groups)))))
   const numeric = obj => !obj || (record(obj) && Object.entries(obj).every(([k,v]) =>
     k === 'updated' ? Number.isFinite(Date.parse(v)) : Number.isFinite(v) && v >= 0))
+  if(data.archive&&(!Array.isArray(data.archive.months)||
+    !data.archive.months.every(row=>record(row)&&/^\d{4}-\d{2}$/.test(row.month)&&
+      ['days','incomplete',...Object.keys(metrics)].every(key=>isCount(row[key])))))return false
   return period(data.series,range.from) &&
     (!data.previous.length || period(data.previous,previousRange(range).from)) && groups(data.groups) &&
     (!data.recent || [5,15,30].every(k=>isCount(data.recent[k]))) &&
@@ -84,6 +87,10 @@ export function csvText(data) {
   }
   for (const [key,group] of Object.entries({Recent:data.recent,Usage:data.usage,Search:data.search})) {
     for (const [label,value] of Object.entries(group || {})) rows.push([key,label,value])
+  }
+  if (data.archive?.months.length) {
+    rows.push([],['Archived month (UTC)','Days recorded','Incomplete days',...Object.values(metrics)])
+    for (const row of data.archive.months) rows.push([row.month,row.days,row.incomplete,...Object.keys(metrics).map(k=>row[k])])
   }
   const cell = value => {
     const raw = String(value ?? '')

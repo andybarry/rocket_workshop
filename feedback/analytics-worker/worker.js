@@ -1,6 +1,7 @@
 // Reports require a server secret. Public counting is separately enabled.
 import { dayMs, iso, labels, previousRange, shift, trendGroups, validateReport } from '../src/analytics/report.js'
 import { collect } from './counter.js'
+import { archiveDays } from './archive.js'
 
 const json = (body, status=200) => Response.json(body, {
   status, headers:{'Cache-Control':'private, no-store'}
@@ -53,6 +54,9 @@ export async function readReport(db, range, now) {
     }
   }
   const report={...range,series:series(range),previous:series(previous),groups,updated:now.toISOString()}
+  const status=await db.prepare('SELECT checked,cutoff FROM website_archive_status WHERE id=1').all()
+  const months=await db.prepare('SELECT month,days,incomplete,views,clicks,engaged,inquiries FROM website_months ORDER BY month DESC').all()
+  report.archive={...status.results[0],months:months.results}
   report.partial=partial || report.series.some(day=>day.missing)
   const snapshots = await db.prepare('SELECT name,as_of,counters FROM website_snapshot').all()
   for (const row of snapshots.results) {
@@ -82,6 +86,9 @@ export async function readReport(db, range, now) {
 }
 
 export default {
+  async scheduled(controller,env) {
+    await archiveDays(env.DB,new Date(controller.scheduledTime))
+  },
   async fetch(request,env) {
     const url=new URL(request.url)
     if(env.COLLECTION_ENABLED==='true' && url.pathname==='/events' && !url.search && request.method==='POST'){

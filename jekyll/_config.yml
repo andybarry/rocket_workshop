@@ -1,3 +1,5 @@
+website_analytics_enabled: true
+
 keep_files:
   - locations
   - workshops

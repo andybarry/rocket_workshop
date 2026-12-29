@@ -111,7 +111,21 @@
     <script src="/js/plan-workshop-form.js?v=20260914b"></script>
     <script src="/js/plan-workshop-modal.js"></script>
     <script src="/js/contact-email-modal.js?v=20260914b"></script>{% if site.website_analytics_enabled == true and site.data.analytics_pages[page.url] %}
-    <script async src="/js/site-usage.js" referrerpolicy="no-referrer" data-public-page="{{ page.url | escape }}"></script>{% endif %}
+    <script data-public-page="{{ page.url | escape }}">
+      (function (page) {
+        if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||
+            !['https://stageoneeducation.com', 'https://www.stageoneeducation.com'].includes(location.origin)) return;
+        window.addEventListener('load', function () {
+          var script = document.createElement('script');
+          script.async = true;
+          script.fetchPriority = 'low';
+          script.referrerPolicy = 'no-referrer';
+          script.dataset.publicPage = page;
+          script.src = '/js/site-usage.js';
+          document.body.appendChild(script);
+        }, {once: true});
+      })(document.currentScript.dataset.publicPage);
+    </script>{% endif %}
 </body>
 
 </html>
