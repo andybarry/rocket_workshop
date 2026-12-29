@@ -358,7 +358,8 @@ function submitted(url,init) {
   const mail=Buffer.from(raw,'base64url').toString()
   const id=mail.match(/Message-ID: <([a-z0-9-]+)@stageoneeducation.com>/)[1]
   const [head,plain,html]=mail.split('--stageone_'+id)
-  assert.match(head,/From: Stage One Education <rkipp@stageoneeducation\.com>/)
+  assert.match(head,/^From: Stage One Education <workshop@stageoneeducation\.com>$/m)
+  assert.doesNotMatch(head,/rkipp@stageoneeducation\.com/i)
   assert.doesNotMatch(head,/^(?:Bcc|Cc|Reply-To):/im)
   const to=Array.from(head.matchAll(/^To: (.+)$/gm),m=>m[1])
   assert.deepEqual(to,['workshops@stageoneeducation.com'])
@@ -728,14 +729,15 @@ test('Gmail uses a fixed recipient, requires matching credentials and rejects he
     assert.deepEqual(body,{...payload,to:['workshops@stageoneeducation.com']})
     return Response.json({id:'accepted'})
   }
-  for (const secret of ['','invalid',JSON.stringify({...auth,account:'workshops@stageoneeducation.com'})]) {
+  for (const secret of ['','invalid',JSON.stringify({...auth,account:'workshops@stageoneeducation.com'}),
+    JSON.stringify({...auth,account:'rkipp@stageoneeducation.com'})]) {
     assert.equal(await sendEmail({GMAIL_OAUTH:secret},'demo',payload,send),false)
   }
   await assert.rejects(sendEmail(sending,'demo',{...payload,subject:'ok\r\nBcc: third@example.com'},send))
   assert.equal(requests,0)
   assert.equal(await sendEmail(sending,'demo',payload,send),true)
   // Even a message queued before the change goes only to the current recipient.
-  assert.equal(await sendEmail(sending,'queued',{...payload,to:[sender]},send),true)
+  assert.equal(await sendEmail(sending,'queued',{...payload,to:['rkipp@stageoneeducation.com']},send),true)
   assert.equal(requests,4)
 })
 
