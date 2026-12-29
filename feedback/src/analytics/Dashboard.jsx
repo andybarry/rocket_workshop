@@ -5,7 +5,7 @@ import {
   MapPin, MonitorSmartphone, MousePointerClick, RefreshCw, Server, Share2
 } from 'lucide-react'
 import FeedbackHeader from '../FeedbackHeader'
-import TestEmailButton from '../TestEmailButton'
+import EmailReportButton from '../EmailReportButton'
 import { Bars, Card, DetailTrend, Donut, Empty, Ranking, Stats, Trend } from './Charts'
 import { count, dateLabel, downloadReport, fmt, easternDay, dailyAudience, dailyQuotas, estimateNote, pageAudience, periodZone, pct, previousRange, rangeFor, shift, storageLimitMB, totals, validateReport } from './report'
 import './dashboard.css'
@@ -246,7 +246,8 @@ export default function Dashboard({sessionId,onBack,onLogout,preview=false}){
   const currentLabel=preview?'Sample data':data?'Updated '+stamp(data.updated):'Stage One Education'
   return <div className="app feedback-dashboard">
     <FeedbackHeader title="Website Analytics" onLogout={onLogout}>
-      {!preview && sessionId && <TestEmailButton kind="analytics" sessionId={sessionId}/>}
+      {!preview && sessionId && <EmailReportButton kind="analytics" sessionId={sessionId} range={range}
+        dateLabel={rangeLabel(range)} disabled={loading || !data || !!error || data.sample}/>}
       <button type="button" className="analytics-entry" onClick={onBack}>
         <ArrowLeft size={14} aria-hidden="true"/>Back to Feedback
       </button>

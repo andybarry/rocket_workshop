@@ -604,45 +604,84 @@ test('Feedback digest ignores website tracking status but requires enabled mail 
   assert.equal(job.mail.length,1)
 })
 
+const selected='analytics?from=2026-06-08&to=2026-06-09'
 function testButtons(t) {
   const env={...setup(t),...sending,MAIL_ENABLED:'false',TEST_EMAIL_TOKEN:'a'.repeat(64),
     REPORT_TOKEN:'b'.repeat(64),FEEDBACK_SUMMARY_TOKEN:'c'.repeat(64)}
   const original=globalThis.fetch
   const calls=[]
+  const summary={date:easternClock(new Date()).day,counts:{AI:3,Robotics:8,Mechanical:2,Instructor:0,comments:'TESTPRIVATE'}}
   t.after(()=>{globalThis.fetch=original})
   globalThis.fetch=async(url,init)=>{
+    if(url==='https://input.stageoneeducation.com/api/feedback-summary/today') {
+      assert.equal(init.headers.Authorization,'Bearer '+env.FEEDBACK_SUMMARY_TOKEN)
+      assert.equal(init.redirect,'manual')
+      return Response.json(summary)
+    }
     if(url===tokenEndpoint)return grant(init)
     const {id,body}=submitted(url,init)
     calls.push({body,key:id})
     return Response.json({id:'mock-id'})
   }
   const request=(kind,token=env.TEST_EMAIL_TOKEN,props={})=>worker.fetch(
-    new Request('https://example.test/test-email/'+kind,{
+    new Request('https://example.test/email-report/'+kind,{
       method:'POST',headers:{Authorization:'Bearer '+token},...props
     }),env)
-  return {env,calls,request}
+  return {env,calls,request,summary}
 }
 
-test('Manual samples use only the fixed inbox, work with schedules off and leave real records untouched',async t=>{
-  const {env,calls,request}=testButtons(t)
-  const responses=await Promise.all([request('feedback'),request('feedback'),request('analytics')])
+test('Manual reports read only the specified range and today’s totals, with separate cooldowns and no queue',async t=>{
+  const {env,calls,request,summary}=testButtons(t)
+  await view(env)
+  await view(env)
+  await view(env,'192.0.2.2','/','2026-06-10T12:00Z')
+  const responses=await Promise.all([request('feedback'),request('feedback'),request(selected)])
   assert.deepEqual(responses.map(r=>r.status).sort(),[200,200,429])
   assert.equal(calls.length,2)
   for(const {body,key} of calls){
     assert.deepEqual(body.to,['rkipp@stageoneeducation.com'])
-    assert.match(body.subject,/^\[TEST\]/)
-    assert.match(body.html,/Sample data only/)
-    assert.match(body.text,/Sample data only/)
-    assert.match(key,/^test-(analytics|feedback)-/)
-    if(key.startsWith('test-analytics'))assert.match(body.text,/System Health/)
-    else assert.match(body.text,/Surveys submitted  25/)
+    assert.doesNotMatch(JSON.stringify(body),/\[TEST\]|Sample data|TESTPRIVATE|192\.0\.2\./i)
+    assert.match(key,/^manual-(analytics|feedback)-/)
+    if(key.startsWith('manual-analytics')){
+      assert.match(body.subject,/Website analytics report.*Jun 8, 2026 – Jun 9, 2026 ET/)
+      assert.match(body.text,/System Health/)
+      assert.match(body.text,/Sum of daily visitor estimates  1\nPage views  2/)
+      assert.match(body.text,/Repeat views on the same page  1 of 2 measured views/)
+      assert.match(body.text,/Coverage  1 of 2 days recorded/)
+      assert.match(body.text,/Jun 9  Unavailable/)
+      assert.doesNotMatch(body.text,/Jun 10  |prior week/)
+    } else {
+      assert.match(body.text,/Surveys submitted  13\nArtificial Intelligence  3\nRobotics  8/)
+      assert.match(body.html,/All workshops since midnight Eastern/)
+    }
   }
-  for(const table of ['website_days','website_mail','website_feedback_check','website_months']){
+  for(const table of ['website_mail','website_feedback_check','website_months']){
     assert.equal(env.DB.sqlite.prepare('SELECT count(*) FROM '+table).pluck().get(),0)
   }
   env.DB.sqlite.prepare('UPDATE website_test_mail SET attempted=attempted-61000').run()
+  summary.counts={AI:0,Robotics:0,Mechanical:0,Instructor:0}
   assert.equal((await request('feedback')).status,200)
-  assert.equal(calls.length,3)
+  assert.match(calls[2].body.text,/Surveys submitted  0/)
+})
+
+test('A long range summarizes all days without thousands of daily rows',async t=>{
+  const {env,calls,request}=testButtons(t)
+  await view(env)
+  assert.equal((await request('analytics?from=2026-01-01&to=2026-06-30')).status,200)
+  assert.match(calls[0].body.text,/Coverage  1 of 181 days recorded/)
+  assert.doesNotMatch(calls[0].body.text,/Jun 8  /)
+})
+
+test('Unavailable sources never fall back to samples or zeros',async t=>{
+  const {env,calls,request,summary}=testButtons(t)
+  summary.date='2001-01-01'
+  env.DB.sqlite.exec('DROP TABLE website_days')
+  for(const kind of ['feedback',selected]){
+    const result=await request(kind)
+    assert.equal(result.status,503)
+    assert.deepEqual(await result.json(),{code:'REPORT_UNAVAILABLE'})
+  }
+  assert.deepEqual(calls,[])
 })
 
 test('Manual mail rejects website credentials, custom content, unknown reports and missing sender settings',async t=>{
@@ -651,26 +690,32 @@ test('Manual mail rejects website credentials, custom content, unknown reports a
     assert.equal((await request('feedback',key)).status,401)
   }
   assert.equal((await request('storage')).status,400)
-  assert.equal((await request('analytics?to=other')).status,404)
+  for(const bad of ['analytics','analytics?to=other','feedback?date=2026-01-01',selected+'&from=2026-06-10',
+    'analytics?from=2026-02-30&to=2026-06-08','analytics?from=2026-06-08&to=2026-06-07',
+    'analytics?from=2000-01-01&to=2026-06-08','analytics?from=2099-01-01&to=2099-01-02']) {
+    assert.equal((await request(bad)).status,400)
+  }
+  assert.equal((await worker.fetch(new Request('https://example.test/test-email/feedback',{method:'POST'}),env)).status,404)
   assert.equal((await request('analytics',undefined,{method:'GET'})).status,404)
   assert.equal((await request('feedback',undefined,{body:'{"to":"other@example.test"}'})).status,400)
   env.GMAIL_OAUTH=''
-  assert.equal((await request('analytics')).status,503)
+  assert.equal((await request(selected)).status,503)
   env.TEST_EMAIL_TOKEN=env.REPORT_TOKEN
-  assert.equal((await request('analytics')).status,401)
+  assert.equal((await request(selected)).status,401)
   assert.equal(calls.length,0)
 })
 
-test('A failed test is not retried on the next schedule, and provider errors stay private',async t=>{
+test('Failed manual mail is not retried on the next schedule, and provider errors stay private',async t=>{
   const {env,request}=testButtons(t)
   globalThis.fetch=async()=>new Response('PRIVATE PROVIDER DETAILS',{status:403})
-  const failed=await request('feedback')
+  const failed=await request(selected)
   assert.equal(failed.status,502)
   assert.deepEqual(await failed.json(),{code:'SEND_FAILED'})
+  env.DB.sqlite.prepare('UPDATE website_test_mail SET attempted=attempted-61000').run()
   globalThis.fetch=async(url,init)=>{if(url===tokenEndpoint)return grant(init);throw Error('timeout')}
-  const timeout=await request('analytics')
+  const timeout=await request(selected)
   assert.deepEqual(await timeout.json(),{code:'UNCONFIRMED'})
-  assert.equal((await request('feedback')).status,429)
+  assert.equal((await request(selected)).status,429)
   assert.equal(env.DB.sqlite.prepare('SELECT count(*) FROM website_mail').pluck().get(),0)
 })
 

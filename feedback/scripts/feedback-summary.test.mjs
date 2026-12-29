@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { existsSync, readFileSync, unlinkSync } from 'node:fs'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,11 +12,17 @@ import Database from 'better-sqlite3'
 
 const secret='a'.repeat(64)
 const dashboardKey='b'.repeat(64)
+const manualKey='c'.repeat(64)
 
-async function start(t,at,rows,token=secret) {
+async function start(t,at,rows,token=secret,endpoint='http://127.0.0.1') {
   const file=join(tmpdir(),'feedback-summary-'+randomUUID()+'.sqlite')
   const fixture=new Database(file)
   fixture.exec(readFileSync(new URL('../database/schema.sql',import.meta.url),'utf8'))
+  for (const type of ['standard','admin']) {
+    const password='fixture-'+type
+    fixture.prepare('INSERT INTO passwords(password_type,password_plain,password_hash) VALUES(?,?,?)')
+      .run(type,password,createHash('sha256').update(password).digest('hex'))
+  }
   const archive=fixture.prepare('INSERT INTO feedback_legacy(source_id,workshop_type,form_data,timestamp) VALUES(?,?,?,?)')
   const working=fixture.prepare('INSERT INTO feedback(id,workshop_type,form_data,timestamp) VALUES(?,?,?,?)')
   for(const [i,[kind,time]] of rows.entries()){
@@ -29,7 +36,7 @@ async function start(t,at,rows,token=secret) {
     cwd:fileURLToPath(new URL('../',import.meta.url)),windowsHide:true,
     env:{...process.env,NODE_ENV:'development',PORT:'0',FEEDBACK_BIND_HOST:'127.0.0.1',
       TEST_NOW:at,FEEDBACK_DB_PATH:file,FEEDBACK_SUMMARY_TOKEN:token,
-      WEBSITE_ANALYTICS_TOKEN:dashboardKey,WEBSITE_ANALYTICS_URL:'http://127.0.0.1'}
+      WEBSITE_ANALYTICS_TOKEN:dashboardKey,WEBSITE_ANALYTICS_URL:endpoint,TEST_EMAIL_TOKEN:manualKey}
   })
   t.after(async()=>{
     if(child.exitCode===null && child.signalCode===null) {
@@ -50,8 +57,8 @@ async function start(t,at,rows,token=secret) {
       if(match){clearTimeout(timer);resolve(match[1])}
     })
   })
-  return (key=secret,path='/api/feedback-summary')=>fetch('http://127.0.0.1:'+port+path,{
-    headers:key?{Authorization:'Bearer '+key}:{}
+  return (key=secret,path='/api/feedback-summary',options={})=>fetch('http://127.0.0.1:'+port+path,{
+    ...options,headers:{...(key?{Authorization:'Bearer '+key}:{}),...options.headers}
   })
 }
 
@@ -82,6 +89,55 @@ test('Autumn: both occurrences of 1:30 a.m. and the last minute of a 25-hour day
 test('Empty days report zero counts across the year boundary',async t=>{
   const get=await start(t,'2027-01-01T13:00:00Z',[])
   assert.deepEqual(await (await get()).json(),{date:'2026-12-31',counts:{AI:0,Robotics:0,Mechanical:0,Instructor:0}})
+})
+
+test('Today is Eastern midnight through now, across workshops, without responses or future rows',async t=>{
+  const get=await start(t,'2026-11-02T01:00:00Z',[
+    ['Mechanical','2026-11-01T03:59:59.999Z'],['AI','2026-11-01T04:00:00.000Z'],
+    ['Robotics','2026-11-01T05:30:00.000Z'],['Robotics','2026-11-01T06:30:00.000Z'],
+    ['Instructor','2026-11-02T01:00:00.000Z'],['Instructor','2026-11-02T01:00:00.001Z']
+  ])
+  const path='/api/feedback-summary/today'
+  for(const key of ['',manualKey,dashboardKey]) assert.equal((await get(key,path)).status,401)
+  const response=await get(secret,path)
+  assert.match(response.headers.get('cache-control'),/no-store/)
+  assert.deepEqual(await response.json(),{date:'2026-11-01',counts:{AI:1,Robotics:2,Mechanical:0,Instructor:1}})
+})
+
+test('Only an admin can request a live report and only the analytics range is forwarded',async t=>{
+  const calls=[]
+  const worker=createServer((req,res)=>{
+    calls.push([req.method,req.url,req.headers.authorization])
+    const failure=calls.length===3
+    res.writeHead(failure?503:200,{'Content-Type':'application/json'})
+    res.end(JSON.stringify({code:failure?'REPORT_UNAVAILABLE':'ACCEPTED',private:'hidden'}))
+  })
+  worker.listen(0,'127.0.0.1')
+  await once(worker,'listening')
+  t.after(()=>worker.close())
+  const call=await start(t,'2026-11-02T01:00:00Z',[],secret,'http://127.0.0.1:'+worker.address().port)
+  const login=async role=>(await (await call('','/api/auth/login',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:'fixture-'+role})
+  })).json()).sessionId
+  const post=(key,kind,options={})=>call(key,'/api/email-report/'+kind,{method:'POST',...options})
+  const admin=await login('admin')
+  assert.equal((await post('','feedback')).status,401)
+  assert.equal((await post(await login('standard'),'feedback')).status,403)
+  const selected='analytics?from=2026-10-03&to=2026-11-01'
+  for(const kind of ['unknown','feedback?to=other','analytics',selected+'&from=2026-09-01',
+    'analytics?from=2026-09-31&to=2026-10-31','analytics?from=2026-11-01&to=2026-11-02']){
+    assert.equal((await post(admin,kind)).status,400)
+  }
+  assert.equal((await post(admin,'feedback',{body:'{"counts":{}}'})).status,400)
+  assert.equal(calls.length,0)
+  for(const kind of ['feedback',selected]){
+    const result=await post(admin,kind)
+    assert.deepEqual(await result.json(),{code:'ACCEPTED'})
+    assert.deepEqual(calls.at(-1),['POST','/email-report/'+kind,'Bearer '+manualKey])
+  }
+  const failed=await post(admin,'feedback')
+  assert.equal(failed.status,503)
+  assert.deepEqual(await failed.json(),{code:'REPORT_UNAVAILABLE'})
 })
 
 test('Disabled or reused credentials leave the aggregate endpoint closed',async t=>{

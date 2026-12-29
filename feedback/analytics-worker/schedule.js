@@ -1,24 +1,15 @@
 import { easternClock, iso, shift } from '../src/analytics/report.js'
 import { finishDays, startDay } from './audience.js'
 import { archiveDays } from './archive.js'
-import { deliver, enqueue, feedbackSummary, mailReady, weeklyReport } from './mail.js'
+import { deliver, enqueue, loadFeedbackSummary, mailReady, weeklyReport } from './mail.js'
 import { configuredReport } from './reporting.js'
 import { checkStorage } from './storage.js'
 
-async function checkFeedback(env,now,yesterday) {
-  const {DB,FEEDBACK_SUMMARY_TOKEN:token}=env
-  if (!/^[a-f0-9]{64}$/.test(token||'') || token===env.REPORT_TOKEN) {
-    throw new Error('Missing dedicated feedback credential')
-  }
+async function checkFeedback(env,now,date) {
+  const {DB}=env
   const checked=await DB.prepare('SELECT day FROM website_feedback_check WHERE id=1').all()
-  if (checked.results[0]?.day>=yesterday) return
-  const response=await fetch('https://input.stageoneeducation.com/api/feedback-summary',{
-    headers:{Authorization:'Bearer '+token},redirect:'manual',signal:AbortSignal.timeout(8000)
-  })
-  if (!response.ok) throw new Error('Feedback unavailable')
-  const {date,counts}=await response.json()
-  if (date!==yesterday) throw new Error('Wrong feedback date')
-  const summary=feedbackSummary(date,counts)
+  if (checked.results[0]?.day>=date) return
+  const summary=await loadFeedbackSummary(env,date)
   // Mark completion and enqueue together. The date key deduplicates parallel
   // invocations. A failed read leaves the day available for an hourly retry.
   const check=DB.prepare(`INSERT INTO website_feedback_check(id,day) VALUES(1,?)

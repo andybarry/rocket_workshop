@@ -1,4 +1,4 @@
-import { dailyAudience, dailyQuotas, dateLabel, estimateNote, fmt, pageAudience, pct, storageLimitMB, totals } from '../src/analytics/report.js'
+import { dailyAudience, dailyQuotas, dateLabel, estimateNote, fmt, pageAudience, pct, periodZone, storageLimitMB, totals } from '../src/analytics/report.js'
 import { inbox, sendEmail, senderReady } from './gmail.js'
 
 const dashboard='https://input.stageoneeducation.com/feedback?view=analytics'
@@ -27,7 +27,22 @@ function message(title,subtitle,fields,note,{url=dashboard,linkLabel='Open Websi
   return {to:[inbox],subject:'Stage One • '+title+' • '+subtitle,html,text}
 }
 
-export function feedbackSummary(day,counts) {
+export async function loadFeedbackSummary(env,day,asOf) {
+  const token=env.FEEDBACK_SUMMARY_TOKEN
+  if (!/^[a-f0-9]{64}$/.test(token||'') || token===env.REPORT_TOKEN || token===env.TEST_EMAIL_TOKEN) {
+    throw new Error('Missing dedicated feedback credential')
+  }
+  const url='https://input.stageoneeducation.com/api/feedback-summary'+(asOf?'/today':'')
+  const response=await fetch(url,{
+    headers:{Authorization:'Bearer '+token},redirect:'manual',signal:AbortSignal.timeout(asOf?5000:8000)
+  })
+  if (!response.ok) throw new Error('Feedback unavailable')
+  const {date,counts}=await response.json()
+  if (date!==day) throw new Error('Wrong feedback date')
+  return feedbackSummary(day,counts,asOf)
+}
+
+function feedbackSummary(day,counts,asOf) {
   const types={AI:'Artificial Intelligence',Robotics:'Robotics',Mechanical:'Mechanical Engineering',Instructor:'Instructor'}
   const fields=[]
   let total=0
@@ -37,10 +52,11 @@ export function feedbackSummary(day,counts) {
     total+=n
     fields.push([label,fmt(n)])
   }
-  if (!total) return null
-  return message('Daily feedback summary',dateLabel(day,true)+' ET',
+  if (!total && !asOf) return null
+  return message(asOf?'Feedback summary':'Daily feedback summary',dateLabel(day,true)+' ET',
     [['Surveys submitted',fmt(total)],...fields],
-    'This summary covers the previous calendar day in Eastern time. Sign in to Feedback to review responses.',
+    (asOf?'All workshops since midnight Eastern, as of '+easternStamp.format(asOf)+' ET.':
+      'This summary covers the previous calendar day in Eastern time.')+' Sign in to Feedback to review responses.',
     {url:'https://input.stageoneeducation.com/feedback',linkLabel:'Open Feedback'})
 }
 
@@ -91,32 +107,40 @@ function systemHealth({storage,archive,usage,mail,updated,estimatesEnabled,serie
   return {fields,status:'No alerts',background:'#def6ec',color:'#106249'}
 }
 
-export function weeklyReport(report) {
+export const weeklyReport=report=>websiteReport(report,false)
+
+export function websiteReport(report,manual=true) {
   const {series,previous,from,to}=report
   const {visitors,days}=dailyAudience(series)
   const prior=dailyAudience(previous)
-  const {views,inquiries}=totals(series)
+  const {views,clicks,engaged,inquiries}=totals(series)
   const pages=pageAudience(series)
   const usable=series.filter(r=>!r.missing).length
   const mixed=report.startDay && from<report.startDay
-  const compare=(!report.startDay || previous[0]?.date>=report.startDay) && !report.partial && previous.length===7 && previous.every(r=>!r.missing&&!r.incomplete)
-  const delta=(n,before)=>fmt(n)+(before==null?'':' ('+(n>before?'+':'')+fmt(n-before)+' vs prior week)')
+  const compare=(!report.startDay || previous[0]?.date>=report.startDay) && !report.partial &&
+    previous.length===series.length && previous.every(r=>!r.missing&&!r.incomplete)
+  const delta=(n,before)=>fmt(n)+(before==null?'':' ('+(n>before?'+':'')+fmt(n-before)+' vs prior '+(manual?'period':'week')+')')
   const repeats=pages.reduce((n,p)=>n+(p.repeats||0),0)
   const measured=pages.reduce((n,p)=>n+p.measured,0)
   const fields=[
-    ['Sum of daily visitor estimates',days?delta(visitors,compare&&days===7&&prior.days===7?prior.visitors:null):'Unavailable'],
+    ['Sum of daily visitor estimates',days?delta(visitors,compare&&days===series.length&&prior.days===days?prior.visitors:null):'Unavailable'],
     ['Page views',usable?delta(views,compare?totals(previous).views:null):'Unavailable'],
     ['Repeat views on the same page',measured?fmt(repeats)+' of '+fmt(measured)+' measured views':'Unavailable'],
+    ...(manual?[['Clicks',usable?fmt(clicks):'Unavailable'],['Views of 30s+',usable?fmt(engaged):'Unavailable']]:[]),
     ['Workshop inquiries',usable?fmt(inquiries):'Unavailable'],
-    ['Coverage',fmt(usable)+' of 7 days recorded · '+days+' with estimates'],
-    ...series.map(r=>[dateLabel(r.date),r.missing?'Unavailable':
+    ['Coverage',fmt(usable)+' of '+fmt(series.length)+' days recorded · '+days+' with estimates'],
+    ...(series.length<=31?series:[]).map(r=>[dateLabel(r.date),r.missing?'Unavailable':
       (r.visitors==null?'No estimate':fmt(r.visitors)+' est. visitors')+' · '+fmt(r.views)+' views'+(r.incomplete?' (partial)':'')]),
     ...pages.slice(0,3).map((p,i)=>['Top page '+(i+1)+' · '+p.name,fmt(p.views)+' views'])
   ]
-  const missing=report.partial || days<7 ? 'Incomplete coverage. Missing counts are excluded. ' : ''
-  const change=mixed?'Eastern reporting starts '+dateLabel(report.startDay,true)+'. Earlier dates use UTC. The transition interval is listed separately in Feedback. ':''
-  return message('Weekly website report',dateLabel(from,true)+' – '+dateLabel(to,true)+(mixed?' UTC / ET':' ET'),fields,
-    change+missing+'Returning visitors count once each day. '+estimateNote+' Blocked visits can be missing.',
+  const missing=report.partial || days<series.length ? 'Incomplete coverage. Missing counts are excluded. ' : ''
+  const change=mixed?'Eastern reporting and visitor estimates start '+dateLabel(report.startDay,true)+
+    '. Earlier dates use UTC. '+(report.transition?'The transition interval is listed separately in Feedback. ':''):''
+  const dates=from===to?dateLabel(to,true):dateLabel(from,true)+' – '+dateLabel(to,true)
+  const zone=manual?periodZone(report).replace('Eastern','ET'):(mixed?'UTC / ET':'ET')
+  const stamp=manual?'Updated '+easternStamp.format(Date.parse(report.updated))+' ET. ':''
+  return message(manual?'Website analytics report':'Weekly website report',dates+' '+zone,fields,
+    stamp+change+missing+'Returning visitors count once each day. '+estimateNote+' Blocked visits can be missing.',
     {health:systemHealth(report)})
 }
 

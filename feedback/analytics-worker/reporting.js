@@ -1,8 +1,17 @@
-import { easternDay, iso, labels, previousRange, shift, trendGroups, validateReport } from '../src/analytics/report.js'
+import { dayMs, easternDay, iso, labels, previousRange, shift, trendGroups, validateReport } from '../src/analytics/report.js'
 import { liveAudience, startDay as configuredStart } from './audience.js'
 import { mailReady } from './mail.js'
 
-// Both the admin dashboard and the scheduled email use the same snapshot.
+export function reportRange(params,now) {
+  const from=params.get('from'), to=params.get('to')
+  const date=value=>/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && iso(value)===value
+  if ([...params].length!==2 || !date(from) || !date(to) || from<'2000-01-01' || from>to ||
+      to>easternDay(now) || Date.parse(to)-Date.parse(from)>1826*dayMs) return null
+  return {from,to}
+}
+
+// The admin dashboard and both kinds of analytics email use the same snapshot.
 export async function configuredReport(env,range,now) {
   const report=await readReport(env.DB,range,now,configuredStart(env))
   report.mail.enabled=mailReady(env)

@@ -468,10 +468,10 @@ function easternMidnight(day) {
   return new Date(easternDate.format(early) === day ? early : early + 3600000).toISOString();
 }
 
-// Only yesterday's totals are available to the scheduler. Its dedicated
-// secret cannot be used to sign in or read individual answers.
+// The scheduler reads yesterday. The manual report reads today so far.
+// The dedicated secret cannot be used to sign in or read individual answers.
 const summaryToken = process.env.FEEDBACK_SUMMARY_TOKEN || reportConfig.summaryToken;
-app.get('/api/feedback-summary', (req, res) => {
+app.get(['/api/feedback-summary', '/api/feedback-summary/today'], (req, res) => {
   res.set('Cache-Control', 'private, no-store');
   if (typeof summaryToken !== 'string' || !/^[a-f0-9]{64}$/.test(summaryToken) ||
       summaryToken === reportConfig.token) return res.sendStatus(404);
@@ -481,14 +481,17 @@ app.get('/api/feedback-summary', (req, res) => {
     return res.sendStatus(401);
   }
   try {
-    const today = easternDate.format(Date.now());
-    const date = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
+    const now = Date.now();
+    const today = easternDate.format(now);
+    const current = req.path.endsWith('/today');
+    const date = current ? today : new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
+    const end = current ? new Date(now + 1).toISOString() : easternMidnight(today);
     // Only the initial submission appends to the archive. Deleting or
     // restoring the working row does not change the submission count.
     const rows = feedbackDB.db.prepare(`
       SELECT workshop_type, COUNT(*) AS total FROM feedback_legacy
       WHERE timestamp >= ? AND timestamp < ? GROUP BY workshop_type
-    `).all(easternMidnight(date), easternMidnight(today));
+    `).all(easternMidnight(date), end);
     const counts = { AI: 0, Robotics: 0, Mechanical: 0, Instructor: 0 };
     for (const row of rows) {
       if (Object.hasOwn(counts, row.workshop_type)) counts[row.workshop_type] = row.total;
@@ -499,30 +502,44 @@ app.get('/api/feedback-summary', (req, res) => {
   }
 });
 
-// No client-provided address, message, or report data crosses this boundary.
-// A separate secret lets administrators test delivery before enabling the schedule.
-const testEmailToken = process.env.TEST_EMAIL_TOKEN || reportConfig.testEmailToken;
-app.post('/api/test-email/:kind', authenticate, requireAdmin, async (req, res) => {
+function validReportRange({ from, to }) {
+  const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  return date(from) && date(to) && from >= '2000-01-01' && from <= to && to <= easternDate.format(Date.now())
+    && Date.parse(to) - Date.parse(from) <= 1826 * 86400000;
+}
+
+// Reuse the dedicated manual-mail credential. The browser can choose only
+// the report and analytics dates. The Worker retrieves the data itself.
+const manualToken = process.env.TEST_EMAIL_TOKEN || reportConfig.testEmailToken;
+app.post('/api/email-report/:kind', authenticate, requireAdmin, async (req, res) => {
   res.set('Cache-Control', 'private, no-store');
   const { kind } = req.params;
-  if (!['analytics', 'feedback'].includes(kind) || Object.keys(req.query).length ||
-      Object.keys(req.body || {}).length) return res.status(400).json({ code: 'INVALID_REQUEST' });
-  if (!reportConfig.endpoint || typeof testEmailToken !== 'string' || !/^[a-f0-9]{64}$/.test(testEmailToken) ||
-      testEmailToken === reportConfig.token || testEmailToken === summaryToken) {
+  const query = new URL(req.originalUrl, 'http://localhost').searchParams;
+  if (!['analytics', 'feedback'].includes(kind) || query.size !== (kind === 'analytics' ? 2 : 0) ||
+      req.headers['transfer-encoding'] || Number(req.headers['content-length'] || 0) !== 0) {
+    return res.status(400).json({ code: 'INVALID_REQUEST' });
+  }
+  const range = { from: query.get('from'), to: query.get('to') };
+  if (kind === 'analytics' && !validReportRange(range)) return res.status(400).json({ code: 'INVALID_RANGE' });
+  if (!reportConfig.endpoint || typeof manualToken !== 'string' || !/^[a-f0-9]{64}$/.test(manualToken) ||
+      manualToken === reportConfig.token || manualToken === summaryToken) {
     return res.status(503).json({ code: 'NOT_CONFIGURED' });
   }
   try {
-    const url = new URL('/test-email/' + kind, reportConfig.endpoint);
+    const url = new URL('/email-report/' + kind, reportConfig.endpoint);
+    if (kind === 'analytics') url.search = new URLSearchParams(range);
     const local = !IS_PRODUCTION && ['localhost', '127.0.0.1'].includes(url.hostname);
     if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) throw new Error('HTTPS required');
     const response = await fetch(url, {
-      method: 'POST', headers: { Authorization: 'Bearer ' + testEmailToken },
-      redirect: 'error', signal: AbortSignal.timeout(11000)
+      method: 'POST', headers: { Authorization: 'Bearer ' + manualToken },
+      redirect: 'error', signal: AbortSignal.timeout(18000)
     });
     const { code } = await response.json();
     if (response.ok && code === 'ACCEPTED') return res.json({ code });
     if (response.status === 429) return res.status(429).json({ code: 'COOLDOWN' });
     if (response.status === 401 || code === 'NOT_CONFIGURED') return res.status(503).json({ code: 'NOT_CONFIGURED' });
+    if (code === 'REPORT_UNAVAILABLE') return res.status(503).json({ code });
     if (code === 'SEND_FAILED') return res.status(502).json({ code });
   } catch { /* Keep credentials and provider errors private. */ }
   return res.status(503).json({ code: 'UNCONFIRMED' });
@@ -531,10 +548,7 @@ app.post('/api/test-email/:kind', authenticate, requireAdmin, async (req, res) =
 app.get('/api/website-analytics', authenticate, requireAdmin, async (req, res) => {
   res.set('Cache-Control', 'private, no-store');
   const { from, to } = req.query;
-  const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
-    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-  if (!date(from) || !date(to) || from < '2000-01-01' || from > to || to > easternDate.format(Date.now())
-      || Date.parse(to) - Date.parse(from) > 1826 * 86400000) {
+  if (!validReportRange({ from, to })) {
     return res.status(400).json({ code: 'INVALID_RANGE' });
   }
   const { endpoint, token } = reportConfig;

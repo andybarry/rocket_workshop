@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS website_feedback_check (
   id INTEGER PRIMARY KEY CHECK(id=1), day TEXT NOT NULL
 );
 
--- Tests never enter the scheduled queue. Retain only the last attempt per button.
+-- Manual reports never enter the scheduled queue. Retain only the last attempt per button.
 CREATE TABLE IF NOT EXISTS website_test_mail (
   kind TEXT PRIMARY KEY CHECK(kind IN ('feedback','analytics')),
   attempted INTEGER NOT NULL
