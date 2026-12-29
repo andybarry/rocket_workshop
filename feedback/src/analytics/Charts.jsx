@@ -1,14 +1,14 @@
 import { useId, useRef, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Eye, MousePointerClick, Timer, Mail } from 'lucide-react'
-import { count, dateLabel, fmt, labels, metrics, pct, sorted, totals } from './report'
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Users, Eye, MousePointerClick, Timer, Mail } from 'lucide-react'
+import { count, dateLabel, fmt, labels, chartMetrics as metrics, dailyAudience, pct, sorted, totals } from './report'
 
-const colors=['#ed5737','#2a70c9','#08857e','#825ac1']
-const icons=[Eye,MousePointerClick,Timer,Mail]
+const colors=['#ed5737','#2a70c9','#08857e','#825ac1','#b04077']
+const icons=[Users,Eye,MousePointerClick,Timer,Mail]
 const indexOf = key => Object.keys(metrics).indexOf(key)
 function segments(rows,key,max,w,h){
   let d='', active=false
   rows.forEach((r,i)=>{
-    if (r.missing) { active=false; return }
+    if (r.missing || r[key]==null) { active=false; return }
     const x=rows.length===1?w/2:i*w/(rows.length-1)
     d+=(active?' L':' M')+x+' '+(h-(r[key]/max*h))
     active=true
@@ -16,11 +16,13 @@ function segments(rows,key,max,w,h){
   return d
 }
 
+const summary=rows=>({...totals(rows),visitors:dailyAudience(rows).visitors})
 export function Stats({data,metric,setMetric}){
-  const a=totals(data.series), b=totals(data.previous)
-  const comparable=!data.partial && data.previous.length===data.series.length && !data.previous.some(r=>r.missing)
+  const a=summary(data.series), b=summary(data.previous)
+  const complete=!data.partial && data.previous.length===data.series.length && !data.previous.some(r=>r.missing||r.incomplete)
   return <div className="wa-stats">
     {Object.entries(metrics).map(([key,label],i)=>{
+      const comparable=complete && (key!=='visitors' || [...data.series,...data.previous].every(r=>r.visitors!=null))
       const Icon=icons[i], up=a[key]>=b[key], Arrow=up?ArrowUpRight:ArrowDownRight
       const range=data.series.slice(-60)
       return <button key={key} className="wa-stat" aria-pressed={metric===key} style={{'--tone':colors[i]}}
@@ -50,12 +52,13 @@ export function More({onClick}) {
 function tableDate(row) {
   return row.end ? dateLabel(row.date)+' – '+dateLabel(row.end,true) : dateLabel(row.date,true)
 }
-function buckets(days,step){
+function buckets(rows,step,metric){
+  const days=rows.map(r=>r[metric]==null?{...r,missing:true}:r)
   if(step===1)return days
   const result=[]
   for(let i=0;i<days.length;i+=step){
     const slice=days.slice(i,i+step)
-    result.push({date:slice[0].date,end:slice.at(-1).date,missing:slice.some(day=>day.missing),...totals(slice)})
+    result.push({date:slice[0].date,end:slice.at(-1).date,missing:slice.some(day=>day.missing),...summary(slice)})
   }
   return result
 }
@@ -79,7 +82,7 @@ export function Trend({data, metric, filter}){
   const [compare,setCompare]=useState(true)
   const tone=colors[indexOf(metric)]
   const step=Math.max(1,Math.ceil(data.series.length/95))
-  const now=buckets(data.series,step), old=buckets(data.previous,step)
+  const now=buckets(data.series,step,metric), old=buckets(data.previous,step,metric)
   const canCompare=old.length===now.length && old.some(r=>!r.missing)
   const both=compare&&canCompare
   const max=Math.max(...[...now,...(both?old:[])].map(d=>d[metric]||0),4)
@@ -95,6 +98,9 @@ export function Trend({data, metric, filter}){
     const box=ref.current.getBoundingClientRect()
     setCursor(Math.max(0,Math.min(now.length-1,Math.round((evt.clientX-box.left)/box.width*(now.length-1)))))
   }
+  if (!now.some(r=>!r.missing)) return <Card title={metrics[metric]}>
+    <Empty>{metric==='visitors'?'No visitor estimates for this period. Choose Page views to see recorded activity.':'No measurements for this period.'}</Empty>
+  </Card>
   return <Card title={metrics[metric]+' over time'} className="wa-trend"
     sub={step===1?'Daily totals':'Totals in '+step+'-day intervals'}
     action={canCompare&&<label className="wa-compare"><input type="checkbox" checked={compare} onChange={e=>setCompare(e.target.checked)}/> Compare</label>}>

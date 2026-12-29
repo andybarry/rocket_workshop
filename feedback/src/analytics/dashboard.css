@@ -52,7 +52,7 @@
 .wa-connect>span {display:inline-flex;border-radius:14px;padding:14px;margin-bottom:16px;background:#fff0eb;color:#cf4729}
 .wa-connect>p {max-width:395px;margin:8px auto 0;line-height:1.65}
 .wa-connect a.wa-button {margin-top:19px;text-decoration:none}
-.wa-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.wa-stats {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 .wa-dashboard .wa-stat {position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:17px 18px;transition:border-color .15s}
 .wa-stat[aria-pressed="true"] {border-color:var(--tone);box-shadow:inset 0 0 0 .5px var(--tone)}
 .wa-stat:hover {border-color:var(--tone)}
@@ -130,6 +130,18 @@
 .wa-segment button {font-size:12px;padding:4px 10px;border-radius:5px}
 .wa-segment button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #1232}
 .wa-dashboard .wa-foot {color:var(--muted);font-size:12px;margin:24px 0 6px;position:static;background:none;text-align:left;width:auto}
+.wa-main .wa-coverage {margin:10px 2px 0;color:var(--muted);font-size:13px;line-height:1.5}
+.wa-main .wa-coverage b {color:var(--ink)}
+.wa-card .wa-audience {max-height:400px;margin-top:14px}
+.wa-audience table {font-variant-numeric:tabular-nums}
+.wa-audience tr>:first-child {position:sticky;left:0;min-width:110px;max-width:175px}
+.wa-audience thead th {position:sticky;top:0;background:#f0f4f9;z-index:1}
+.wa-audience thead th:first-child {z-index:2}
+.wa-audience tbody th {font-weight:500}
+.wa-audience tr>*:nth-child(3) {color:#205ea9;font-weight:600}
+.wa-audience tbody tr:hover>* {background:#f6f9fe}
+.wa-audience caption {text-align:left;padding-bottom:8px}
+.wa-audience th,.wa-audience td {padding:10px}
 @media(min-width:1510px){.wa-highlight .wa-donut {width:180px;height:180px}}
 @media(max-width:1160px){
   .wa-nav {width:185px;padding-inline:9px}
@@ -153,6 +165,9 @@
   .wa-panels+.wa-panels {margin-top:14px}
   .wa-dashboard .wa-card {padding:16px}
   .wa-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wa-stat:first-child {grid-column:1/-1}
+  .wa-main .wa-coverage {font-size:12px}
+  .wa-audience th,.wa-audience td {padding:8px}
   .wa-main {scrollbar-gutter:auto}
   .wa-filter .wa-dates {left:0;right:auto;width:215px}
   .wa-map-layout {grid-template-columns:1fr;gap:12px}
@@ -182,4 +197,25 @@
   .wa-dashboard .wa-card {padding:13px}
   .wa-trend .wa-plot {margin-left:37px}
   .wa-legend span {font-size:11px}
+}
+
+.wa-smallpages {display:none}
+.wa-card .wa-viewer-select {padding:8px 10px;margin-bottom:18px;border:1px solid var(--stroke);border-radius:6px;background:white}
+@media(max-width:760px){
+  .wa-card .wa-audience {display:none}
+  .wa-smallpages {display:block;font-size:12px;color:var(--ink)}
+  .wa-smallpages>div,.wa-smallpages summary {
+    display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:4px;
+    border-bottom:1px solid var(--stroke);padding:11px 3px;text-align:right;align-items:center;
+    font-variant-numeric:tabular-nums
+  }
+  .wa-smallpages>div {color:var(--muted);background:#f0f4f9}
+  .wa-smallpages summary {cursor:pointer}
+  .wa-smallpages summary::-webkit-details-marker {display:none}
+  .wa-smallpages summary b:nth-child(3) {color:#205ea9}
+  .wa-smallpages span:first-child {text-align:left;overflow-wrap:anywhere}
+  .wa-smallpages summary span {display:flex;align-items:center;gap:5px}
+  .wa-smallpages summary span::before {content:'›';color:#205ea9;font-size:17px}
+  .wa-smallpages details[open] summary span::before {transform:rotate(90deg)}
+  .wa-smallpages .wa-info {padding:8px 10px;background:#f6f9fe}
 }

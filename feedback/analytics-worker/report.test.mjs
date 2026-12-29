@@ -3,10 +3,15 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import Database from 'better-sqlite3'
 import worker, {readReport} from './worker.js'
-import {increment, summarize} from './counter.js'
+import { configuredReport } from './reporting.js'
+import {collect, increment, summarize} from './counter.js'
 import {archiveDays,retentionCutoff} from './archive.js'
-import { csvText, previousRange, rangeFor, totals, validateReport } from '../src/analytics/report.js'
+import { csvText, dailyAudience, pageAudience, easternClock, previousRange, rangeFor, totals, validateReport } from '../src/analytics/report.js'
 import { sampleReport } from '../src/analytics/sample.js'
+
+import { finishDays, reportingClock } from './audience.js'
+import { checkStorage } from './storage.js'
+import { deliver, weeklyReport } from './mail.js'
 
 function database() {
   const sqlite = new Database(':memory:')
@@ -166,4 +171,475 @@ test('Authenticated read-only report, coverage and optional snapshots', async t=
   assert.equal(result.recent[5],2)
   DB.sqlite.prepare('UPDATE website_days SET breakdowns=?').run('{"pages":{"Home":-9}}')
   assert.equal((await call()).status,503)
+})
+
+function setup(t) {
+  const DB=database()
+  t.after(()=>DB.sqlite.close())
+  return {DB,REPORTING_START_DAY:'2026-01-01',VISITOR_SECRET:'isolated-testing-only-example-key-0001'}
+}
+const monday='2026-06-08'
+const time=monday+'T17:00:00Z'
+async function view(env,ip='192.0.2.1',page='/',at=time,headers={}) {
+  const body=JSON.stringify({kind:'view',page})
+  const request=new Request('https://example.test/events',{method:'POST',body,headers:{
+    Origin:'https://stageoneeducation.com','Content-Length':String(Buffer.byteLength(body)),
+    'Content-Type':'text/plain;charset=UTF-8','User-Agent':'Windows Chrome TESTPRIVATE',
+    ...(ip?{'CF-Connecting-IP':ip}:{}),...headers
+  }})
+  const response=await collect(request,env,new Date(at))
+  assert.equal(response.status,204)
+  assert.equal(response.headers.get('Set-Cookie'),null)
+}
+const reportFor=(env,from=monday,to=from)=>readReport(env.DB,{from,to},new Date(time),env.REPORTING_START_DAY)
+
+test('Independent page and site estimates, capped frequency and daily reset survive compaction',async t=>{
+  const env=setup(t)
+  const {DB}=env
+  const page='/ai-workshop.html'
+  for(const [i,n] of [1,2,3,6].entries()) {
+    await Promise.all(Array.from({length:n},()=>view(env,'192.0.2.'+(i+1),page)))
+  }
+  await view(env)
+  await view(env,'192.0.2.1',page,'2026-06-09T04:00:00Z')
+  const first=await reportFor(env)
+  assert.equal(first.series[0].visitors,4)
+  assert.equal(first.series[0].views,13)
+  assert.deepEqual(pageAudience(first.series)[0],{name:'AI Workshop',views:12,measured:12,buckets:[1,1,1,1],
+    viewers:4,average:3,repeats:8})
+  assert.equal(dailyAudience((await reportFor(env,monday,'2026-06-09')).series).visitors,5)
+  assert(!JSON.stringify(first).includes('bins'))
+  for(const table of ['website_days','website_bins','website_snapshot']){
+    assert.doesNotMatch(JSON.stringify(DB.sqlite.prepare('SELECT * FROM '+table).all()),/192\.0\.2|TESTPRIVATE|isolated-testing/)
+  }
+  await finishDays(DB,'2026-06-09')
+  await finishDays(DB,'2026-06-09')
+  assert.deepEqual((await reportFor(env)).series,first.series)
+  assert.deepEqual(DB.sqlite.prepare('SELECT DISTINCT day FROM website_bins').pluck().all(),['2026-06-09'])
+  assert.match(csvText(first),/"AI Workshop","12","12","4","8","3","1","1","1","1"/)
+  const invalid=structuredClone(first)
+  invalid.series[0].frequency.Home=[5,0,0,0]
+  assert(!validateReport(invalid,first))
+})
+
+test('Shared Wi-Fi and repeated loads both retain all ten views. Unmatched views do not inflate repeats',async t=>{
+  const env=setup(t)
+  for(let i=0;i<10;i++) {
+    await view(env,undefined,'/',time,{'User-Agent':'Windows Chrome/'+i})
+    await view(env,undefined,'/ai-workshop.html')
+  }
+  const report=await reportFor(env)
+  assert.equal(report.series[0].visitors,1)
+  for (const p of pageAudience(report.series)) {
+    assert.deepEqual([p.views,p.viewers,p.repeats,p.average,...p.buckets],[10,1,9,10,0,0,0,1])
+  }
+  await view(env,'192.0.2.2')
+  assert.equal((await reportFor(env)).series[0].visitors,2)
+  await view(env,null)
+  await view({...env,VISITOR_SECRET:''})
+  const missing=await reportFor(env)
+  assert.equal(missing.series[0].views,23)
+  assert.equal(dailyAudience(missing.series).visitors,null)
+  assert.equal(pageAudience(missing.series)[0].repeats,null)
+  assert.equal(pageAudience(missing.series)[1].repeats,9)
+  for(const headers of [{DNT:'1'},{'Sec-GPC':'1'}]) await view(env,undefined,'/',time,headers)
+  assert.equal((await reportFor(env)).series[0].views,23)
+})
+
+test('Historical UTC, partial changeover, first Eastern day, Sunday boundary and DST',async t=>{
+  const env=setup(t)
+  const times=['2025-12-31T23:59:59Z','2026-01-01T00:00:00Z','2026-01-01T04:59:59Z',
+    '2026-01-01T05:00:00Z','2026-06-08T03:59:00Z','2026-06-08T04:01:00Z']
+  for(const at of times)await view(env,undefined,'/',at)
+  const change=await reportFor(env,'2025-12-31','2026-01-01')
+  assert.deepEqual(change.series.map(r=>[r.views,r.visitors]),[[1,undefined],[1,1]])
+  assert.equal(change.transition.views,2)
+  assert.match(csvText(change),/Changeover only/)
+  const week=await reportFor(env,'2026-06-07',monday)
+  assert.deepEqual(week.series.map(r=>r.views),[1,1])
+  assert.deepEqual({...week.groups.hours},{'23:00':1,'00:00':1})
+  assert.deepEqual({...week.groups.weekdays},{Sun:1,Mon:1})
+  assert.equal(reportingClock(new Date(times[0]),env.REPORTING_START_DAY).hour,'23')
+  for(const [at,expected] of [['03-08T06:59','01'],['03-08T07:00','03'],['11-01T05:59','01'],['11-01T06:00','01']])
+    assert.equal(easternClock(new Date('2026-'+at+':00Z')).hour,expected)
+})
+
+function storageFixture(t) {
+  const env=setup(t),{DB}=env
+  const insert=DB.sqlite.prepare('INSERT INTO website_days VALUES(?,6,2,3,1,?,0)')
+  for(const day of ['2026-03-12','2026-03-13','2026-04-14','2026-05-18','2026-06-01']) {
+    insert.run(day,JSON.stringify({audience:{site:[6,1,1,1,0]}}))
+  }
+  let n=0
+  const run=(...mb)=>checkStorage(DB,new Date(Date.parse(time)+n++*3600000),monday,true,async()=>mb.shift()*1e6)
+  const state=()=>JSON.parse(DB.sqlite.prepare('SELECT state FROM website_management').pluck().get())
+  const months=()=>DB.sqlite.prepare('SELECT * FROM website_months ORDER BY month').all()
+  const mail=()=>DB.sqlite.prepare('SELECT * FROM website_mail ORDER BY id').all()
+  return {env,DB,run,state,months,mail}
+}
+
+test('Threshold crossings, oldest first, continue below 90%, verified visitor totals and exact 80% stop',async t=>{
+  const {run,state,months,mail,env}=storageFixture(t)
+  await run(399)
+  assert.equal(mail().length,0)
+  await run(400)
+  await run(430)
+  assert.equal(mail().length,1)
+  await run(450,420)
+  assert(state().active)
+  assert.deepEqual(months(),[{month:'2026-03',days:2,incomplete:0,views:12,clicks:4,engaged:6,inquiries:2}])
+  await run(420,400)
+  await run(400)
+  assert(!state().active)
+  assert.equal(months().length,2)
+  assert.equal(mail().length,2)
+  assert.match(mail()[1].payload,/2026-03, 2026-04/)
+  const report=await reportFor(env)
+  assert.equal(report.archive.months[1].visitors,6)
+  assert.equal(report.archive.months[1].measured_days,2)
+  await run(395)
+  await run(475,390)
+  assert.equal(mail().length,5)
+  assert.equal(months().length,3)
+  assert.equal((await reportFor(env,'2026-06-01')).series[0].views,6)
+})
+
+test('Flat, larger or unknown size pauses subsequent months across checks',async t=>{
+  for(const after of [450,470,undefined]){
+    const {run,state,months,mail}=storageFixture(t)
+    await run(450,after)
+    assert(state().paused)
+    await run(460,405)
+    await run(460,400)
+    assert.equal(months().length,1)
+    assert.equal(mail().length,2)
+  }
+})
+
+test('Summary mismatch rolls back before deletion and prevents additional archives',async t=>{
+  const {DB,run,state,months}=storageFixture(t)
+  DB.sqlite.exec('CREATE TRIGGER damage AFTER INSERT ON website_months BEGIN UPDATE website_months SET views=0; END')
+  await run(450,390)
+  assert(state().paused)
+  assert.equal(months().length,0)
+  assert.equal(DB.sqlite.prepare('SELECT count(*) FROM website_days').pluck().get(),5)
+})
+
+test('Concurrent checks cannot move a second month and the open month is never selected',async t=>{
+  const {DB,run,state,months}=storageFixture(t)
+  await Promise.allSettled([run(450,420),run(450,420)])
+  assert.equal(months().length,1)
+  await run(420,415)
+  await run(415,412)
+  await run(412)
+  assert.match(state().paused,/No completed month/)
+  assert.deepEqual(DB.sqlite.prepare('SELECT day FROM website_days').pluck().all(),['2026-06-01'])
+})
+
+const sending={MAIL_ENABLED:'true',RESEND_FROM:'analytics@reports.stageoneeducation.com',RESEND_API_KEY:'test-key'}
+test('Weekly report uses Feedback numbers, incomplete coverage and a stable send key across retries',async t=>{
+  const env={...setup(t),...sending,COLLECTION_ENABLED:'true'}
+  const original=globalThis.fetch
+  t.after(()=>{globalThis.fetch=original})
+  const calls=[]
+  globalThis.fetch=async(url,init)=>{
+    calls.push([url,init.headers['Idempotency-Key'],JSON.parse(init.body)])
+    if(calls.length===1)throw Error('ambiguous timeout')
+    return Response.json({id:'stub'})
+  }
+  await view(env,undefined,'/','2026-06-08T03:59:00Z')
+  await view(env,undefined,'/','2026-06-08T03:59:30Z')
+  await view(env,undefined,'/','2026-06-08T04:01:00Z')
+  const run=at=>worker.scheduled({scheduledTime:Date.parse(at),cron:'0 * * * *'},env)
+  await run('2026-06-08T11:00:00Z')
+  assert.equal(calls.length,0)
+  const prepared=await configuredReport(env,{from:'2026-06-01',to:'2026-06-07'},new Date('2026-06-08T12:00:00Z'))
+  await run('2026-06-08T12:00:00Z')
+  await run('2026-06-08T13:00:00Z')
+  await run('2026-06-08T14:00:00Z')
+  assert.equal(calls.length,2)
+  assert.deepEqual(calls[1],calls[0])
+  const [url,key,payload]=calls[0]
+  assert.equal(url,'https://api.resend.com/emails')
+  assert.equal(key,'weekly-2026-06-01')
+  assert.deepEqual(payload.to,['rkipp@stageoneeducation.com'])
+  assert.equal(payload.text,weeklyReport(prepared).text)
+  assert.match(payload.text,/Storage checked  Jun 8, 7:00 AM ET/)
+  assert.match(payload.text,/Visitor estimates  On/)
+  assert.match(payload.text,/Missing or partial days  6 of 7/)
+  assert.match(payload.text,/Sum of daily visitor estimates  1\nPage views  2/)
+  assert.match(payload.text,/Incomplete coverage/)
+  assert.doesNotMatch(payload.html,/192\.0\.2|TESTPRIVATE|test-key|<img/)
+  assert.equal(env.DB.sqlite.prepare('SELECT payload FROM website_mail').pluck().get(),null)
+  await run('2026-11-02T12:00:00Z')
+  assert.equal(calls.length,2)
+  await run('2026-11-02T13:00:00Z')
+  assert.equal(calls[2][1],'weekly-2026-10-26')
+})
+
+test('Weekly health uses the latest measurements and highlights storage, quota, archive and email warnings',()=>{
+  const report=sampleReport({from:'2026-06-01',to:'2026-06-07'})
+  report.updated='2026-06-08T12:00:00.000Z'
+  report.storage={checked:'2026-06-08T11:00:00Z',bytes:125e6,enabled:true}
+  report.archive={checked:'2026-06-08T06:17:00Z',months:[{month:'2020-06'}]}
+  report.estimatesEnabled=true
+  report.mail={pending:0,failed:0}
+  report.usage={updated:'2026-06-08T11:55:00Z',requests:1200,reads:50000,writes:1500}
+  const good=weeklyReport(report)
+  for (const output of [good.text,good.html]) {
+    assert.match(output,/System Health/)
+    assert.match(output,/No alerts/)
+    assert.match(output,/125 \/ 500 MB · 25%/)
+    assert.match(output,/Jun 8, 2:17 AM ET/)
+    assert.match(output,/1,200 \/ 100,000 · 1.2%/)
+  }
+  assert.match(good.text,/Months archived  1/)
+  assert.match(weeklyReport({...report,storage:{...report.storage,bytes:400e6}}).text,/Review needed/)
+  assert.match(weeklyReport({...report,usage:{...report.usage,writes:80000}}).text,/Review needed/)
+  assert.match(weeklyReport({...report,estimatesEnabled:false}).text,/Review needed/)
+  report.mail={pending:3,failed:1}
+  assert.match(weeklyReport(report).text,/Email queue  2 waiting · 1 for review/)
+  report.storage.paused='Check <storage> & retry'
+  const warning=weeklyReport(report)
+  assert.match(warning.html,/Paused · Check &lt;storage&gt; &amp; retry/)
+  assert.doesNotMatch(warning.html,/<storage>/)
+})
+
+test('Missing and stale health readings cannot produce an all-clear or zero storage reading',()=>{
+  const report=sampleReport({from:'2026-06-01',to:'2026-06-07'})
+  report.updated='2026-06-08T12:00:00Z'
+  delete report.usage
+  const empty=weeklyReport(report)
+  assert.match(empty.text,/System Health · Partial data/)
+  for (const key of ['Database storage','Daily usage','Email queue','Last archive check']) {
+    assert.ok(empty.text.includes(key+'  Unavailable'))
+  }
+  report.storage={checked:'2026-06-08T09:00:00Z',bytes:null}
+  report.archive={checked:'2026-06-07T06:17:00Z',months:[]}
+  report.usage={updated:'2026-06-08T11:00:00Z',megabytes:42}
+  const old=weeklyReport(report)
+  assert.match(old.text,/System Health · Review needed/)
+  assert.match(old.text,/Database storage  Unavailable/)
+  assert.match(old.text,/Storage checked  Jun 8, 5:00 AM ET · Stale/)
+  assert.match(old.text,/Last archive check  Jun 7, 2:17 AM ET · Stale/)
+})
+
+test('Failed delivery is independent of archiving. Retries end before the provider deduplication window closes',async t=>{
+  const {env,run,months,mail}=storageFixture(t)
+  await run(450,392)
+  const send=async()=>new Response(null,{status:503})
+  await deliver(env,new Date(time),send)
+  assert.equal(mail()[0].attempts,0)
+  await deliver({...env,...sending},new Date(time),send)
+  await deliver({...env,...sending},new Date(+new Date(time)+86400000),send)
+  assert.equal(mail()[0].attempts,1)
+  assert.equal(months().length,1)
+})
+
+test('The first hourly check of a new month waits for aggregation, then retains the exact sum of daily estimates',async t=>{
+  const env=setup(t)
+  const {DB}=env
+  for(const at of ['2026-06-30T03:58:00Z','2026-06-30T03:59:00Z','2026-07-01T03:59:00Z','2026-07-01T04:00:00Z']){
+    await view(env,undefined,'/',at)
+  }
+  const readings=[450e6,450e6,399e6]
+  const run=at=>checkStorage(DB,new Date(at),'2026-07-01',true,()=>readings.shift())
+  await run('2026-07-01T04:00:00Z')
+  assert.equal((await reportFor(env,'2026-06-30')).archive.months.length,0)
+  await worker.scheduled({scheduledTime:Date.parse('2026-07-01T06:17:00Z'),cron:'17 6 * * *'},env)
+  await run('2026-07-01T07:00:00Z')
+  const report=await reportFor(env,'2026-07-01')
+  const row=report.archive.months[0]
+  assert.deepEqual([row.month,row.days,row.views,row.visitors,row.measured_days],['2026-06',2,3,2,2])
+  assert.equal(report.series[0].visitors,1)
+  assert.equal(DB.sqlite.prepare('SELECT count(*) FROM website_bins').pluck().get(),2)
+})
+
+test('Five-year retention merges later days of the same month and leaves unmeasured days out of visitor totals',async t=>{
+  const env=setup(t)
+  const {DB}=env
+  await view(env)
+  await view(env,null,'/','2026-06-09T17:00:00Z')
+  await view(env,undefined,'/','2026-06-10T17:00:00Z')
+  for(const day of ['09','10','11','11']) {
+    await worker.scheduled({scheduledTime:Date.parse('2031-06-'+day+'T06:17:00Z'),cron:'17 6 * * *'},env)
+  }
+  const report=await reportFor(env)
+  const row=report.archive.months[0]
+  assert.deepEqual([row.days,row.views,row.visitors,row.measured_days],[3,3,2,2])
+  assert.equal(report.series[0].missing,true)
+  assert.match(csvText(report),/"2026-06","3","0","2","2","3"/)
+})
+
+function surveyJob(t,counts) {
+  const env={...setup(t),...sending,FEEDBACK_SUMMARY_ENABLED:'true',FEEDBACK_SUMMARY_TOKEN:'a'.repeat(64)}
+  const original=globalThis.fetch
+  t.after(()=>{globalThis.fetch=original})
+  const state={env,checks:0,mail:[],counts,date:'2026-06-08'}
+  globalThis.fetch=async(url,options)=>{
+    if(url==='https://input.stageoneeducation.com/api/feedback-summary'){
+      state.checks++
+      assert.equal(options.headers.Authorization,'Bearer '+env.FEEDBACK_SUMMARY_TOKEN)
+      assert.equal(options.redirect,'manual')
+      if(state.unavailable)return new Response(null,{status:state.unavailable})
+      return Response.json({date:state.date,counts:state.counts})
+    }
+    assert.equal(url,'https://api.resend.com/emails')
+    assert.equal(options.redirect,'manual')
+    state.mail.push({id:options.headers['Idempotency-Key'],body:JSON.parse(options.body)})
+    if(state.retry)throw Error('ambiguous timeout')
+    return Response.json({id:'stub'})
+  }
+  state.run=at=>worker.scheduled({scheduledTime:Date.parse(at),cron:'0 * * * *'},env)
+  return state
+}
+
+test('Daily feedback at 8 Eastern sends one counts-only summary and never sends on zero days',async t=>{
+  const job=surveyJob(t,{AI:12,Robotics:8,Mechanical:4,Instructor:1,comments:'DO NOT INCLUDE'})
+  await job.run('2026-06-09T11:00Z')
+  assert.equal(job.checks,0)
+  await job.run('2026-06-09T12:00Z')
+  await job.run('2026-06-09T12:00Z')
+  await job.run('2026-06-09T13:00Z')
+  assert.equal(job.checks,1)
+  assert.equal(job.mail.length,1)
+  const {id,body}=job.mail[0]
+  assert.equal(id,'feedback-2026-06-08')
+  assert.deepEqual(body.to,['rkipp@stageoneeducation.com'])
+  assert.match(body.subject,/Daily feedback summary.*Jun 8, 2026 ET/)
+  assert.match(body.text,/Surveys submitted  25\nArtificial Intelligence  12\nRobotics  8\nMechanical Engineering  4\nInstructor  1/)
+  assert.match(body.html,/href="https:\/\/input.stageoneeducation.com\/feedback"/)
+  assert.doesNotMatch(body.html+body.text,/System Health/)
+  assert.doesNotMatch(JSON.stringify(body),/DO NOT INCLUDE|view=analytics|aaaaaaaaa/)
+  job.date='2026-06-09'
+  job.counts={AI:0,Robotics:0,Mechanical:0,Instructor:0}
+  await job.run('2026-06-10T12:00Z')
+  await job.run('2026-06-10T13:00Z')
+  assert.equal(job.mail.length,1)
+  assert.equal(job.checks,2)
+  assert.equal(job.env.DB.sqlite.prepare('SELECT count(*) FROM website_mail').pluck().get(),1)
+})
+
+test('One instructor survey triggers a digest alongside Monday reporting in winter',async t=>{
+  const job=surveyJob(t,{AI:0,Robotics:0,Mechanical:0,Instructor:1})
+  job.date='2026-11-01'
+  await job.run('2026-11-02T12:00Z')
+  assert.equal(job.checks,0)
+  await job.run('2026-11-02T13:00Z')
+  await job.run('2026-11-02T14:00Z')
+  assert.equal(job.checks,1)
+  assert.deepEqual(job.mail.map(m=>m.id).sort(),['feedback-2026-11-01','weekly-2026-10-26'])
+  assert.match(job.mail.find(m=>m.id.startsWith('feedback-')).body.text,/Surveys submitted  1\n/)
+})
+
+test('Bad counts or dates retry without sending. Delivery retries reuse the same digest and key',async t=>{
+  const job=surveyJob(t,{AI:-1,Robotics:0,Mechanical:0,Instructor:0})
+  job.unavailable=503
+  await assert.rejects(job.run('2026-06-09T12:00Z'),/feedback summary/)
+  job.unavailable=302
+  await assert.rejects(job.run('2026-06-09T12:00Z'),/feedback summary/)
+  job.unavailable=false
+  await assert.rejects(job.run('2026-06-09T13:00Z'),/feedback summary/)
+  job.counts.AI=1
+  job.date='2026-06-07'
+  await assert.rejects(job.run('2026-06-09T14:00Z'),/feedback summary/)
+  assert.equal(job.mail.length,0)
+  job.date='2026-06-08'
+  job.retry=true
+  await job.run('2026-06-09T15:00Z')
+  job.retry=false
+  await job.run('2026-06-09T16:00Z')
+  await job.run('2026-06-09T17:00Z')
+  assert.equal(job.checks,5)
+  assert.equal(job.mail.length,2)
+  assert.deepEqual(job.mail[0],job.mail[1])
+  assert.equal(job.env.DB.sqlite.prepare('SELECT payload FROM website_mail').pluck().get(),null)
+})
+
+test('Feedback digest ignores website tracking status but requires enabled mail and a separate secret',async t=>{
+  const job=surveyJob(t,{AI:1,Robotics:0,Mechanical:0,Instructor:0})
+  const {env}=job
+  env.REPORTING_START_DAY=''
+  env.MAIL_ENABLED='false'
+  await job.run('2026-06-09T12:00Z')
+  env.MAIL_ENABLED='true'
+  env.FEEDBACK_SUMMARY_ENABLED='false'
+  await job.run('2026-06-09T13:00Z')
+  env.FEEDBACK_SUMMARY_ENABLED='true'
+  env.REPORT_TOKEN=env.FEEDBACK_SUMMARY_TOKEN
+  await assert.rejects(job.run('2026-06-09T14:00Z'),/feedback summary/)
+  assert.equal(job.checks,0)
+  env.REPORT_TOKEN='different'
+  await job.run('2026-06-09T15:00Z')
+  assert.equal(job.mail.length,1)
+})
+
+function testButtons(t) {
+  const env={...setup(t),...sending,MAIL_ENABLED:'false',TEST_EMAIL_TOKEN:'a'.repeat(64),
+    REPORT_TOKEN:'b'.repeat(64),FEEDBACK_SUMMARY_TOKEN:'c'.repeat(64)}
+  const original=globalThis.fetch
+  const calls=[]
+  t.after(()=>{globalThis.fetch=original})
+  globalThis.fetch=async(url,init)=>{
+    assert.equal(url,'https://api.resend.com/emails')
+    assert.equal(init.redirect,'manual')
+    calls.push({body:JSON.parse(init.body),key:init.headers['Idempotency-Key']})
+    return Response.json({id:'mock-id'})
+  }
+  const request=(kind,token=env.TEST_EMAIL_TOKEN,props={})=>worker.fetch(
+    new Request('https://example.test/test-email/'+kind,{
+      method:'POST',headers:{Authorization:'Bearer '+token},...props
+    }),env)
+  return {env,calls,request}
+}
+
+test('Manual samples use only the fixed inbox, work with schedules off and leave real records untouched',async t=>{
+  const {env,calls,request}=testButtons(t)
+  const responses=await Promise.all([request('feedback'),request('feedback'),request('analytics')])
+  assert.deepEqual(responses.map(r=>r.status).sort(),[200,200,429])
+  assert.equal(calls.length,2)
+  for(const {body,key} of calls){
+    assert.deepEqual(body.to,['rkipp@stageoneeducation.com'])
+    assert.match(body.subject,/^\[TEST\]/)
+    assert.match(body.html,/Sample data only/)
+    assert.match(body.text,/Sample data only/)
+    assert.match(key,/^test-(analytics|feedback)-/)
+    if(key.startsWith('test-analytics'))assert.match(body.text,/System Health/)
+    else assert.match(body.text,/Surveys submitted  25/)
+  }
+  for(const table of ['website_days','website_mail','website_feedback_check','website_months']){
+    assert.equal(env.DB.sqlite.prepare('SELECT count(*) FROM '+table).pluck().get(),0)
+  }
+  env.DB.sqlite.prepare('UPDATE website_test_mail SET attempted=attempted-61000').run()
+  assert.equal((await request('feedback')).status,200)
+  assert.equal(calls.length,3)
+})
+
+test('Manual mail rejects website credentials, custom content, unknown reports and missing sender settings',async t=>{
+  const {env,calls,request}=testButtons(t)
+  for(const key of ['',env.REPORT_TOKEN,env.FEEDBACK_SUMMARY_TOKEN]){
+    assert.equal((await request('feedback',key)).status,401)
+  }
+  assert.equal((await request('storage')).status,400)
+  assert.equal((await request('analytics?to=other')).status,404)
+  assert.equal((await request('analytics',undefined,{method:'GET'})).status,404)
+  assert.equal((await request('feedback',undefined,{body:'{"to":"other@example.test"}'})).status,400)
+  env.RESEND_API_KEY=''
+  assert.equal((await request('analytics')).status,503)
+  env.TEST_EMAIL_TOKEN=env.REPORT_TOKEN
+  assert.equal((await request('analytics')).status,401)
+  assert.equal(calls.length,0)
+})
+
+test('A failed test is not retried on the next schedule, and provider errors stay private',async t=>{
+  const {env,request}=testButtons(t)
+  globalThis.fetch=async()=>new Response('PRIVATE PROVIDER DETAILS',{status:403})
+  const failed=await request('feedback')
+  assert.equal(failed.status,502)
+  assert.deepEqual(await failed.json(),{code:'SEND_FAILED'})
+  globalThis.fetch=async()=>{throw Error('timeout')}
+  const timeout=await request('analytics')
+  assert.deepEqual(await timeout.json(),{code:'UNCONFIRMED'})
+  assert.equal((await request('feedback')).status,429)
+  assert.equal(env.DB.sqlite.prepare('SELECT count(*) FROM website_mail').pluck().get(),0)
 })

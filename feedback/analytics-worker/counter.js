@@ -1,5 +1,6 @@
 // Public measurement is opt-in. All stored labels come from known categories.
 // Never persist an event, request body, URL, user agent, IP or session identifier.
+import { reportingClock, startDay, visitorCounters } from './audience.js'
 import pages from '../../jekyll/_data/analytics_pages.json' with { type:'json' }
 
 const origins=['https://stageoneeducation.com','https://www.stageoneeducation.com']
@@ -32,7 +33,7 @@ function deviceInfo(agent) {
   return {device,browser,system}
 }
 
-export function summarize(event,request,now) {
+export function summarize(event,request,now,clock=reportingClock(now)) {
   const page=exact(pages,event?.page)
   if (!page) return null
   const workshop=exact(workshops,event.page)
@@ -48,8 +49,8 @@ export function summarize(event,request,now) {
       if(workshop)add('workshopViews',workshop)
       if(location(event.page))add('locationViews',page)
       add('sources',sources.includes(event.source)?event.source:'Direct or unknown')
-      add('hours',String(now.getUTCHours()).padStart(2,'0')+':00')
-      add('weekdays',weekdays[now.getUTCDay()])
+      add('hours',clock.hour+':00')
+      add('weekdays',weekdays[new Date(clock.day).getUTCDay()])
       add('devices',device)
       add('browsers',browser)
       add('systems',system)
@@ -130,7 +131,13 @@ export function summarize(event,request,now) {
 
 // Increment in SQL to prevent lost updates from simultaneous visitors. All JSON
 // paths are bound parameters, even though only approved labels are stored.
-export function increment(db,counts,now) {
+export function increment(db,counts,now,clock=reportingClock(now),counters=[]) {
+  if(clock.transition) {
+    return db.prepare(`INSERT INTO website_transition VALUES(?,?,?,?,?)
+      ON CONFLICT(start_day) DO UPDATE SET views=views+excluded.views,
+      clicks=clicks+excluded.clicks,engaged=engaged+excluded.engaged,
+      inquiries=inquiries+excluded.inquiries`).bind(clock.day,counts.views,counts.clicks,counts.engaged,counts.inquiries).run()
+  }
   const paths=Object.entries(counts.groups).flatMap(([name,values])=>
     Object.keys(values).map(key=>'$.'+name+'."'+key+'"'))
   const increments=paths.map(()=>'?,coalesce(json_extract(breakdowns,?),0)+1').join(',')
@@ -138,7 +145,7 @@ export function increment(db,counts,now) {
     VALUES(?,?,?,?,?,?) ON CONFLICT(day) DO UPDATE SET
     views=views+excluded.views,clicks=clicks+excluded.clicks,engaged=engaged+excluded.engaged,
     inquiries=inquiries+excluded.inquiries,breakdowns=json_set(breakdowns,${increments})`
-  const day=db.prepare(sql).bind(now.toISOString().slice(0,10),counts.views,counts.clicks,counts.engaged,
+  const day=db.prepare(sql).bind(clock.day,counts.views,counts.clicks,counts.engaged,
     counts.inquiries,JSON.stringify(counts.groups),...paths.flatMap(p=>[p,p]))
   if(!counts.views)return day.run()
 
@@ -150,10 +157,10 @@ export function increment(db,counts,now) {
     counters=json_set(counters,?,json_array(?,CASE WHEN json_extract(counters,?)=?
     THEN json_extract(counters,?)+1 ELSE 1 END))`).bind(now.toISOString(),JSON.stringify({[key]:[minute,1]}),
     path,minute,path+'[0]',minute,path+'[1]')
-  return db.batch([day,recent])
+  return db.batch([day,recent,...counters])
 }
 
-export async function collect(request,env) {
+export async function collect(request,env,now=new Date()) {
   const origin=request.headers.get('Origin')
   const headers={'Cache-Control':'no-store',Vary:'Origin'}
   const skip=()=>new Response(null,{status:204,headers})
@@ -165,8 +172,17 @@ export async function collect(request,env) {
      /bot\b|spider|crawler|headless/i.test(request.headers.get('User-Agent')||'')) return skip()
   let event
   try { event=await request.json() } catch { return skip() }
-  const now=new Date()
-  const counts=summarize(event,request,now)
-  if(counts)await increment(env.DB,counts,now)
+  const clock=reportingClock(now,startDay(env))
+  const counts=summarize(event,request,now,clock)
+  if(counts) {
+    let counters=[]
+    if (counts.views && clock.eastern) {
+      try {
+        const categories=deviceInfo(request.headers.get('user-agent')||'')
+        counters=await visitorCounters(env,request,clock.day,pages[event.page],categories)
+      } catch { /* Keep the view. A coverage mismatch hides the estimate. */ }
+    }
+    await increment(env.DB,counts,now,clock,counters)
+  }
   return skip()
 }

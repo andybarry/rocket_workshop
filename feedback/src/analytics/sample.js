@@ -32,7 +32,11 @@ function days({from,to}) {
       pv[name]=value
     }
     const workshopViews={'Artificial Intelligence':pv['AI Workshop'],Robotics:pv['Robotics Workshop'],'Mechanical Engineering':pv['Mechanical Engineering']}
-    result.push({date:iso(t),views,groups:{devices,pages:pv,locationViews,workshopViews}, clicks:Math.round(views*(.58+noise(2)*.09)),
+    const frequency=Object.fromEntries(Object.entries(pv).map(([name,total])=>{
+      const b=Math.floor(total*.105),c=Math.floor(total*.042),d=Math.floor(total*.024)
+      return [name,[total-b*2-c*3-d*5,b,c,d]]
+    }))
+    result.push({date:iso(t),views,visitors:Math.round(views*(.46+.04*noise(8))),frequency,groups:{devices,pages:pv,locationViews,workshopViews}, clicks:Math.round(views*(.58+noise(2)*.09)),
       engaged:Math.round(views*(.54+noise(3)*.07)), inquiries:Math.round(views*(.012+noise(4)*.005))})
   }
   return result
@@ -92,7 +96,7 @@ export function sampleReport(range) {
   split('hours',v,Array.from({length:24},(_,i)=>String(i).padStart(2,'0')+':00').join('|'),[6,5,4,2,2,1,1,1,1,2,4,5,8,10,12,15,18,17,15,15,13,12,9,7])
   groups.weekdays={Mon:0,Tue:0,Wed:0,Thu:0,Fri:0,Sat:0,Sun:0}
   for(const row of series) groups.weekdays[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(row.date).getUTCDay()]]+=row.views
-  return {...range,sample:true, series,previous,groups,updated:new Date().toISOString(),
+  return {...range,startDay:"2020-01-01",sample:true, series,previous,groups,updated:new Date().toISOString(),
     recent:{5:7,15:21,30:46}, usage:{requests:4625,writes:13210,reads:148900,megabytes:86},
     search:{impressions:n(v*5.6),clicks:n(.31*v),position:8.4}}
 }

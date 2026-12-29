@@ -4,8 +4,16 @@
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
   "preview_urls": false,
-  "vars": { "COLLECTION_ENABLED": "false" },
-  "triggers": { "crons": ["17 2 * * *"] },
+  "observability": { "enabled": false },
+  "vars": {
+    "COLLECTION_ENABLED": "false",
+    "REPORTING_START_DAY": "",
+    "EARLY_ARCHIVE_ENABLED": "false",
+    "MAIL_ENABLED": "false",
+    "FEEDBACK_SUMMARY_ENABLED": "false",
+    "RESEND_FROM": ""
+  },
+  "triggers": { "crons": ["17 6 * * *", "0 * * * *"] },
   "d1_databases": [
     {
       "binding": "DB",

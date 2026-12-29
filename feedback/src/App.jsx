@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import './App.css'
 import FeedbackHeader from './FeedbackHeader'
+import TestEmailButton from './TestEmailButton'
 import Login from './Login'
 import { SITE_CONFIG } from './config'
 
@@ -1308,6 +1309,7 @@ function App() {
               </button>
             </>
           )}
+          {isAdmin && <TestEmailButton kind="feedback" sessionId={sessionId}/>}
           {isAdmin && (
             <button type="button" className="analytics-entry" onClick={() => showAnalytics(true)}>
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">

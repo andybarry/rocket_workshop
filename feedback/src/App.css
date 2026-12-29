@@ -629,7 +629,34 @@ html, body {
 .feedback-dashboard .header-right button {
   transition-property: background-color, border-color, transform;
 }
-@media screen and (max-width: 990px) {
+.feedback-dashboard .test-email-btn { min-width: 126px; justify-content: center; }
+.feedback-dashboard .test-email-btn:disabled { cursor: default; opacity: .85; }
+.feedback-dashboard .test-email-notice {
+  position: fixed;
+  top: 48px;
+  right: 16px;
+  width: min(352px, calc(100vw - 32px));
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 14px;
+  gap: 12px;
+  color: #26374e;
+  font: 400 14px/1.5 Roboto, sans-serif;
+  text-align: left;
+  background: #fff;
+  border-radius: 8px;
+  border-left: 4px solid #c14c27;
+  box-shadow: 0 5px 24px #17253a30;
+  z-index: 10;
+}
+.feedback-dashboard .test-email-notice[data-success="true"] { border-left-color: #118564; }
+.feedback-dashboard .test-email-notice strong { display: block; margin-bottom: 3px; }
+.feedback-dashboard .test-email-notice button {
+  color: #3a4b60; background: transparent; border: 0; padding: 3px; cursor: pointer;
+}
+@media screen and (max-width: 1160px) {
   .feedback-dashboard .header-bar:has(.analytics-entry) {
     height: auto;
     flex-wrap: wrap;
@@ -645,7 +672,7 @@ html, body {
   .feedback-dashboard .analytics-entry { margin: 0; }
 }
 /* Keep the two dashboard titles together when the admin actions need a second row. */
-@media screen and (max-width: 950px) {
+@media screen and (max-width: 1080px) {
   .feedback-dashboard .header-bar:has(.analytics-entry) .header-left {
     flex: 1 0 100%;
     justify-content: flex-start;
@@ -661,6 +688,17 @@ html, body {
     justify-content: flex-start;
   }
   .feedback-dashboard .header-bar:has(.analytics-entry) .logout-btn { margin-left: auto !important; }
+  .feedback-dashboard .test-email-notice { top: 72px; }
+}
+@media screen and (max-width: 425px) {
+  .feedback-dashboard .header-right:has(.gear-icon-btn) .test-email-btn {
+    min-width: 78px;
+  }
+  .feedback-dashboard .header-right:has(.gear-icon-btn) .test-email-label > span { display: none; }
+}
+@media screen and (max-width: 369px) {
+  .feedback-dashboard .header-right:has(.gear-icon-btn) .test-email-btn { min-width: 28px; }
+  .feedback-dashboard .header-right:has(.gear-icon-btn) .test-email-label { display: none; }
 }
 @media screen and (max-width: 600px) {
   .feedback-dashboard .analytics-entry,
