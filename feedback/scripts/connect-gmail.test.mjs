@@ -40,6 +40,15 @@ function setup({email = inbox, verified = true, scope = sendScope, expires} = {}
   return exchange(client, redirect, 'verifier', 'code', request)
 }
 
+test('Identity-only consent explains the missing Gmail checkbox before requesting a refresh', async () => {
+  let calls = 0
+  await assert.rejects(exchange(client, redirect, 'verifier', 'code', async () => {
+    calls++
+    return Response.json({scope: 'openid https://www.googleapis.com/auth/userinfo.email'})
+  }), /Send email on your behalf/)
+  assert.equal(calls, 1)
+})
+
 test('Only a refreshed send-only grant for the verified reporting mailbox can be saved', async () => {
   assert.deepEqual(await setup(), {
     account: inbox, clientId: client.client_id, clientSecret: client.client_secret, refreshToken: 'offline'

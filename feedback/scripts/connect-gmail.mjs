@@ -10,7 +10,9 @@ import { accessToken, inbox, sendScope, tokenEndpoint } from '../analytics-worke
 
 const worker = fileURLToPath(new URL('../analytics-worker/', import.meta.url))
 const secret = () => randomBytes(32).toString('base64url')
-const requireValue = (ok, reason) => { if (!ok) throw new Error(reason) }
+// Only show our own fixed explanations. Never echo a Google response, code or URL.
+class SetupError extends Error {}
+const requireValue = (ok, reason) => { if (!ok) throw new SetupError(reason) }
 
 export function authorization(client, redirect, state, verifier) {
   requireValue(client?.project_id === 'stageoneed' && client.client_secret &&
@@ -35,6 +37,10 @@ export async function exchange(client, redirect, verifier, code, request = fetch
   })
   requireValue(response.ok, 'Google declined the authorization.')
   const result = await response.json()
+  if (typeof result.scope === 'string') {
+    requireValue(result.scope.split(' ').includes(sendScope),
+      'Gmail sending was not authorized. On the next Google consent screen, select “Send email on your behalf” before continuing.')
+  }
   requireValue(result.refresh_token && !result.refresh_token_expires_in, 'A lasting offline grant is required.')
   const auth = {account: inbox, clientId: client.client_id, clientSecret: client.client_secret,
     refreshToken: result.refresh_token}
@@ -85,9 +91,10 @@ function main() {
       console.log('Gmail send authorization saved for ' + inbox + '. Schedules remain off.')
       res.end('Gmail connected for Stage One. Return to Codex to test delivery.')
       process.exitCode = 0
-    } catch {
-      console.error('Gmail connection not confirmed. Check account, consent, token lifetime and Wrangler access.')
-      res.writeHead(400).end('Setup incomplete. Return to Codex. Do not share the browser address.')
+    } catch (error) {
+      const reason = error instanceof SetupError ? error.message : 'The connection to Google or Cloudflare could not be confirmed.'
+      console.error(reason)
+      res.writeHead(400).end('Setup incomplete. ' + reason + '\n\nReturn to Codex. Do not share the browser address.')
     } finally {
       clearTimeout(timer)
       server.close()
