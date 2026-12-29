@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { authorization, exchange } from './connect-gmail.mjs'
-import { inbox, sendScope, tokenEndpoint } from '../analytics-worker/gmail.js'
+import { sender, sendScope, tokenEndpoint } from '../analytics-worker/gmail.js'
 
 const client = {project_id: 'stageoneed', client_id: 'mock.apps.googleusercontent.com', client_secret: 'example'}
 const redirect = 'http://127.0.0.1:9001/'
@@ -12,14 +12,14 @@ test('Google setup is limited to the reporting project, account identity and sen
   assert.equal(link.origin, 'https://accounts.google.com')
   assert.equal(link.searchParams.get('redirect_uri'), redirect)
   assert.equal(link.searchParams.get('scope'), 'openid email ' + sendScope)
-  assert.equal(link.searchParams.get('login_hint'), inbox)
+  assert.equal(link.searchParams.get('login_hint'), 'rkipp@stageoneeducation.com')
   assert.equal(link.searchParams.get('code_challenge_method'), 'S256')
   assert.equal(link.searchParams.get('access_type'), 'offline')
   assert.equal(link.searchParams.get('state'), 'state')
   assert.ok(!link.href.includes('verifier') && !link.href.includes(client.client_secret))
 })
 
-function setup({email = inbox, verified = true, scope = sendScope, expires} = {}) {
+function setup({email = sender, verified = true, scope = sendScope, expires} = {}) {
   const request = async (url, init) => {
     if (url === tokenEndpoint) {
       const fields = Object.fromEntries(init.body)
@@ -51,7 +51,7 @@ test('Identity-only consent explains the missing Gmail checkbox before requestin
 
 test('Only a refreshed send-only grant for the verified reporting mailbox can be saved', async () => {
   assert.deepEqual(await setup(), {
-    account: inbox, clientId: client.client_id, clientSecret: client.client_secret, refreshToken: 'offline'
+    account: sender, clientId: client.client_id, clientSecret: client.client_secret, refreshToken: 'offline'
   })
   await assert.rejects(setup({email:'other@example.com'}), /Wrong reporting account/)
   await assert.rejects(setup({verified:false}), /Wrong reporting account/)

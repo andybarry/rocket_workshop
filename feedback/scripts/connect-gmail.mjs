@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { spawnSync } from 'node:child_process'
 import { resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { accessToken, inbox, sendScope, tokenEndpoint } from '../analytics-worker/gmail.js'
+import { accessToken, sender, sendScope, tokenEndpoint } from '../analytics-worker/gmail.js'
 
 const worker = fileURLToPath(new URL('../analytics-worker/', import.meta.url))
 const secret = () => randomBytes(32).toString('base64url')
@@ -21,7 +21,7 @@ export function authorization(client, redirect, state, verifier) {
     client_id: client.client_id, redirect_uri: redirect, response_type: 'code', state,
     code_challenge: createHash('sha256').update(verifier).digest('base64url'),
     code_challenge_method: 'S256', access_type: 'offline', prompt: 'consent',
-    login_hint: inbox, scope: 'openid email ' + sendScope
+    login_hint: sender, scope: 'openid email ' + sendScope
   })
   return 'https://accounts.google.com/o/oauth2/v2/auth?' + params
 }
@@ -42,7 +42,7 @@ export async function exchange(client, redirect, verifier, code, request = fetch
       'Gmail sending was not authorized. On the next Google consent screen, select “Send email on your behalf” before continuing.')
   }
   requireValue(result.refresh_token && !result.refresh_token_expires_in, 'A lasting offline grant is required.')
-  const auth = {account: inbox, clientId: client.client_id, clientSecret: client.client_secret,
+  const auth = {account: sender, clientId: client.client_id, clientSecret: client.client_secret,
     refreshToken: result.refresh_token}
   // Test the actual refresh path and verify the identity before any secret write.
   const token = await accessToken(auth, request, signal)
@@ -52,7 +52,7 @@ export async function exchange(client, redirect, verifier, code, request = fetch
   })
   requireValue(identity.ok, 'Google could not verify the account.')
   const user = await identity.json()
-  requireValue(user.email_verified === true && user.email?.toLowerCase() === inbox, 'Wrong reporting account.')
+  requireValue(user.email_verified === true && user.email?.toLowerCase() === sender, 'Wrong reporting account.')
   return auth
 }
 
@@ -88,7 +88,7 @@ function main() {
         windowsHide: true, timeout: 60000, env: {...process.env, WRANGLER_SEND_METRICS: 'false'}
       })
       requireValue(saved.status === 0, 'Could not store the Worker secret.')
-      console.log('Gmail send authorization saved for ' + inbox + '. Schedules remain off.')
+      console.log('Gmail send authorization saved for ' + sender + '. Schedules remain off.')
       res.end('Gmail connected for Stage One. Return to Codex to test delivery.')
       process.exitCode = 0
     } catch (error) {

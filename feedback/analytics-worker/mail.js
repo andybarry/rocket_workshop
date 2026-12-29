@@ -1,5 +1,6 @@
 import { dailyAudience, dailyQuotas, dateLabel, estimateNote, fmt, pageAudience, pct, periodZone, storageLimitMB, totals } from '../src/analytics/report.js'
-import { inbox, sendEmail, senderReady } from './gmail.js'
+import { reportRecipient } from '../src/analytics/recipient.js'
+import { sendEmail, senderReady } from './gmail.js'
 
 const dashboard='https://input.stageoneeducation.com/feedback?view=analytics'
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -24,7 +25,7 @@ function message(title,subtitle,fields,note,{url=dashboard,linkLabel='Open Websi
   <p style="font-size:13px;color:#475775;margin:18px 0">${escape(note)}</p>
   <a style="color:#195aa5;font-weight:bold" href="${url}">${linkLabel} &rarr;</a>
   </div></div></div>`
-  return {to:[inbox],subject:'Stage One • '+title+' • '+subtitle,html,text}
+  return {to:[reportRecipient],subject:'Stage One • '+title+' • '+subtitle,html,text}
 }
 
 export async function loadFeedbackSummary(env,day,asOf) {

@@ -12,7 +12,7 @@ import { sampleReport } from '../src/analytics/sample.js'
 import { finishDays, reportingClock } from './audience.js'
 import { checkStorage } from './storage.js'
 import { deliver, weeklyReport } from './mail.js'
-import { inbox, sendEmail, sendScope, tokenEndpoint } from './gmail.js'
+import { sender, sendEmail, sendScope, tokenEndpoint } from './gmail.js'
 
 function database() {
   const sqlite = new Database(':memory:')
@@ -301,6 +301,7 @@ test('Threshold crossings, oldest first, continue below 90%, verified visitor to
   await run(395)
   await run(475,390)
   assert.equal(mail().length,5)
+  for (const row of mail()) assert.deepEqual(JSON.parse(row.payload).to,['workshops@stageoneeducation.com'])
   assert.equal(months().length,3)
   assert.equal((await reportFor(env,'2026-06-01')).series[0].views,6)
 })
@@ -337,7 +338,7 @@ test('Concurrent checks cannot move a second month and the open month is never s
   assert.deepEqual(DB.sqlite.prepare('SELECT day FROM website_days').pluck().all(),['2026-06-01'])
 })
 
-const auth={account:inbox,clientId:'demo.apps.googleusercontent.com',clientSecret:'test-key',refreshToken:'mock-refresh'}
+const auth={account:sender,clientId:'demo.apps.googleusercontent.com',clientSecret:'test-key',refreshToken:'mock-refresh'}
 const sending={MAIL_ENABLED:'true',GMAIL_OAUTH:JSON.stringify(auth)}
 function grant(init) {
   assert.equal(init.method,'POST')
@@ -360,6 +361,7 @@ function submitted(url,init) {
   assert.match(head,/From: Stage One Education <rkipp@stageoneeducation\.com>/)
   assert.doesNotMatch(head,/^(?:Bcc|Cc|Reply-To):/im)
   const to=Array.from(head.matchAll(/^To: (.+)$/gm),m=>m[1])
+  assert.deepEqual(to,['workshops@stageoneeducation.com'])
   const subject=Array.from(head.matchAll(/=\?UTF-8\?B\?([^?]+)\?=/g),m=>Buffer.from(m[1],'base64').toString()).join('')
   const decode=s=>Buffer.from(s.split('\r\n\r\n')[1],'base64').toString()
   assert.match(plain,/text\/plain/)
@@ -393,7 +395,6 @@ test('Weekly report uses Feedback numbers, incomplete coverage and a consistent 
   const [url,key,payload]=calls[0]
   assert.equal(url,'https://gmail.googleapis.com/gmail/v1/users/me/messages/send')
   assert.equal(key,'weekly-2026-06-01')
-  assert.deepEqual(payload.to,['rkipp@stageoneeducation.com'])
   assert.equal(payload.text,weeklyReport(prepared).text)
   assert.match(payload.text,/Storage checked  Jun 8, 7:00 AM ET/)
   assert.match(payload.text,/Visitor estimates  On/)
@@ -535,7 +536,6 @@ test('Daily feedback at 8 Eastern sends one counts-only summary and never sends 
   assert.equal(job.mail.length,1)
   const {id,body}=job.mail[0]
   assert.equal(id,'feedback-2026-06-08')
-  assert.deepEqual(body.to,['rkipp@stageoneeducation.com'])
   assert.match(body.subject,/Daily feedback summary.*Jun 8, 2026 ET/)
   assert.match(body.text,/Surveys submitted  25\nArtificial Intelligence  12\nRobotics  8\nMechanical Engineering  4\nInstructor  1/)
   assert.match(body.html,/href="https:\/\/input.stageoneeducation.com\/feedback"/)
@@ -639,7 +639,6 @@ test('Manual reports read only the specified range and today’s totals, with se
   assert.deepEqual(responses.map(r=>r.status).sort(),[200,200,429])
   assert.equal(calls.length,2)
   for(const {body,key} of calls){
-    assert.deepEqual(body.to,['rkipp@stageoneeducation.com'])
     assert.doesNotMatch(JSON.stringify(body),/\[TEST\]|Sample data|TESTPRIVATE|192\.0\.2\./i)
     assert.match(key,/^manual-(analytics|feedback)-/)
     if(key.startsWith('manual-analytics')){
@@ -726,16 +725,18 @@ test('Gmail uses a fixed recipient, requires matching credentials and rejects he
     requests++
     if(url===tokenEndpoint)return grant(init)
     const {body}=submitted(url,init)
-    assert.deepEqual(body,{...payload,to:['rkipp@stageoneeducation.com']})
+    assert.deepEqual(body,{...payload,to:['workshops@stageoneeducation.com']})
     return Response.json({id:'accepted'})
   }
-  for (const secret of ['','invalid',JSON.stringify({...auth,account:'unrelated@example.com'})]) {
+  for (const secret of ['','invalid',JSON.stringify({...auth,account:'workshops@stageoneeducation.com'})]) {
     assert.equal(await sendEmail({GMAIL_OAUTH:secret},'demo',payload,send),false)
   }
   await assert.rejects(sendEmail(sending,'demo',{...payload,subject:'ok\r\nBcc: third@example.com'},send))
   assert.equal(requests,0)
   assert.equal(await sendEmail(sending,'demo',payload,send),true)
-  assert.equal(requests,2)
+  // Even a message queued before the change goes only to the current recipient.
+  assert.equal(await sendEmail(sending,'queued',{...payload,to:[sender]},send),true)
+  assert.equal(requests,4)
 })
 
 test('Ambiguous Gmail deliveries stop for review even with overlapping schedulers',async t=>{

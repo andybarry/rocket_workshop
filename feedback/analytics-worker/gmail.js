@@ -1,5 +1,7 @@
-// This mailbox is the only permitted sender and recipient, including for tests.
-export const inbox = 'rkipp@stageoneeducation.com'
+import { reportRecipient } from '../src/analytics/recipient.js'
+
+// The authorized Gmail account remains the sender, independent of forwarding.
+export const sender = 'rkipp@stageoneeducation.com'
 export const sendScope = 'https://www.googleapis.com/auth/gmail.send'
 export const tokenEndpoint = 'https://oauth2.googleapis.com/token'
 
@@ -7,7 +9,7 @@ function credentials(env) {
   try {
     if (!env.GMAIL_OAUTH) return
     const data = JSON.parse(env.GMAIL_OAUTH)
-    if (data.account === inbox && typeof data.clientId === 'string' &&
+    if (data.account === sender && typeof data.clientId === 'string' &&
         data.clientId.endsWith('.apps.googleusercontent.com') &&
         typeof data.clientSecret === 'string' && data.clientSecret &&
         typeof data.refreshToken === 'string' && data.refreshToken) return data
@@ -40,8 +42,8 @@ function mime(id, {subject, text, html}) {
     base64(value).match(/.{1,76}/g).join('\r\n')
   ]
   const message = [
-    'From: Stage One Education <' + inbox + '>',
-    'To: ' + inbox,
+    'From: Stage One Education <' + sender + '>',
+    'To: ' + reportRecipient,
     'Date: ' + new Date().toUTCString(),
     'Message-ID: <' + id + '@stageoneeducation.com>',
     'Subject: ' + title,

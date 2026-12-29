@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Mail, X } from 'lucide-react'
+import { reportRecipient } from './analytics/recipient'
 
 const messages = {
-  ACCEPTED: 'Gmail accepted the report for rkipp@stageoneeducation.com.',
+  ACCEPTED: 'Gmail accepted the report for ' + reportRecipient + '.',
   COOLDOWN: 'A report was just requested. Please wait one minute before trying again.',
   NOT_CONFIGURED: 'Gmail setup is incomplete. Connect the reporting account to enable email reports.',
   REPORT_UNAVAILABLE: 'Live data is unavailable. No report was sent. Please try again later.',
@@ -60,7 +61,7 @@ export default function EmailReportButton({ kind, sessionId, range, dateLabel, d
 
   return <>
     <button type="button" className="analytics-entry email-report-btn"
-      title={name + ' · Send to rkipp@stageoneeducation.com'}
+      title={name + ' · Send to ' + reportRecipient}
       onClick={send} disabled={disabled || busy || remaining > 0} aria-busy={busy}
       aria-label={busy ? 'Sending…' : remaining ? 'Send again in ' + remaining + 's' : 'Email Report'}>
       <Mail size={14} aria-hidden="true"/>
