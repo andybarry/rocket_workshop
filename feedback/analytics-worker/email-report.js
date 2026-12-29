@@ -15,7 +15,8 @@ export async function emailReport(request,env,url,now=new Date()) {
   }
   const range=kind==='analytics'?reportRange(url.searchParams,now):null
   if ((kind==='analytics' && !range) || (kind==='feedback' && url.search)) return reply('INVALID_REQUEST',400)
-  if(!senderReady(env))return reply('NOT_CONFIGURED',503)
+  // Connecting a mailbox alone must never enable the Email Report buttons.
+  if(env.MANUAL_MAIL_ENABLED!=='true' || !senderReady(env))return reply('NOT_CONFIGURED',503)
 
   // The atomic claim also protects against duplicate clicks from different
   // browser tabs or servers. No manual message will be retried by the cron.

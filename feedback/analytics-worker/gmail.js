@@ -1,7 +1,7 @@
 import { reportRecipient } from '../src/analytics/recipient.js'
 
-// The authorized Gmail account remains the sender, independent of forwarding.
-export const sender = 'workshop@stageoneeducation.com'
+// Only the dedicated workshops mailbox can authorize and receive reports.
+export const sender = reportRecipient
 export const sendScope = 'https://www.googleapis.com/auth/gmail.send'
 export const tokenEndpoint = 'https://oauth2.googleapis.com/token'
 

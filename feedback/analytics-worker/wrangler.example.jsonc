@@ -10,6 +10,7 @@
     "REPORTING_START_DAY": "",
     "EARLY_ARCHIVE_ENABLED": "false",
     "MAIL_ENABLED": "false",
+    "MANUAL_MAIL_ENABLED": "false",
     "FEEDBACK_SUMMARY_ENABLED": "false"
   },
   "triggers": { "crons": ["17 6 * * *", "0 * * * *"] },

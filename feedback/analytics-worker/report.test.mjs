@@ -358,8 +358,7 @@ function submitted(url,init) {
   const mail=Buffer.from(raw,'base64url').toString()
   const id=mail.match(/Message-ID: <([a-z0-9-]+)@stageoneeducation.com>/)[1]
   const [head,plain,html]=mail.split('--stageone_'+id)
-  assert.match(head,/^From: Stage One Education <workshop@stageoneeducation\.com>$/m)
-  assert.doesNotMatch(head,/rkipp@stageoneeducation\.com/i)
+  assert.deepEqual(head.match(/^From: .+$/gm),['From: Stage One Education <workshops@stageoneeducation.com>'])
   assert.doesNotMatch(head,/^(?:Bcc|Cc|Reply-To):/im)
   const to=Array.from(head.matchAll(/^To: (.+)$/gm),m=>m[1])
   assert.deepEqual(to,['workshops@stageoneeducation.com'])
@@ -607,7 +606,7 @@ test('Feedback digest ignores website tracking status but requires enabled mail 
 
 const selected='analytics?from=2026-06-08&to=2026-06-09'
 function testButtons(t) {
-  const env={...setup(t),...sending,MAIL_ENABLED:'false',TEST_EMAIL_TOKEN:'a'.repeat(64),
+  const env={...setup(t),...sending,MAIL_ENABLED:'false',MANUAL_MAIL_ENABLED:'true',TEST_EMAIL_TOKEN:'a'.repeat(64),
     REPORT_TOKEN:'b'.repeat(64),FEEDBACK_SUMMARY_TOKEN:'c'.repeat(64)}
   const original=globalThis.fetch
   const calls=[]
@@ -684,6 +683,24 @@ test('Unavailable sources never fall back to samples or zeros',async t=>{
   assert.deepEqual(calls,[])
 })
 
+test('No manual, weekly or survey mail can leave while paused even with a connected account',async t=>{
+  const {env,calls,request}=testButtons(t)
+  for (const value of [undefined,'false']) {
+    env.MANUAL_MAIL_ENABLED=value
+    for (const kind of [selected,'feedback']) {
+      const result=await request(kind)
+      assert.equal(result.status,503)
+      assert.deepEqual(await result.json(),{code:'NOT_CONFIGURED'})
+    }
+  }
+  env.FEEDBACK_SUMMARY_ENABLED='true'
+  await worker.scheduled({scheduledTime:Date.parse('2026-06-08T12:00Z'),cron:'0 * * * *'},env)
+  assert.deepEqual(calls,[])
+  for (const table of ['website_test_mail','website_mail','website_feedback_check']) {
+    assert.equal(env.DB.sqlite.prepare('SELECT count(*) FROM '+table).pluck().get(),0)
+  }
+})
+
 test('Manual mail rejects website credentials, custom content, unknown reports and missing sender settings',async t=>{
   const {env,calls,request}=testButtons(t)
   for(const key of ['',env.REPORT_TOKEN,env.FEEDBACK_SUMMARY_TOKEN]){
@@ -729,15 +746,15 @@ test('Gmail uses a fixed recipient, requires matching credentials and rejects he
     assert.deepEqual(body,{...payload,to:['workshops@stageoneeducation.com']})
     return Response.json({id:'accepted'})
   }
-  for (const secret of ['','invalid',JSON.stringify({...auth,account:'workshops@stageoneeducation.com'}),
-    JSON.stringify({...auth,account:'rkipp@stageoneeducation.com'})]) {
+  for (const secret of ['','invalid',JSON.stringify({...auth,account:'workshop@stageoneeducation.com'}),
+    JSON.stringify({...auth,account:'former-user@stageoneeducation.com'})]) {
     assert.equal(await sendEmail({GMAIL_OAUTH:secret},'demo',payload,send),false)
   }
   await assert.rejects(sendEmail(sending,'demo',{...payload,subject:'ok\r\nBcc: third@example.com'},send))
   assert.equal(requests,0)
   assert.equal(await sendEmail(sending,'demo',payload,send),true)
   // Even a message queued before the change goes only to the current recipient.
-  assert.equal(await sendEmail(sending,'queued',{...payload,to:['rkipp@stageoneeducation.com']},send),true)
+  assert.equal(await sendEmail(sending,'queued',{...payload,to:['former-user@stageoneeducation.com']},send),true)
   assert.equal(requests,4)
 })
 

@@ -66,7 +66,8 @@ function main() {
   const cli = realpathSync(wrangler)
   const config = JSON.parse(readFileSync(resolve(worker, 'wrangler.jsonc'), 'utf8'))
   requireValue(config.name === 'stageone-analytics' && config.vars.MAIL_ENABLED === 'false' &&
-    config.vars.FEEDBACK_SUMMARY_ENABLED === 'false', 'Pause scheduled mail before connecting.')
+    config.vars.FEEDBACK_SUMMARY_ENABLED === 'false' && config.vars.MANUAL_MAIL_ENABLED === 'false',
+    'Pause scheduled and manual mail before connecting.')
   const state = secret(), verifier = secret(), start = '/start/' + secret()
   let redirect, authURL, busy = false
   const server = createServer(async (req, res) => {
@@ -88,8 +89,8 @@ function main() {
         windowsHide: true, timeout: 60000, env: {...process.env, WRANGLER_SEND_METRICS: 'false'}
       })
       requireValue(saved.status === 0, 'Could not store the Worker secret.')
-      console.log('Gmail send authorization saved for ' + sender + '. Schedules remain off.')
-      res.end('Gmail connected for Stage One. Return to Codex to test delivery.')
+      console.log('Gmail send authorization saved for ' + sender + '. Report emails remain off.')
+      res.end('Gmail connected for Stage One. Report emails remain off until enabled separately.')
       process.exitCode = 0
     } catch (error) {
       const reason = error instanceof SetupError ? error.message : 'The connection to Google or Cloudflare could not be confirmed.'
