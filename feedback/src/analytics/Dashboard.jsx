@@ -1,27 +1,54 @@
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
-  Activity, ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, ChevronDown,
-  Download, FileText, Globe2, GraduationCap, LayoutGrid, Mail,
-  MapPin, MonitorSmartphone, MousePointerClick, RefreshCw, Server, Share2
+  Activity, ArrowLeft, ArrowUp, ArrowUpRight, BarChart3, CalendarDays, ChevronDown,
+  Download, FileText, Globe2, GraduationCap, LayoutGrid, List, Mail,
+  MapPin, MonitorSmartphone, MousePointerClick, PanelLeftClose, PanelLeftOpen, RefreshCw, Server, Share2
 } from 'lucide-react'
 import FeedbackHeader from '../FeedbackHeader'
 import EmailReportButton from '../EmailReportButton'
+import BrowserPreference from './BrowserPreference'
+import DestinationTrend from './DestinationTrend'
 import { Bars, Card, DetailTrend, Donut, Empty, Ranking, Stats, Trend } from './Charts'
-import { count, dateLabel, downloadReport, fmt, easternDay, dailyAudience, dailyQuotas, estimateNote, pageAudience, periodZone, pct, previousRange, rangeFor, shift, storageLimitMB, totals, validateReport } from './report'
+import { count, dateLabel, downloadReport, fmt, easternDay, dailyAudience, dailyQuotas, estimateNote, labels, pageAudience, periodZone, pct, previousRange, rangeFor, shift, storageLimitMB, totals, validateReport } from './report'
 import './dashboard.css'
 
 const RegionMap=lazy(()=>import('./RegionMap'))
 const sections=[
-  ['Overview',LayoutGrid],['Pages',FileText],['Workshops',GraduationCap],['Destinations',MapPin],
-  ['Geography',Globe2],['Engagement',MousePointerClick],['Inquiries',Mail],
-  ['Traffic sources',Share2],['Devices',MonitorSmartphone],['Website health',Activity],['System health',Server]
+  ['Destinations',MapPin],['Pages',FileText],['Workshops',GraduationCap],['Inquiries',Mail],
+  ['Engagement',MousePointerClick],['Traffic sources',Share2],['Geography',Globe2],
+  ['Devices',MonitorSmartphone],['Website health',Activity],['System health',Server]
 ]
+const reports=[['Overview',LayoutGrid],...sections]
+const sectionId=name=>'wa-'+name.toLowerCase().replaceAll(' ','-')
 const periods=[['1','Today'],['yesterday','Yesterday'],['week','This week'],['7','Last 7 days'],['30','Last 30 days'],
-  ['90','Last 90 days'],['year','This year'],['365','Last 12 months'],['custom','Custom dates']]
+  ['90','Last 90 days'],['180','Last 180 days'],['year','This year'],['365','Last 12 months'],['custom','Custom dates']]
 const blue='#2a70c9',green='#0d9488',purple='#825ac1'
 const stamp=value=>new Date(value).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'
 const rangeLabel=({from,to})=>from===to?dateLabel(to,true):dateLabel(from,from.slice(0,4)!==to.slice(0,4))+' – '+dateLabel(to,true)
 const message='Unable to refresh the report. Feedback and public pages are unaffected.'
+
+function ReportSidebar({active,select}){
+  const [collapsed,setCollapsed]=useState(false)
+  const Toggle=collapsed?PanelLeftOpen:PanelLeftClose
+  const action=collapsed?'Expand sidebar':'Collapse sidebar'
+  return <nav className="wa-nav" aria-label="Analytics reports" data-collapsed={collapsed}>
+    <div className="wa-nav-head">
+      <span>Reports</span>
+      <button type="button" title={action} aria-label={action} aria-expanded={!collapsed}
+        onClick={()=>setCollapsed(!collapsed)}><Toggle size={17} aria-hidden="true"/></button>
+    </div>
+    {reports.map(item=>{
+      const [name,Icon]=item
+      return <Fragment key={name}>
+        {name==='Devices'&&<div className="wa-nav-divider"><span>Technology</span></div>}
+        <button type="button" className="wa-nav-item" onClick={()=>select(name)} aria-label={name}
+          title={collapsed?name:undefined} aria-current={active===name?'page':undefined}>
+          <Icon size={17} aria-hidden="true"/><span>{name}</span>
+        </button>
+      </Fragment>
+    })}
+  </nav>
+}
 
 function DateFilter({value,range,change}){
   const [custom,open]=useState(false)
@@ -96,46 +123,81 @@ function PageViewers({data}) {
   </>
 }
 
-function ReportPanels({data,section,go,metric,setMetric}){
+function ReportingNotes({data,hasData,overview}){
+  const [expanded,setExpanded]=useState(false)
+  const {startDay,transition,partial}=data
+  const notes=[]
+  if(startDay && data.from<startDay) notes.push('Eastern reporting begins '+dateLabel(startDay,true)+'. Earlier days use UTC and have no visitor estimates.')
+  if(transition) {
+    const counts=[
+      [transition.views,'page view','page views'],[transition.clicks,'click','clicks'],
+      [transition.engaged,'view of 30s+','views of 30s+'],[transition.inquiries,'inquiry','inquiries']
+    ].map(([n,one,many])=>fmt(n)+' '+(n===1?one:many))
+    notes.push('On '+dateLabel(startDay,true)+', activity between midnight UTC and midnight Eastern was recorded separately from daily totals. '+counts.join(' · ')+'.')
+  }
+  if(partial && hasData) notes.push('Some dates have incomplete coverage. Gaps in the charts indicate missing data.')
+  const {days}=dailyAudience(data.series)
+  return <div className="wa-report-meta">
+    {overview&&hasData&&<span>{data.previous.some(r=>!r.missing)?
+      'Compared with '+rangeLabel(previousRange(data)):'No previous period available'} · Select a total for a larger chart</span>}
+    <button type="button" aria-expanded={expanded} aria-controls="wa-report-notes" onClick={()=>setExpanded(!expanded)}>
+      {hasData&&(partial||days<data.series.length)&&<b>Partial data</b>}Reporting notes<ChevronDown size={14}/>
+    </button>
+    <div className="wa-report-notes" id="wa-report-notes" hidden={!expanded}>
+      <p>Visitor estimates are available for {days} of {data.series.length} {data.series.length===1?'day':'days'}.
+        {data.series.length>1&&' Returning visitors count once each day they visit.'} {estimateNote}</p>
+      {notes.map(note=><p key={note}>{note}</p>)}
+    </div>
+  </div>
+}
+
+function ReportPanels({data,section,go,focused=false}){
   const groups=data.groups, {views,inquiries}=totals(data.series)
-  const rank=(name,options={})=><Ranking key={name} groups={groups} name={name} {...options}/>
-  const audience=dailyAudience(data.series)
-  const trend=<><Stats data={data} metric={metric} setMetric={setMetric}/>
-    <p className="wa-coverage"><b>{audience.days} of {data.series.length} days with visitor estimates.</b>{' '}
-      {data.series.length>1&&'The total sums daily estimates. Returning visitors count again each day. '}{estimateNote}</p>
-    <span className="wa-comparison">{data.previous.some(r=>!r.missing)?
-      'Compared with '+rangeLabel(previousRange(data)):'No previous period available'} · Select a total to update the chart</span>
-    <div className="wa-panels wa-highlight">
-      <Trend data={data} metric={metric}/>
-      <Donut values={groups.devices} title="Device breakdown" link={()=>go('Devices')}/>
-    </div></>
+  const unmeasured=[]
+  const rank=(name,options={})=>{
+    if(section!=='Overview'&&!Object.keys(groups[name]||{}).length){
+      unmeasured.push(options.title||labels[name])
+      return null
+    }
+    return <Ranking key={name} groups={groups} name={name} {...options}/>
+  }
   const list=(...keys)=>keys.map((key,i)=>rank(key,{color:[blue,green,purple,'#ed5737'][i%4]}))
-  const report=(...items)=><div className="wa-panels">{items.map((item,i)=>
-    <Fragment key={i}>{item}</Fragment>)}</div>
+  const report=(...items)=><div className="wa-panels wa-details-grid">
+    {items.map((item,i)=><Fragment key={i}>{item}</Fragment>)}
+    {!!unmeasured.length&&<p className="wa-unmeasured wa-wide">No measurements this period · {unmeasured.join(' · ')}</p>}
+  </div>
   switch(section){
-    case 'Overview':return <>{trend}
-      {report(rank('pages',{title:'Top pages',limit:5,link:()=>go('Pages'),base:views,color:blue}),
-        rank('workshopViews',{title:'Workshop page views',link:()=>go('Workshops'),color:green}),
-        rank('sources',{limit:5,link:()=>go('Traffic sources'),color:purple}),
+    case 'Overview':return <>
+      <div className="wa-panels wa-overview-trends wa-highlight">
+        {['visitors','views','inquiries'].map(metric=><Trend key={metric} data={data} metric={metric} compact/>)}
+        <Donut values={groups.devices} title="Device breakdown" link={()=>go('Devices')}/>
+        {rank('pages',{title:'Top pages',limit:5,link:()=>go('Pages'),base:views,color:blue})}
         <Card title="Recent page views" sub="Rolling windows, independent of the date filter.">
           {data.recent?<Bars ordered values={Object.fromEntries([5,15,30].map(m=>['Last '+m+' minutes',data.recent[m]]))}/>:<Empty/>}
           {data.recent&&<p className="wa-note">As of {stamp(data.recentUpdated||data.updated)}. Repeat views are counted.</p>}
-        </Card>)}</>
-    case 'Pages':return report(<PageViewers data={data}/>,<DetailTrend data={data} group="pages" filterLabel="Page"/>,...list('pages','navigation','paths','placement'),
-      rank('weekdays',{ordered:true,color:green}),rank('hours',{ordered:true,color:blue,sub:periodZone(data)+' time'}))
-    case 'Workshops':return report(rank('workshopViews',{color:green}),<DetailTrend data={data} group="workshopViews" filterLabel="Workshop"/>,
-      ...list('workshops','workshopPlans','workshopInquiries','participants','programs'))
-    case 'Destinations':return report(rank('locationViews',{color:blue}),<DetailTrend data={data} group="locationViews" filterLabel="Destination"/>,
-      rank('locations'),rank('locationInterest',{color:green,sub:'Workshop links selected on a location page.'}))
+        </Card>
+      </div></>
+    case 'Pages':return report(focused&&<Trend data={data} metric="visitors" compact/>,focused&&<Trend data={data} metric="views" compact/>,
+      <PageViewers data={data}/>,<DetailTrend data={data} group="pages" filterLabel="Page"/>,
+      rank('pages',{title:'All page views',color:blue}),rank('weekdays',{ordered:true,color:green}),
+      rank('hours',{ordered:true,color:blue,sub:periodZone(data)+' time'}),rank('paths',{color:purple}))
+    case 'Workshops':return report(<DetailTrend data={data} group="workshopViews" filterLabel="Workshop"/>,rank('workshopViews',{color:green}),
+      ...list('workshops','workshopPlans','participants','programs'))
+    case 'Destinations':return <>
+      <DestinationTrend data={data}/>
+      {report(rank('locations'),rank('locationInterest',{color:green,sub:'Workshop links selected on a location page.'}))}
+    </>
     case 'Geography':return report(<Suspense fallback={<Empty>Loading map…</Empty>}><RegionMap groups={groups}/></Suspense>,
       <Donut title="Domestic and international" values={groups.regions}/>,
       rank('cities',{sub:'Approximate location, grouped across the website.',color:blue}))
-    case 'Engagement':return report(<Donut title="Initial time in view" values={groups.time} center="timed views"/>,
+    case 'Engagement':return report(<Trend data={data} metric="clicks" compact/>,<Trend data={data} metric="engaged" compact/>,
+      <Donut title="Initial time in view" values={groups.time} center="timed views"/>,
       rank('depth',{ordered:true,base:views,color:blue,sub:'Share of all views reaching each point.'}),
-      rank('sections',{base:views,color:green}),...list('interactions','languageChanges','placement'),
+      rank('sections',{base:views,color:green}),...list('interactions','languageChanges','placement','navigation'),
       <Card title="Timing coverage"><p className="wa-big">{pct(count(groups.time),views)}</p>
         <p className="wa-note">{fmt(count(groups.time))} of {fmt(views)} views supplied timing. Time ends at the first tab switch or exit. It does not measure reading.</p></Card>)
     case 'Inquiries':return report(
+      focused&&<Trend data={data} metric="inquiries" compact/>,
       ...['plan','contact'].map((key,i)=>rank(key,{ordered:true,color:i?green:blue,sub:
         'Accepted per 100 starts · '+pct(groups[key]?.Accepted||0,groups[key]?.Started)+' (estimate)'})),
       rank('leads',{color:purple,sub:views?(inquiries*100/views).toFixed(2)+' recorded planning inquiries per 100 page views.':'No page views measured.'}),
@@ -145,13 +207,14 @@ function ReportPanels({data,section,go,metric,setMetric}){
         {data.search?<div className="wa-info">{[['Impressions',fmt(data.search.impressions)],['Clicks',fmt(data.search.clicks)],
           ['Click-through rate',pct(data.search.clicks,data.search.impressions)],['Average position',fmt(data.search.position)]].map(([k,v])=><div key={k}>{k}<b>{v}</b></div>)}</div>:
           <Empty>Search Console is not connected. The other reports are independent of Google.</Empty>}</Card>,
-      ...(data.search?[rank('terms',{color:green})]:[]),rank('paths',{color:purple}))
-    case 'Devices':return report(<Donut values={groups.devices} title="Devices"/>,<DetailTrend data={data} group="devices" filterLabel="Device"/>,
+      ...(data.search?[rank('terms',{color:green})]:[]))
+    case 'Devices':return report(focused&&<Donut values={groups.devices} title="Device breakdown"/>,
+      <DetailTrend data={data} group="devices" filterLabel="Device"/>,
       ...list('browsers','systems','screens','languages'))
     case 'Website health':return report(rank('speed',{ordered:true,sub:'Browser load time · '+fmt(count(groups.speed))+' samples'}),
       rank('slow',{sub:'Page loads over four seconds.',color:purple}),
       ...['mobileLoad','desktopLoad','response','stability'].map((key,i)=>rank(key,{ordered:true,color:i%2?green:blue})),
-      ...list('errors','failures'))
+      rank('errors',{color:blue}))
     case 'System health':return report(
       <Card title="Monthly archive" className="wa-wide" sub="Daily detail is kept for up to five years. Visitor totals sum the daily estimates for measured days only.">
         <div className="wa-info">
@@ -199,8 +262,8 @@ function Quota({usage,items}){
 }
 
 export default function Dashboard({sessionId,onBack,onLogout,preview=false}){
-  const [section,setSection]=useState('Overview')
-  const [metric,setMetric]=useState('visitors')
+  const [active,setActive]=useState('Overview')
+  const overview=active==='Overview'
   const [dates,setDates]=useState({value:'30',range:rangeFor('30')})
   const [refresh,update]=useState(0)
   const [state,setState]=useState({loading:true})
@@ -208,7 +271,22 @@ export default function Dashboard({sessionId,onBack,onLogout,preview=false}){
   const {range,value}=dates
   const {loading,error}=state
   const data=state.data?.from===range.from&&state.data.to===range.to?state.data:null
-  const go=name=>{setSection(name);scroll.current?.scrollTo(0,0)}
+  const hasData=data?.series.some(row=>!row.missing)
+  const visibleSections=hasData?sections:sections.filter(([name])=>name==='System health')
+  const selectReport=name=>{
+    setActive(name)
+    scroll.current?.scrollTo(0,0)
+  }
+  const go=name=>{
+    const main=scroll.current
+    const heading=document.getElementById(sectionId(name))
+    if(!main||!heading)return
+    heading.focus({preventScroll:true})
+    const toolbar=main.querySelector('.wa-toolbar')
+    const offset=getComputedStyle(toolbar).position==='sticky'?toolbar.offsetHeight:0
+    const top=main.scrollTop+heading.getBoundingClientRect().top-main.getBoundingClientRect().top-offset-14
+    main.scrollTo(0,name==='Overview'?0:top)
+  }
   useEffect(()=>{
     const controller=new AbortController()
     let done=false
@@ -253,31 +331,35 @@ export default function Dashboard({sessionId,onBack,onLogout,preview=false}){
       </button>
     </FeedbackHeader>
     <div className="wa-dashboard">
-      <nav className="wa-nav" aria-label="Analytics reports">
-        <div className="wa-domain"><span><BarChart3 size={19}/></span><div>Website Analytics<small>stageoneeducation.com</small></div></div>
-        {sections.map(([name],i)=>{
-          const Icon=sections[i][1]
-          return <div key={name}>
-          {i===0&&<h3>Reports</h3>}{i===8&&<h3>Technology</h3>}
-          <button aria-current={section===name?'page':undefined} onClick={()=>go(name)}><Icon size={17}/>{name}</button>
-        </div>})}
-      </nav>
+      <ReportSidebar active={active} select={selectReport}/>
       <main ref={scroll} className="wa-main">
         <div className="wa-body">
           <div className="wa-toolbar"><div>
-            <div className="wa-titlerow"><h1>{section}</h1>{preview&&<span className="wa-demo">Sample data</span>}</div>
-            <p>{rangeLabel(range)} · {data?periodZone(data):"Eastern"}</p>
+            <div className="wa-titlerow"><h1 id={sectionId(active)} tabIndex={-1} aria-live="polite">{active}</h1>{preview&&<span className="wa-demo">Sample data</span>}</div>
+            <p><span className="wa-site-name">stageoneeducation.com</span>{rangeLabel(range)} · {data?periodZone(data):"Eastern"}</p>
           </div>
           <div className="wa-controls">
-            <DateFilter value={value} range={range} change={(v,r)=>setDates({value:v,range:r})}/>
+            {overview&&data&&<label className="wa-button wa-jump"><List size={16}/><select aria-label="Jump to section" value="" onChange={e=>go(e.target.value)}>
+              <option value="" disabled>Jump to</option>
+              <option>Overview</option>
+              {visibleSections.map(([name])=><option key={name}>{name}</option>)}
+            </select><ChevronDown size={14}/></label>}
+            {!overview&&<button type="button" className="wa-button" onClick={()=>selectReport('Overview')}>
+              <ArrowLeft size={15} aria-hidden="true"/>Overview
+            </button>}
+            <DateFilter value={value} range={range} change={(v,r)=>{scroll.current?.scrollTo(0,0);setDates({value:v,range:r})}}/>
             <button className="wa-button" disabled={loading} title="Refresh" aria-label="Refresh" onClick={()=>{
               if(value==='custom')update(x=>x+1)
               else setDates({value,range:rangeFor(value)})
             }}><RefreshCw size={15}/></button>
             <button className="wa-button accent" onClick={()=>downloadReport(data)} disabled={!data||!!loading}><Download size={16}/>Export CSV</button>
           </div></div>
-          <label className="wa-mobile-nav"><span>Report</span><select aria-label="Report" value={section} onChange={e=>go(e.target.value)}>
-            {sections.map(([name])=><option key={name}>{name}</option>)}</select></label>
+          <label className="wa-mobile-filter">Show
+            <select aria-label="Filter reports" value={active} onChange={e=>selectReport(e.target.value)}>
+              {reports.map(([name])=><option value={name} key={name}>{name==='Overview'?'Overview · All reports':name}</option>)}
+            </select>
+          </label>
+          <div hidden={!overview}><BrowserPreference sessionId={sessionId} preview={preview}/></div>
           {loading&&<p role="status" className="wa-status">Loading report…</p>}
           {state.unconfigured&&!loading&&<section className="wa-card wa-connect" role="status">
             <span><BarChart3 size={26}/></span>
@@ -287,18 +369,29 @@ export default function Dashboard({sessionId,onBack,onLogout,preview=false}){
               Preview with sample data <ArrowUpRight size={16}/></a>}
           </section>}
           {error&&<div role="alert" className="wa-status">{error} {data&&'Showing the last available report from '+stamp(data.updated)+'.'}</div>}
-          {data?.startDay && range.from<data.startDay && <div className="wa-status">Eastern reporting begins {dateLabel(data.startDay,true)}. Earlier days use UTC and have no visitor estimates.</div>}
-          {data?.transition&&<div className="wa-status">Separate changeover period on {dateLabel(data.startDay,true)} from midnight UTC to midnight Eastern · {fmt(data.transition.views)} views · {fmt(data.transition.clicks)} clicks · {fmt(data.transition.engaged)} views of 30s+ · {fmt(data.transition.inquiries)} inquiries. Excluded from daily totals.</div>}
-          {data?.partial&&data.series.some(row=>!row.missing)&&<div className="wa-status">Some dates have incomplete coverage. Missing data is shown as a gap.</div>}
-          {data&&(data.series.some(row=>!row.missing)||section==='System health'?
-            <ReportPanels key={section+data.from+data.to} {...{data,section,go,metric,setMetric}}/>:
+          {overview&&hasData&&<Stats data={data}/>}
+          {data&&(overview||data.partial||data.transition)&&<ReportingNotes key={data.from+data.to} data={data} hasData={hasData} overview={overview}/>}
+          {overview&&hasData&&<ReportPanels key={'panels'+data.from+data.to} data={data} section="Overview" go={go}/>}
+          {data&&!hasData&&active!=='System health'&&
             <section className="wa-card wa-connect" role="status">
               <span><BarChart3 size={26}/></span>
               <h2>Reporting database connected</h2>
               <p>No recorded views are available for this date range. The charts will appear when the first daily totals arrive.</p>
               {import.meta.env.DEV&&<a className="wa-button accent" href="/analytics-preview.html">
                 Preview with sample data <ArrowUpRight size={16}/></a>}
-            </section>)}
+            </section>}
+          {data&&visibleSections.map(item=>{
+            const [name,Icon]=item
+            const focused=active===name
+            return <section className={focused?'wa-focused':'wa-section'} hidden={!overview&&!focused}
+              key={name+data.from+data.to} aria-labelledby={sectionId(name)}>
+              {!focused&&<div className="wa-section-heading">
+                <h2 id={sectionId(name)} tabIndex={-1}><Icon size={20} aria-hidden="true"/>{name}</h2>
+                <button type="button" onClick={()=>go('Overview')}><ArrowUp size={14}/>Back to top</button>
+              </div>}
+              <ReportPanels data={data} section={name} go={go} focused={focused}/>
+            </section>
+          })}
           {data&&<footer className="wa-foot">{currentLabel} · {data.sample?'For layout review only. No live activity is shown.':'Counts include repeat activity. Blocked requests may be missing.'}</footer>}
         </div>
       </main>

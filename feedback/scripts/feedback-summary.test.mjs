@@ -44,7 +44,7 @@ async function start(t,at,rows,token=secret,endpoint='http://127.0.0.1') {
       child.kill()
       await stopped
     }
-    for(const suffix of ['','-wal','-shm'])if(existsSync(file+suffix))unlinkSync(file+suffix)
+    for(const suffix of ['','-wal','-shm','.exclusions.sqlite'])if(existsSync(file+suffix))unlinkSync(file+suffix)
   })
   const port=await new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(Error('Feedback startup timed out')),8000)
@@ -61,6 +61,37 @@ async function start(t,at,rows,token=secret,endpoint='http://127.0.0.1') {
     ...options,headers:{...(key?{Authorization:'Bearer '+key}:{}),...options.headers}
   })
 }
+
+test('only admins can sync browser exclusions, with distinct profiles and no raw identifiers in the list',async t=>{
+  const call=await start(t,'2026-12-31T02:00:00Z',[])
+  const login=async role=>(await (await call('','/api/auth/login',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:'fixture-'+role})
+  })).json()).sessionId
+  const admin=await login('admin'), other=await login('standard')
+  const path='/api/website-analytics/exclusions'
+  const update=(session,key,excluded,agent='Windows Chrome/123.0 PRIVATE')=>call(session,path,{
+    method:'POST',headers:{'Content-Type':'application/json','User-Agent':agent},body:JSON.stringify({key,excluded})
+  })
+  const first=randomUUID(),second=randomUUID()
+  for(const [role,status] of [['',401],[other,403]]){
+    assert.equal((await call(role,path)).status,status)
+    assert.equal((await update(role,first,true)).status,status)
+  }
+  assert.equal((await update(admin,'bad',true)).status,400)
+  assert.equal((await update(admin,first,'false')).status,400)
+  assert.deepEqual((await (await call(admin,path)).json()).browsers,[])
+  const result=await update(admin,first,true)
+  assert.match(result.headers.get('cache-control'),/no-store/)
+  const row={id:1,label:'Chrome on Windows',confirmed:'2026-12-30',current:true}
+  assert.deepEqual(await result.json(),{browsers:[row]})
+  assert.deepEqual(await (await update(admin,first,true)).json(),{browsers:[row]})
+  const two=await (await update(admin,second,true)).json()
+  assert.deepEqual(two.browsers,[{...row,current:false},{...row,id:2}])
+  const shared=await (await call(admin,path)).json()
+  assert.deepEqual(shared.browsers,[1,2].map(id=>({...row,id,current:false})))
+  assert.deepEqual((await (await update(admin,first,false)).json()).browsers,[{...row,id:2,current:false}])
+  assert.deepEqual((await (await update(admin,second,false)).json()).browsers,[])
+})
 
 test('Spring: only original surveys in the 23-hour Eastern day appear, and only totals leave Feedback',async t=>{
   const get=await start(t,'2026-03-09T12:00:00Z',[

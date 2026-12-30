@@ -1,5 +1,5 @@
-import { useId, useRef, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Users, Eye, MousePointerClick, Timer, Mail } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Users, Eye, MousePointerClick, Timer, Mail, X } from 'lucide-react'
 import { count, dateLabel, fmt, labels, chartMetrics as metrics, dailyAudience, pct, sorted, totals } from './report'
 
 const colors=['#ed5737','#2a70c9','#08857e','#825ac1','#b04077']
@@ -17,15 +17,20 @@ function segments(rows,key,max,w,h){
 }
 
 const summary=rows=>({...totals(rows),visitors:dailyAudience(rows).visitors})
-export function Stats({data,metric,setMetric}){
+export function Stats({data}){
+  const [metric,setMetric]=useState(null)
+  const dialog=useRef(null)
+  useEffect(()=>{
+    if(metric) dialog.current.showModal()
+  },[metric])
   const a=summary(data.series), b=summary(data.previous)
   const complete=!data.partial && data.previous.length===data.series.length && !data.previous.some(r=>r.missing||r.incomplete)
-  return <div className="wa-stats">
+  return <><div className="wa-stats">
     {Object.entries(metrics).map(([key,label],i)=>{
       const comparable=complete && (key!=='visitors' || [...data.series,...data.previous].every(r=>r.visitors!=null))
       const Icon=icons[i], up=a[key]>=b[key], Arrow=up?ArrowUpRight:ArrowDownRight
       const range=data.series.slice(-60)
-      return <button key={key} className="wa-stat" aria-pressed={metric===key} style={{'--tone':colors[i]}}
+      return <button key={key} className="wa-stat" aria-haspopup="dialog" style={{'--tone':colors[i]}}
         onClick={()=>setMetric(key)}>
         <span className="wa-stat-name"><Icon size={16}/>{label}</span>
         <strong>{fmt(a[key])}</strong>
@@ -38,6 +43,13 @@ export function Stats({data,metric,setMetric}){
       </button>
     })}
   </div>
+  <dialog className="wa-expanded" ref={dialog} aria-label={metrics[metric]} onClose={()=>setMetric(null)}>
+    <div className="wa-expanded-head">
+      <span>{dateLabel(data.from,true)}{data.from!==data.to&&' – '+dateLabel(data.to,true)}</span>
+      <button type="button" onClick={()=>dialog.current.close()} aria-label="Close chart"><X size={19}/></button>
+    </div>
+    {metric&&<Trend data={data} metric={metric}/>}
+  </dialog></>
 }
 
 export function Card({title,sub,action,children,className=''}){
@@ -52,6 +64,33 @@ export function More({onClick}) {
 function tableDate(row) {
   return row.end ? dateLabel(row.date)+' – '+dateLabel(row.end,true) : dateLabel(row.date,true)
 }
+
+export function TimeAxis({rows}){
+  const axis=useRef(null)
+  const [width,setWidth]=useState(0)
+  useEffect(()=>{
+    const el=axis.current
+    setWidth(el.clientWidth)
+    if(!window.ResizeObserver)return
+    const observer=new ResizeObserver(([entry])=>setWidth(entry.contentRect.width))
+    observer.observe(el)
+    return ()=>observer.disconnect()
+  },[])
+  const last=rows.length-1
+  const year=rows.length>180 || !!rows[0].end
+  const capacity=Math.max(1,Math.min(15,Math.floor(width/(year?100:72))))
+  // Spread whole-day ticks evenly and keep both ends of the range visible.
+  const stride=Math.max(1,Math.ceil(last/capacity))
+  const intervals=Math.floor(last/stride)
+  return <div ref={axis} className="wa-time-axis" aria-hidden="true">
+    {Array.from({length:intervals+1},(_,index)=>{
+      const i=intervals?Math.round(index*last/intervals):0
+      const date=i===last && rows[i].end ? rows[i].end : rows[i].date
+      return <span key={i} className="wa-tick" style={{left:(last?i*100/last:50)+'%'}}>{dateLabel(date,year)}</span>
+    })}
+  </div>
+}
+
 function buckets(rows,step,metric){
   const days=rows.map(r=>r[metric]==null?{...r,missing:true}:r)
   if(step===1)return days
@@ -70,18 +109,19 @@ export function DetailTrend({data,group,filterLabel}){
     date:row.date, missing:row.missing||!row.groups?.[group], views:row.groups?.[group]?.[key]??0
   }))
   if(!key || !data.series.some(row=>row.groups?.[group])) return null
-  return <Trend data={{series:series(data.series),previous:series(data.previous)}} metric="views"
+  return <Trend data={{series:series(data.series),previous:series(data.previous)}} metric="views" compact
     filter={<select aria-label={filterLabel} value={key} onChange={e=>setSelected(e.target.value)} className="wa-select">
       {items.map(label=><option key={label}>{label}</option>)}
     </select>}/>
 }
 
-export function Trend({data, metric, filter}){
+export function Trend({data, metric, filter, compact=false}){
   const id=useId(), ref=useRef(null)
+  const [showTable,setShowTable]=useState(false)
   const [cursor,setCursor]=useState(null)
   const [compare,setCompare]=useState(true)
   const tone=colors[indexOf(metric)]
-  const step=Math.max(1,Math.ceil(data.series.length/95))
+  const step=Math.max(1,Math.ceil(data.series.length/366))
   const now=buckets(data.series,step,metric), old=buckets(data.previous,step,metric)
   const canCompare=old.length===now.length && old.some(r=>!r.missing)
   const both=compare&&canCompare
@@ -91,24 +131,27 @@ export function Trend({data, metric, filter}){
   const x=i=>now.length===1?50:i*100/(now.length-1)
   const y=v=>(1-v/top)*100
   const pos=cursor==null?null:Math.min(cursor,now.length-1)
-  const ticks=Array.from({length:Math.min(now.length,6)},(_,i)=>Math.round(i*(now.length-1)/5))
-  const tickIndexes=now.length<6?now.map((_,i)=>i):ticks
   const line=segments(now,metric,top,800,210)
   function move(evt){
     const box=ref.current.getBoundingClientRect()
     setCursor(Math.max(0,Math.min(now.length-1,Math.round((evt.clientX-box.left)/box.width*(now.length-1)))))
   }
-  if (!now.some(r=>!r.missing)) return <Card title={metrics[metric]}>
-    <Empty>{metric==='visitors'?'No visitor estimates for this period. Choose Page views to see recorded activity.':'No measurements for this period.'}</Empty>
+  const measured=now.filter(r=>!r.missing).length
+  const interval=step===1?'Daily totals':'Totals in '+step+'-day intervals'
+  const coverage=measured<now.length ? measured+' of '+now.length+(step===1?' days':' intervals') : interval
+  if (!measured) return <Card title={metrics[metric]} className={compact?'wa-compact':''}>
+    <Empty>{metric==='visitors'?'No visitor estimates for this period.':'No measurements for this period.'}</Empty>
   </Card>
-  return <Card title={metrics[metric]+' over time'} className="wa-trend"
-    sub={step===1?'Daily totals':'Totals in '+step+'-day intervals'}
-    action={canCompare&&<label className="wa-compare"><input type="checkbox" checked={compare} onChange={e=>setCompare(e.target.checked)}/> Compare</label>}>
-    {filter}
-    <div className="wa-legend"><span style={{'--tone':tone}}>Selected period</span>{both&&<span>Previous period</span>}</div>
+  return <Card title={metrics[metric]+(compact&&!filter?'':' over time')} className={compact?'wa-trend wa-compact':'wa-trend'}
+    sub={compact?null:interval}
+    action={<div className="wa-chart-tools">
+      {filter}
+      <div className="wa-legend"><span style={{'--tone':tone}}>{compact?coverage:'Selected period'}</span>{both&&<span>Previous period</span>}</div>
+      {canCompare&&<label className="wa-compare"><input type="checkbox" checked={compare} onChange={e=>setCompare(e.target.checked)}/> Compare</label>}
+    </div>}>
     <div ref={ref} className="wa-plot" onPointerMove={move} onPointerLeave={()=>setCursor(null)} onClick={move}
       role="slider" tabIndex="0" aria-label={metrics[metric]+' by date'} aria-valuemin={1} aria-valuemax={now.length}
-      aria-valuenow={(pos??0)+1} aria-valuetext={tableDate(now[pos??0])+' '+fmt(now[pos??0][metric])}
+      aria-valuenow={(pos??0)+1} aria-valuetext={tableDate(now[pos??0])+' '+(now[pos??0].missing?'No data':fmt(now[pos??0][metric]))}
       onFocus={()=>setCursor(0)} onBlur={()=>setCursor(null)}
       onKeyDown={e=>{
         if (e.key==='ArrowLeft'||e.key==='ArrowRight') {
@@ -125,10 +168,10 @@ export function Trend({data, metric, filter}){
         {both && <path d={segments(old,metric,top,800,210)} fill="none" stroke="#95a5ba" strokeWidth="1.9" strokeDasharray="5 5" vectorEffect="non-scaling-stroke"/>}
         <path d={line} fill="none" stroke={tone} strokeWidth="2.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
       </svg>
-      {now.map((r,i)=>!r.missing&&(now.length<=14||i===pos||i===now.length-1||now[i-1]?.missing)&&
+      {now.map((r,i)=>!r.missing&&(now.length<=14||i===pos||i===now.length-1||now[i-1]?.missing||now[i+1]?.missing)&&
         <i key={i} className="wa-point" style={{left:x(i)+'%',top:y(r[metric])+'%',background:tone}}/>)}
       {both && now.length===1&&!old[0].missing&&<i className="wa-point" style={{left:'50%',top:y(old[0][metric])+'%',background:'#95a5ba'}}/>}
-      {tickIndexes.map(i=><span key={i} className="wa-tick" style={{left:x(i)+'%'}}>{dateLabel(now[i].date,step>3)}</span>)}
+      <TimeAxis rows={now}/>
       {pos!=null&&<div className="wa-cursor" style={{left:x(pos)+'%'}}>
         <div style={{transform:'translateX(-'+x(pos)+'%)'}} role="tooltip">
           <div>{tableDate(now[pos])}<b>{now[pos].missing?'—':fmt(now[pos][metric])}</b></div>
@@ -136,9 +179,9 @@ export function Trend({data, metric, filter}){
         </div>
       </div>}
     </div>
-    <details className="wa-table"><summary>View data table</summary>
-      <table><thead><tr><th>Date</th><th>{metrics[metric]}</th>{both&&<th>Previous</th>}</tr></thead>
-      <tbody>{now.map((r,i)=><tr key={r.date}><td>{tableDate(r)}</td><td>{r.missing?'—':fmt(r[metric])}</td>{both&&<td>{old[i].missing?'—':fmt(old[i][metric])}</td>}</tr>)}</tbody></table>
+    <details className="wa-table" onToggle={e=>setShowTable(e.currentTarget.open)}><summary>View data table</summary>
+      {showTable&&<table><thead><tr><th>Date</th><th>{metrics[metric]}</th>{both&&<th>Previous</th>}</tr></thead>
+      <tbody>{now.map((r,i)=><tr key={r.date}><td>{tableDate(r)}</td><td>{r.missing?'—':fmt(r[metric])}</td>{both&&<td>{old[i].missing?'—':fmt(old[i][metric])}</td>}</tr>)}</tbody></table>}
     </details>
   </Card>
 }

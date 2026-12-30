@@ -2,7 +2,7 @@
 import { dayMs, iso, previousRange, totals, trendGroups } from './report.js'
 
 const workshops='Artificial Intelligence|Robotics|Mechanical Engineering'
-const cities='Boston|Orlando|New Haven|San Francisco|Washington, DC|Los Angeles|Berkeley|Houston|Atlanta|Ann Arbor|Denver|Other US cities'
+const cities='Boston|Orlando|New Haven|San Francisco|Washington, DC|Los Angeles|Berkeley|Houston|Atlanta|Ann Arbor|Denver|Other US Cities'
 const places=[28,18,14,11,8,7,5,4,3,2,1,1]
 const pages='Home|AI Workshop|Robotics Workshop|Mechanical Engineering|Boston|Educational Tours|Orlando|Other pages'
 

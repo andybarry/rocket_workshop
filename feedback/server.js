@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import Database from 'better-sqlite3';
 import FeedbackDB from './database/db.js';
 import crypto from 'crypto';
 import { lstatSync, readFileSync } from 'node:fs';
@@ -572,6 +573,58 @@ app.get('/api/website-analytics', authenticate, requireAdmin, async (req, res) =
     return res.status(503).json({ code: 'REPORT_UNAVAILABLE' });
   }
 });
+
+// This directory of administrator choices is independent of public analytics
+// and surveys. Never include raw browser headers or the private key in a list.
+function browserLabel(agent) {
+  const browser = /Edg/i.test(agent) ? 'Edge' : /Firefox|FxiOS/i.test(agent) ? 'Firefox' :
+    /OPR\//i.test(agent) ? 'Opera' : /SamsungBrowser/i.test(agent) ? 'Samsung Internet' :
+    /Chrome|CriOS/i.test(agent) ? 'Chrome' : /Safari/i.test(agent) ? 'Safari' : 'Browser';
+  const system = /Android/i.test(agent) ? 'Android' : /iPhone|iPad/i.test(agent) ? 'iOS' :
+    /Windows/i.test(agent) ? 'Windows' : /Macintosh/i.test(agent) ? 'macOS' :
+    /CrOS/i.test(agent) ? 'ChromeOS' : /Linux/i.test(agent) ? 'Linux' : null;
+  return system ? browser + ' on ' + system : browser;
+}
+
+function excludedBrowsers(req, res) {
+  res.set('Cache-Control', 'private, no-store');
+  const update = req.method === 'POST';
+  const { key, excluded } = req.body || {};
+  if (update && (typeof excluded !== 'boolean' || typeof key !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(key))) {
+    return res.status(400).json({ code: 'INVALID_PREFERENCE' });
+  }
+  const digest = update ? crypto.createHash('sha256').update(key).digest('hex') : null;
+  let db;
+  try {
+    // A separate, optional file keeps a registry failure from blocking Feedback startup.
+    db = new Database(feedbackDB.dbPath + '.exclusions.sqlite', { timeout: 1000 });
+    db.exec(`CREATE TABLE IF NOT EXISTS excluded_browsers (
+      id INTEGER PRIMARY KEY, digest TEXT UNIQUE NOT NULL, label TEXT NOT NULL, confirmed TEXT NOT NULL
+    )`);
+    const browsers = db.transaction(() => {
+      if (update && excluded) {
+        const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' }).format(Date.now());
+        db.prepare(`INSERT INTO excluded_browsers (digest,label,confirmed) VALUES (?,?,?)
+          ON CONFLICT(digest) DO UPDATE SET label=excluded.label, confirmed=excluded.confirmed
+          WHERE label<>excluded.label OR confirmed<>excluded.confirmed`)
+          .run(digest, browserLabel(req.get('user-agent') || ''), day);
+      } else if (update) {
+        db.prepare('DELETE FROM excluded_browsers WHERE digest=?').run(digest);
+      }
+      return db.prepare(`SELECT id,label,confirmed,digest FROM excluded_browsers ORDER BY confirmed DESC,id`)
+        .all().map(row => ({ id: row.id, label: row.label, confirmed: row.confirmed, current: row.digest === digest }));
+    })();
+    return res.json({ browsers });
+  } catch {
+    return res.status(503).json({ code: 'BROWSER_LIST_UNAVAILABLE' });
+  } finally {
+    db?.close();
+  }
+}
+
+app.get('/api/website-analytics/exclusions', authenticate, requireAdmin, excludedBrowsers);
+app.post('/api/website-analytics/exclusions', authenticate, requireAdmin, excludedBrowsers);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

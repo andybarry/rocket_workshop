@@ -2,7 +2,23 @@
 
 Open `/feedback` as a Feedback administrator and select **Website Analytics** in the orange header. The direct route is `/feedback?view=analytics`. The Feedback API independently checks the session and admin role.
 
+Overview contains all reports on one page. **Jump to** scrolls within Overview and **Back to top** returns to the totals. Select a report in the left sidebar or the **Show** menu on narrow screens to focus on one topic. Select **Overview** to restore the dashboard. The date range stays the same across views, except for recent views and current system status. Open **Reporting notes** for gaps and reporting time changes.
+
+**Destinations** plots daily views of each destination page. Select a name to compare one destination with the preceding period, or choose **Top 5 destinations** or **All destinations**. Moving over the chart shows counts for that date. Missing measurements leave gaps. The Geography section separately shows approximate visitor locations.
+
 For design review, run the Feedback dev server and open [the local preview](http://localhost:5176/analytics-preview.html). This separate entry point uses deterministic sample counts. It never requests an admin report. The production build excludes the preview and sample generator.
+
+## Exclude your own visits
+
+In **Website Analytics → Overview → My Browser Activity**, choose **Exclude This Browser** and check for **Excluded**. Repeat for each browser profile you use to review the public site. Clearing site data removes this choice. **Resume Tracking This Browser** applies to new page loads. Neither action changes past totals, other browsers, submitted forms, Google Analytics or the counter’s existing privacy signal checks.
+
+Feedback embeds [a preference page](../jekyll/browser-preference.html) on the public site. It accepts commands only from the matching Feedback origin and confirms the saved value. The only preference is `stageone:exclude-browser=1` in the public site's local storage. Regular visits never write this value. If verification fails, the dashboard shows **Unconfirmed**. Deploy the public site including the updated counter before the Feedback build.
+
+**Excluded browsers** lists manual exclusions confirmed by Feedback administrators. It never lists visitors skipped because of privacy signals or blocked requests. Open Overview in each previously excluded browser to register it. Opening the dropdown or choosing **Refresh list** checks for changes. Only the browser itself can resume counting. Clearing site data can leave an old entry, so the list includes the last confirmation date in Eastern time. The sample preview uses illustrative entries only.
+
+The admin-only `/api/website-analytics/exclusions` endpoint reads and updates a separate SQLite file next to the Feedback database (`<FEEDBACK_DB_PATH>.exclusions.sqlite`). Keep this private file writable by the Feedback service and include it in backups if the list needs to be preserved. No changes to the survey schema or Cloudflare Worker are needed. The file contains each entry number, a digest of the random Feedback reference, a broad browser and system label, and a date. The random reference stays in Feedback storage until removal is confirmed. The public counter never receives it. If the directory is unavailable, the browser preference still operates independently.
+
+For local testing, serve Jekyll at `http://localhost:4000` and Feedback at `http://localhost:5176`. This tests the control with a separate local preference. Localhost visits are always excluded from the live counter.
 
 On the configured Windows workstation, run `./analytics-worker/start-local.ps1` in PowerShell from the Feedback folder before starting Vite with `npm run dev`. The launcher binds the API to loopback, checks the Worker origin and uses the Windows user's encrypted reporting credential under `%LOCALAPPDATA%\StageOneEducation\WebsiteAnalytics`. The deployed Feedback server needs its own environment configuration. Keep credentials outside the project.
 

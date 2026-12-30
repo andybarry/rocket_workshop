@@ -8,11 +8,38 @@ import {collect, increment, summarize} from './counter.js'
 import {archiveDays,retentionCutoff} from './archive.js'
 import { csvText, dailyAudience, pageAudience, easternClock, previousRange, rangeFor, totals, validateReport } from '../src/analytics/report.js'
 import { sampleReport } from '../src/analytics/sample.js'
+import { destinationLines } from '../src/analytics/destinations.js'
 
 import { finishDays, reportingClock } from './audience.js'
 import { checkStorage } from './storage.js'
 import { deliver, weeklyReport } from './mail.js'
 import { sender, sendEmail, sendScope, tokenEndpoint } from './gmail.js'
+
+test('all public destination pages have distinct, stable colors regardless of rank',()=>{
+  const pages=JSON.parse(readFileSync(new URL('../../jekyll/_data/analytics_pages.json',import.meta.url),'utf8'))
+  const names=Object.entries(pages).filter(([path])=>/^\/locations\/.+\/$/.test(path)).map(([,name])=>name)
+  const lines=destinationLines(sampleReport(rangeFor('30','2026-12-30')))
+  assert.deepEqual(lines.map(row=>row.name).sort(),names.sort())
+  assert.equal(new Set(lines.map(row=>row.color)).size,names.length)
+  for(const line of lines) assert.equal(line.total,line.values.reduce((n,v)=>n+v,0))
+  const denver=destinationLines({series:[],previous:[],groups:{locationViews:{Denver:30}}})[0]
+  assert.equal(denver.name,'Denver')
+  assert.equal(denver.color,lines.find(row=>row.name==='Denver').color)
+})
+
+test('destination trends distinguish unavailable dates from measured dates with zero views',()=>{
+  const lines=destinationLines({
+    series:[{missing:true},{views:7,groups:{pages:{Home:7}}},{views:8,groups:{locationViews:{Boston:3}}},
+      {views:2,groups:{pages:{Boston:2}}},{views:10,groups:{}}],
+    previous:[{views:4,groups:{locationViews:{Atlanta:4}}},{missing:true}],
+    groups:{locationViews:{Boston:5}}
+  })
+  assert.deepEqual(lines[0].values,[null,0,3,2,null])
+  assert.equal(lines[0].total,5)
+  const atlanta=lines.find(row=>row.name==='Atlanta')
+  assert.equal(atlanta.total,0)
+  assert.deepEqual(atlanta.previous,[4,null])
+})
 
 function database() {
   const sqlite = new Database(':memory:')

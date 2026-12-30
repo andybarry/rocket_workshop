@@ -11,7 +11,23 @@ layout: null
       !['https://stageoneeducation.com','https://www.stageoneeducation.com'].includes(location.origin) ||
       navigator.globalPrivacyControl || navigator.doNotTrack === '1') return
 
+  const exclusionKey = 'stageone:exclude-browser'
+  function excluded() {
+    try { return localStorage.getItem(exclusionKey) === '1' }
+    catch { return false } // Keep the counter independent of storage availability.
+  }
+  if (excluded()) return
+  // Stop already-open tabs too. Only a new page view can resume measurement.
+  let stopped = false
+  addEventListener('storage', event => {
+    if (event.key === exclusionKey && event.newValue === '1') stopped = true
+  })
+  addEventListener('pageshow', event => {
+    if (event.persisted && excluded()) stopped = true
+  })
+
   function send(kind, fields) {
+    if (stopped) return
     try {
       fetch('https://stageone-analytics.rkipp.workers.dev/events', {
         method:'POST', credentials:'omit', referrerPolicy:'no-referrer', keepalive:true,
