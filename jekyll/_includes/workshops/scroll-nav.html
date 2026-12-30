@@ -103,17 +103,10 @@
     background: linear-gradient(100deg, rgb(12 18 26 / 68%), rgb(12 18 26 / 42%) 38%, rgb(12 18 26 / 70%) 66%, rgb(12 18 26 / 55%));
   }
   {% if page.i18n_key == "ai" %}
+  /* Keep the hero's diagonal sweep, with tighter spacing in the short header. */
   #mainNav .ai-workshop-hero__sites {
-    top: 0;
-    --columns: 8;
-    --gutter: 4px;
-    animation-duration: 32s;
-  }
-  @media (max-width: 1100px) {
-    #mainNav .ai-workshop-hero__sites { --columns: 6; }
-  }
-  @media (max-width: 767px) {
-    #mainNav .ai-workshop-hero__sites { --columns: 3; animation-duration: 52s; }
+    --min-tile: 104px;
+    --gutter: clamp(3px, .45vw, 8px);
   }
   {% else %}
   #mainNav .workshop-nav-media video {
@@ -159,7 +152,7 @@
     });
     {% else %}
     // Share the actual hero media so there is only one video or website grid.
-    const media = hero.querySelector('.ai-workshop-hero__sites, .workshop-detail-hero__media video');
+    const media = hero.querySelector('.ai-workshop-hero__poster-angle, .workshop-detail-hero__media video');
     if (!media) return;
     const origin = media.parentNode;
     const next = media.nextSibling;

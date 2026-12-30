@@ -87,29 +87,86 @@
     }
 
     {% if include.websites %}
-    /* Each grid fills the hero. Move exactly one copy for a seamless loop. */
-    .ai-workshop-hero__sites {
-      --columns: 6;
-      --gutter: clamp(5px, .55vw, 11px);
-      position: absolute;
-      inset: 50px 0 auto;
-      pointer-events: none;
-      animation: ai-homepages 100s linear infinite;
-    }
-
     .ai-workshop-hero__grid {
       display: grid;
       grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
       gap: var(--gutter);
-      padding: 0 var(--gutter) var(--gutter);
+      box-sizing: border-box;
+      padding: calc(var(--gutter) / 2);
     }
 
-    .ai-workshop-hero__grid img {
+    .ai-workshop-hero__site {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      border-radius: 5px;
+    }
+
+    .ai-workshop-hero__site img {
       display: block;
       width: 100%;
       height: auto;
       aspect-ratio: 1;
-      border-radius: 5px;
+    }
+
+    .ai-workshop-hero__site canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    body.cursor-glow-page .ai-workshop-hero a {
+      cursor: pointer;
+    }
+    /* The same previews become a decorative background in the sticky nav. */
+    .ai-workshop-hero .ai-workshop-hero__site {
+      pointer-events: auto;
+      user-select: none;
+    }
+    .ai-workshop-hero__center {
+      pointer-events: none;
+    }
+    .ai-workshop-hero__center a {
+      pointer-events: auto;
+    }
+
+    /* Match the AI Film sheet in Evolution. The grids travel down their
+       columns, so the clockwise tilt carries the previews down and left. */
+    .ai-workshop-hero__poster-angle {
+      position: absolute;
+      inset: 0;
+      container-type: size;
+      transform: rotate(33deg);
+      pointer-events: none;
+    }
+
+    .ai-workshop-hero__poster-angle .ai-workshop-hero__sites {
+      --columns: 6;
+      --rows: 4;
+      --gutter: clamp(7px, 1.1vw, 24px);
+      /* Project the four corners onto the tilted grid. The larger span
+         determines the square size so the corners stay covered mid-loop. */
+      --tile: max(var(--min-tile, 0px), (91cqw + 61cqh) / var(--columns), (59cqw + 94cqh) / var(--rows));
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: calc(var(--columns) * var(--tile));
+      translate: -50% -50%;
+      /* One row every ten seconds, just like the film collage. */
+      animation: ai-poster-sweep calc(var(--rows) * 10s) linear infinite;
+    }
+
+    @keyframes ai-poster-sweep {
+      from { transform: translateY(-25%); }
+      to { transform: translateY(25%); }
+    }
+
+    @container (aspect-ratio < 1) {
+      .ai-workshop-hero__poster-angle .ai-workshop-hero__sites {
+        --columns: 4;
+        --rows: 6;
+      }
     }
 
     .ai-workshop-hero .workshop-session-title {
@@ -124,22 +181,6 @@
       color: #fff;
     }
 
-    @keyframes ai-homepages {
-      from { transform: translateY(0); }
-      to { transform: translateY(-50%); }
-    }
-
-    @media (max-width: 1099px), (max-aspect-ratio: 7/5) {
-      .ai-workshop-hero__sites { --columns: 4; }
-    }
-
-    @media (max-width: 767px), (max-aspect-ratio: 2/3) {
-      .ai-workshop-hero__sites { --columns: 3; }
-    }
-
-    @media (max-width: 480px), (max-aspect-ratio: 1/2) {
-      .ai-workshop-hero__sites { --columns: 2; }
-    }
     {% else %}
     @keyframes moveBackground {
       0% { background-position: center top; }
@@ -670,7 +711,6 @@
         width: calc(100% + 30px);
         margin-inline: -15px;
       }
-      .ai-workshop-hero__sites { animation-direction: reverse; }
       {% else %}
       .ai-workshop-hero::before {
         top: -24%;
@@ -735,7 +775,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .ai-workshop-hero__sites,
+      .ai-workshop-hero__poster-angle .ai-workshop-hero__sites,
       .ai-workshop-hero::before {
         animation: none;
       }
@@ -744,16 +784,21 @@
 
     <section class="ai-workshop-hero" aria-labelledby="ai-workshop-hero-title">
       {% if include.websites %}
-      <div class="ai-workshop-hero__sites" aria-hidden="true">
-        {% for copy in (1..2) %}
-          <div class="ai-workshop-hero__grid">
-            {% for website in include.websites %}
-              <img src="/img/ai-evolution/website/{{ website }}.webp" alt="" width="800" height="800"
-                   decoding="async"{% if copy == 2 or forloop.index > 6 %} loading="lazy"{% endif %}>
-            {% endfor %}
-          </div>
-        {% endfor %}
+      <div class="ai-workshop-hero__poster-angle">
+        <div class="ai-workshop-hero__sites" aria-hidden="true">
+          {% for copy in (1..2) %}
+            <div class="ai-workshop-hero__grid">
+              {% for website in include.websites %}
+                <div class="ai-workshop-hero__site" data-demo="{{ website }}">
+                  <img src="/img/ai-evolution/website/{{ website }}.webp" alt="" width="800" height="800"
+                       decoding="async" draggable="false"{% if copy == 2 or forloop.index > 6 %} loading="lazy"{% endif %}>
+                </div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
       </div>
+      <script defer src="/js/ai-website-demos.js?v=0e218f71"></script>
       {% endif %}
       <div class="ai-workshop-hero__transition" aria-hidden="true">
         <div class="ai-workshop-hero__transition-veil"></div>

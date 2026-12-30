@@ -1641,7 +1641,7 @@ html.has-workshop-plan-modal #tab-section {
 .homepage-workshop-benefits .homepage-workshop-explorer__benefits li:nth-child(3n)::before {
     display: none;
 }
-.homepage-workshop-benefits .homepage-workshop-explorer__benefits li:nth-child(-n+3)::after {
+.homepage-workshop-benefits .homepage-workshop-explorer__benefits li:nth-child(-n+4)::after {
     content: "";
     position: absolute;
     left: 18px;
@@ -1649,6 +1649,22 @@ html.has-workshop-plan-modal #tab-section {
     bottom: 0;
     height: 1px;
     background: #e5e5e5;
+}
+@media (min-width: 1100px) {
+    .homepage-workshop-benefits .homepage-workshop-explorer__benefits li:nth-child(4)::after {
+        display: none;
+    }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+    .homepage-workshop-benefits .homepage-workshop-explorer__benefits {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .homepage-workshop-benefits .homepage-workshop-explorer__benefits li:nth-child(odd)::before {
+        display: block;
+    }
+    .homepage-workshop-benefits .homepage-workshop-explorer__benefits li:nth-child(even)::before {
+        display: none;
+    }
 }
 .homepage-workshop-benefits .homepage-workshop-explorer__benefits i {
     display: flex;
@@ -1689,6 +1705,10 @@ html.has-workshop-plan-modal #tab-section {
     overflow-wrap: anywhere;
     text-align: left;
     min-height: 1.25em;
+}
+.homepage-workshop-benefits .homepage-workshop-explorer__benefits strong.benefit-duration:lang(en) {
+    font-size: min(20px, calc((100cqi - 4px) / 13.9));
+    white-space: nowrap;
 }
 .homepage-workshop-benefits .homepage-workshop-explorer__benefits small {
     display: block;

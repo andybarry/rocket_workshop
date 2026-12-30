@@ -90,8 +90,8 @@ function selectHighlight(chosen) {
   clip.style.opacity = 0;
   grid.style.transform = 'none';
   clip.src = new URL('cad-' + part + '.mp4?v=sequence4', grid.src).href;
-  // The clips have a 2.8-second lead-in for the automatic zoom.
-  if (chosen) clip.currentTime = 2.8;
+  // A click skips the scan, but keeps the orange marker and zoom into the chosen cell.
+  if (chosen && reduced.matches) clip.currentTime = 2.8;
   play();
 }
 
